@@ -846,6 +846,7 @@ export function renderPBIntentionList(resetOpen = false) {
             </button>
           </div>
           <button type="button" class="ci-mini-card-action ci-mini-card-delete" onclick="event.preventDefault();event.stopPropagation();pbDeleteIntention(${idx})" aria-label="Hide Goal ${_letr}">HIDE</button>
+          <button type="button" class="ci-mini-card-action ci-mini-card-archive" onclick="event.preventDefault();event.stopPropagation();window.ciArchiveGoal?.(${idx})" aria-label="Archive Goal ${_letr}" title="Move this goal to your Archive">ARCHIVE</button>
         </div>
       </summary>
       <div class="pb-goal-fork" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#2E2E2E;padding:14px;border-top:1px solid #3a3a3a;">

@@ -4942,3 +4942,5 @@ section[aria-labelledby="personalFoundationTitle"] .pb-goal-edit-actions button{
 section[aria-labelledby="personalFoundationTitle"] #thoughtGoalSection{background:#ececec!important}
 section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors{gap:16px!important}
 section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors > [id^="pb-goal-edit-"]{background:#fff;border-radius:10px;padding:16px}
+/* Scott 29 Nov 2026: ARCHIVE under HIDE on every goal (My Goals). */
+.ci-mini-card-archive{background:#fff;color:#111;border:2px solid #111!important}
