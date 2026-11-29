@@ -4938,3 +4938,7 @@ section[aria-labelledby="personalFoundationTitle"] button[onclick^="pbToggleSect
 section[aria-labelledby="personalFoundationTitle"] button[onclick^="pbToggleSection"] span{color:#000!important}
 section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors button[onclick^="ciArchiveGoal"]{border:1px solid #303030!important}
 section[aria-labelledby="personalFoundationTitle"] .pb-goal-edit-actions button{background:#000!important;color:#fff!important;border:0!important}
+/* Scott 29 Nov 2026: each goal on its own white card on the grey MY GOALS card (like the Citadel GOALS). */
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalSection{background:#ececec!important}
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors{gap:16px!important}
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors > [id^="pb-goal-edit-"]{background:#fff;border-radius:10px;padding:16px}
