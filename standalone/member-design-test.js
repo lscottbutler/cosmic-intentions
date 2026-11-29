@@ -967,7 +967,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);});
    box.addEventListener('click',e=>{const b=e.target.closest('[data-focus-open]');if(b)openFeature(b.dataset.focusOpen);});
    box.addEventListener('click',e=>{
-    if(e.target.closest('[data-focus-edit]'))return focusEditor(box);
+    if(e.target.closest('[data-focus-edit]')){if(box.dataset.editing==='1'&&box.querySelector('[data-focus-editor]')){delete box.dataset.editing;_focusAt=0;return;}return focusEditor(box);}   /* Scott 29 Nov 2026: pin again closes the picker */
     if(e.target.closest('[data-goals-open]')){openFeature('action-plan');return;}
     // Scott 23 Nov 2026: tapping a time of day opens its habits right here in the card.
     const hpick=e.target.closest('[data-habit-pick]');if(hpick){box.dataset.habitCat=box.dataset.habitCat===hpick.dataset.habitPick?'':hpick.dataset.habitPick;paintHabitPanel(box);return;}
