@@ -4926,3 +4926,19 @@ html.ci-header-note .ci-player-personal-e-box,html.ci-header-note .ci-player-per
 #page-myroadmap .wcard:not(.wcard-suggest){position:relative!important;min-height:52px!important;box-sizing:border-box!important}
 #page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > span{margin-right:50px!important}
 #page-myroadmap .wcard:not(.wcard-suggest) > .task-add-entry{position:absolute!important;top:2px!important;right:46px!important;margin:0!important}
+/* Scott 29 Nov 2026: My Thoughts → Personal Foundation lightened to match the Citadel
+   (white cards, 2px dark border, black text, light-grey section bars). */
+section[aria-labelledby="personalFoundationTitle"] div[style*="#2E2E2E"],
+section[aria-labelledby="personalFoundationTitle"] div[style*="#2e2e2e"],
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalSection{background:#fff!important;border:2px solid #303030!important;border-radius:12px!important}
+section[aria-labelledby="personalFoundationTitle"] :is(label,h2,p,span,div)[style*="color:#fff"]{color:#000!important}
+section[aria-labelledby="personalFoundationTitle"] [style*="color:#cfcfcf"]{color:#555!important}
+section[aria-labelledby="personalFoundationTitle"] :is(input,textarea){border:1px solid #bbb!important;border-radius:6px!important;background:#fff!important;color:#171717!important}
+section[aria-labelledby="personalFoundationTitle"] button[onclick^="pbToggleSection"]{background:#ececec!important;border:0!important}
+section[aria-labelledby="personalFoundationTitle"] button[onclick^="pbToggleSection"] span{color:#000!important}
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors button[onclick^="ciArchiveGoal"]{border:1px solid #303030!important}
+section[aria-labelledby="personalFoundationTitle"] .pb-goal-edit-actions button{background:#000!important;color:#fff!important;border:0!important}
+/* Scott 29 Nov 2026: each goal on its own white card on the grey MY GOALS card (like the Citadel GOALS). */
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalSection{background:#ececec!important}
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors{gap:16px!important}
+section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors > [id^="pb-goal-edit-"]{background:#fff;border-radius:10px;padding:16px}
