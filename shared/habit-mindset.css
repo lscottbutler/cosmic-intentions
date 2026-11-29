@@ -140,3 +140,5 @@ html.master-inline-daily-habits,html.master-inline-daily-habits body,html.master
 #habitsWidget .habit-check{width:22px!important;height:22px!important;min-width:22px!important;padding:0!important;border:2px solid var(--period-color,#3b3b3b)!important;background:transparent!important;color:transparent!important;font-size:13px!important;line-height:1!important;display:inline-grid!important;place-items:center!important}
 #habitsWidget .habit-check[aria-pressed="true"]{background:var(--period-color,#3b3b3b)!important;border-color:var(--period-color,#3b3b3b)!important;color:#fff!important}
 #page-habits #habitsWidget .habit-checklist-card{background:#fff!important}
+/* Scott 29 Nov 2026: + ADD ROUTINE and the done-count circle in a darker shade of each time-of-day colour. */
+#habitsWidget .habit-add-routine-btn,#page-habits #habitsWidget .habit-completion-count{background:color-mix(in srgb,var(--period-color,#3b3b3b) 62%,#000)!important;color:#fff!important}
