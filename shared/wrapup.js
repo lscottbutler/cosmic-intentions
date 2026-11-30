@@ -1100,7 +1100,7 @@ if (typeof window !== 'undefined') {
 if (typeof window !== 'undefined') window.wrapNotePick = (btn, idx) => {
   const doc = btn.ownerDocument; doc.getElementById('ciNotePickMenu')?.remove();
   const goal = btn.closest('.wgoal') || doc.querySelector(`.wgoal[data-goal-idx="${idx}"]`);
-  const cards = [...(goal?.querySelectorAll('.wcard:not(.wcard-suggest)') || [])].filter(c => c.querySelector('.task-add-entry button'));
+  const cards = [...(goal?.querySelectorAll('.wcard:not(.wcard-suggest)') || [])].filter(c => c.querySelector('.task-add-entry button') && c.getClientRects().length);
   const m = doc.createElement('div'); m.id = 'ciNotePickMenu';
   const r = btn.getBoundingClientRect();
   m.style.cssText = `position:fixed;z-index:9999;top:${r.bottom + 6}px;right:${Math.max(8, doc.documentElement.clientWidth - r.right)}px;width:min(340px,90vw);max-height:60vh;overflow:auto;background:#fff;border:2px solid #303030;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px 0;font:400 14px/1.35 Arial,sans-serif;color:#171717`;
