@@ -4962,4 +4962,4 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-setup .ci-mini-card-actions{display:none!important}
 /* Scott 30 Nov 2026: a to-do's note sits indented under it (lined up with the to-do text), no divider line. */
 #page-myroadmap .goal-action-records{border:0!important;border-top:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;padding:0!important;border-radius:0!important}
-#page-myroadmap .goal-action-entry{border-top:0!important;margin-top:0!important;padding:2px 0 8px 49px!important}
+#page-myroadmap .goal-action-entry{border-top:0!important;margin-top:0!important;padding:2px 0 8px 42px!important}
