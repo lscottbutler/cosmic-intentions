@@ -4963,3 +4963,8 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 /* Scott 30 Nov 2026: a to-do's note sits indented under it (lined up with the to-do text), no divider line. */
 #page-myroadmap .goal-action-records{border:0!important;border-top:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;padding:0!important;border-radius:0!important}
 #page-myroadmap .goal-action-entry{border-top:0!important;margin-top:0!important;padding:2px 0 8px 42px!important}
+/* Scott 30 Nov 2026: NOTE icon = bare lined page in the to-do red, same 31px size as the tick circle (no black circle). */
+#page-myroadmap .task-add-entry button > span:first-child{width:31px!important;height:31px!important;background:transparent!important}
+#page-myroadmap .task-add-entry button > span:first-child svg{width:31px!important;height:31px!important}
+#page-myroadmap .task-add-entry button > span:first-child svg path:first-child{fill:var(--rail,#e84040)!important}
+#page-myroadmap .task-add-entry button > span:first-child svg path:not(:first-child){stroke:#fff!important}
