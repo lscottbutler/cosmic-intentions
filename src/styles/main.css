@@ -4960,3 +4960,26 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-setup #thoughtGoalEditors .pb-goal-edit-actions .pb-goal-complete{background:#2e7d32!important;color:#fff!important}
 /* Scott 30 Nov 2026: AI / HIDE / ARCHIVE live in EDIT MY GOALS — removed from the MY GOALS list cards. */
 #page-setup .ci-mini-card-actions{display:none!important}
+/* Scott 30 Nov 2026: a to-do's note sits indented under it (lined up with the to-do text), no divider line. */
+#page-myroadmap .goal-action-records{border:0!important;border-top:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;padding:0!important;border-radius:0!important}
+#page-myroadmap .goal-action-entry{border-top:0!important;margin-top:0!important;padding:2px 0 8px 42px!important}
+/* Scott 30 Nov 2026: NOTE icon = bare lined page in the to-do red, same 31px size as the tick circle (no black circle). */
+#page-myroadmap .task-add-entry button > span:first-child{width:31px!important;height:31px!important;background:transparent!important}
+#page-myroadmap .task-add-entry button > span:first-child svg{width:31px!important;height:31px!important}
+#page-myroadmap .task-add-entry button > span:first-child svg path:first-child{fill:var(--rail,#e84040)!important}
+#page-myroadmap .task-add-entry button > span:first-child svg path:not(:first-child){stroke:#fff!important}
+/* Scott 30 Nov 2026: saved note = red lined page (like the NOTE buttons), no "NOTE" word, note text indented beside it. */
+#page-myroadmap .goal-action-entry{display:grid!important;grid-template-columns:31px 1fr;column-gap:12px;align-items:start}
+#page-myroadmap .goal-action-entry > h4{grid-row:1 / span 50;font-size:0!important;margin:0!important}
+#page-myroadmap .goal-action-entry > h4 > span{width:31px!important;height:31px!important;background:transparent!important}
+#page-myroadmap .goal-action-entry > h4 svg{width:31px!important;height:31px!important}
+#page-myroadmap .goal-action-entry > h4 svg path:first-child{fill:#e84040!important}
+#page-myroadmap .goal-action-entry > h4 svg path:not(:first-child){stroke:#fff!important}
+#page-myroadmap .goal-action-entry > :not(h4){grid-column:2}
+#page-myroadmap .goal-action-entry .ci-tn-entry p{padding-top:5px}
+#page-myroadmap .goal-action-entry[hidden]{display:none!important}
+#page-myroadmap .goal-action-entry > h4 > span:not(:first-child){display:none!important}
+/* Scott 30 Nov 2026: NOTE button = red "+" then the red lined page; no "NOTE" word. */
+#page-myroadmap .task-add-entry button{flex-direction:row!important;align-items:center!important;gap:2px!important}
+#page-myroadmap .task-add-entry button > span:not(:first-child){display:none!important}
+#page-myroadmap .task-add-entry button::before{content:"+";color:var(--rail,#e84040);font:900 22px/1 Arial,sans-serif}
