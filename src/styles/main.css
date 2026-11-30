@@ -4988,3 +4988,4 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-myroadmap .goal-action-entry .ci-tn-entry p{max-width:83%!important}
 /* Scott 30 Nov 2026: Roadmap goal titles bold (like the Citadel). */
 #page-myroadmap .wgoal > details > summary{font-weight:700!important}
+#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > :last-child{margin-left:auto!important}
