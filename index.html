@@ -1134,16 +1134,7 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
           <textarea id="pb-lifegoal" placeholder="e.g. Build a profitable business that helps 10,000 people."
             style="width:100%;box-sizing:border-box;padding:12px 14px;border:none;border-radius:7px;font-size:15px;color:#1a1a1a;background:#fff;min-height:80px;resize:vertical;"></textarea>
         </div>
-        <section id="thoughtGoalSection" aria-labelledby="thoughtGoalsTitle" style="background:#2e2e2e;padding:18px 20px;border-radius:14px;margin-bottom:14px;">
-          <h2 id="thoughtGoalsTitle" style="color:#fff;font-size:15px;margin:0 0 8px;">MY GOALS</h2>
-          <p style="color:#cfcfcf;font-size:12px;margin:0 0 14px;">Edit your goals here. Save each goal when you finish.</p>
-          <div id="thoughtGoalEditors" style="display:grid;gap:40px;"></div>
-      <!-- Scott 21 Nov 2026: ARCHIVE — archived goals; restore or delete forever. -->
-      <div id="ciArchive" style="margin:22px 0 0;padding:18px 20px;background:#fff;border-radius:12px;color:#171717;font:15px/1.5 Arial,sans-serif">
-        <div style="font:800 15px/1.3 Arial,sans-serif;letter-spacing:.1em;margin:0 0 8px">ARCHIVE</div>
-        <div id="archiveList"></div>
-      </div>
-        </section>
+        <!-- Scott 30 Nov 2026: MY GOALS editors + ARCHIVE moved to the Goals page (page-setup). -->
         <div style="background:#2E2E2E;padding:18px 20px;border-radius:14px;margin-bottom:14px;">
           <label for="pb-words" style="display:block;color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;margin-bottom:4px;">WORDS I LIVE BY</label>
           <div style="color:#cfcfcf;font-size:12px;margin-bottom:10px;">The principles or mantra that guide you.</div>
@@ -1957,6 +1948,17 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
 
         </div>
       </div>
+
+      <section id="thoughtGoalSection" aria-labelledby="thoughtGoalsTitle" style="background:#ececec;padding:18px 20px;border-radius:12px;border:2px solid #303030;margin:22px 0 14px;">
+          <h2 id="thoughtGoalsTitle" style="color:#000;font-size:15px;margin:0 0 8px;">EDIT MY GOALS</h2>
+          <p style="color:#555;font-size:12px;margin:0 0 14px;">Edit your goals here. Save each goal when you finish.</p>
+          <div id="thoughtGoalEditors" style="display:grid;gap:40px;"></div>
+      <!-- Scott 21 Nov 2026: ARCHIVE — archived goals; restore or delete forever. -->
+      <div id="ciArchive" style="margin:22px 0 0;padding:18px 20px;background:#fff;border-radius:12px;color:#171717;font:15px/1.5 Arial,sans-serif">
+        <div style="font:800 15px/1.3 Arial,sans-serif;letter-spacing:.1em;margin:0 0 8px">ARCHIVE</div>
+        <div id="archiveList"></div>
+      </div>
+        </section>
 
       <!-- Daily Tracker / habits moved to their own page (page-habits) -->
 

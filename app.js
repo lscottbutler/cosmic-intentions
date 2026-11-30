@@ -520,7 +520,7 @@ export function showPage(id) {
     loadAIPrompts();
   }
   if (id === 'wins' && typeof window.renderWinsPage === 'function') window.renderWinsPage();
-  if (id === 'notes') renderArchivePage();   // Archive lives at the bottom of My Thoughts
+  if (id === 'setup') { renderThoughtGoalEditors(); renderArchivePage(); }   // Scott 30 Nov 2026: goal editors + Archive live on the Goals page
   if (id === 'entcard' && typeof window.renderEntLibrary === 'function') window.renderEntLibrary();
   if (id === 'entrepreneurlibrary' && typeof window.renderEntrepreneurLibrary === 'function') window.renderEntrepreneurLibrary();
   if (id === 'cosmiclibrary' && typeof window.renderCosmicLibrary === 'function') window.renderCosmicLibrary();
