@@ -4953,3 +4953,7 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-setup #thoughtGoalEditors textarea{border:1px solid #bbb!important;border-radius:6px!important}
 #page-setup #thoughtGoalEditors button[onclick^="ciArchiveGoal"]{border:1px solid #303030!important}
 #page-setup #thoughtGoalEditors .pb-goal-edit-actions button{background:#000!important;color:#fff!important;border:0!important}
+/* Scott 30 Nov 2026: EDIT MY GOALS (and the Archive) folded behind a chevron — closed by default. */
+#page-setup #thoughtGoalSection:not(.is-open) > :not(h2){display:none!important}
+#page-setup #thoughtGoalSection.is-open > h2{margin-bottom:8px!important}
+#page-setup #thoughtGoalSection.is-open .tg-chev{transform:rotate(180deg)}

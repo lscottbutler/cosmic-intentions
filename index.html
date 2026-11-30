@@ -1950,7 +1950,7 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
       </div>
 
       <section id="thoughtGoalSection" aria-labelledby="thoughtGoalsTitle" style="background:#ececec;padding:18px 20px;border-radius:12px;border:2px solid #303030;margin:22px 0 14px;">
-          <h2 id="thoughtGoalsTitle" style="color:#000;font-size:15px;margin:0 0 8px;">EDIT MY GOALS</h2>
+          <h2 id="thoughtGoalsTitle" role="button" tabindex="0" aria-expanded="false" onclick="const s=this.closest('#thoughtGoalSection');const o=s.classList.toggle('is-open');this.setAttribute('aria-expanded',o)" style="color:#000;font-size:15px;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:space-between">EDIT MY GOALS <span class="tg-chev" aria-hidden="true" style="display:inline-block;transition:transform .2s;font-size:14px">&#9660;</span></h2>
           <p style="color:#555;font-size:12px;margin:0 0 14px;">Edit your goals here. Save each goal when you finish.</p>
           <div id="thoughtGoalEditors" style="display:grid;gap:40px;"></div>
       <!-- Scott 21 Nov 2026: ARCHIVE — archived goals; restore or delete forever. -->
