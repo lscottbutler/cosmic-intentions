@@ -367,13 +367,16 @@ export function renderPBHabitList() {
   let html = '';
   [...HABIT_CATS, ''].forEach(cat => {
     const items = groups[cat];
-    if (cat === '' && !items.length) return;   // hide empty Unsorted; always show the 5 named banners
+    if (cat === '' && !items.length) return;
+    // Scott 29 Nov 2026: "+ ADD A HABIT" at the bottom of every time-of-day section.
+    const addRow = cat ? `<div class="pb-habit-add" style="display:flex;gap:8px;margin:10px 0 4px"><input type="text" maxlength="160" placeholder="New ${CAT_LABEL(cat).toLowerCase()} habit…" onkeydown="if(event.key==='Enter'){ciHabitAddRoutine('${cat}',this.value)}" style="flex:1;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid #bbb;border-radius:7px;font-size:13px;background:#fff;color:#1a1a1a"><button type="button" onclick="ciHabitAddRoutine('${cat}',this.previousElementSibling.value)" style="flex-shrink:0;background:${CAT_COLORS[cat]};color:#fff;border:0;border-radius:7px;padding:10px 14px;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD A HABIT</button></div>` : '';
+   // hide empty Unsorted; always show the 5 named banners
     html += `<details class="pb-habit-section" id="pbcat-${CAT_LABEL(cat)}" data-habit-category="${cat}"${openCats.has(cat) ? ' open' : ''}>
       <summary style="background:${CAT_COLORS[cat]};color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;padding:8px 12px;border-radius:8px;">
         <span>${CAT_LABEL(cat)}</span><svg class="pb-habit-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </summary>`;
     if (!items.length) {
-      html += `<div style="color:var(--muted);font-size:11px;font-style:italic;padding:10px 2px 6px;">No habits here yet — set a habit's category to "${cat}".</div></details>`;
+      html += `<div style="color:var(--muted);font-size:11px;font-style:italic;padding:10px 2px 6px;">No habits here yet — set a habit's category to "${cat}".</div>${addRow}</details>`;
       return;
     }
     html += `<div class="pb-habit-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;">`;
@@ -397,7 +400,7 @@ export function renderPBHabitList() {
         </div>
       </div>`;
     });
-    html += `</div></details>`;
+    html += `</div>${addRow}</details>`;
   });
   el.innerHTML = html || `<div style="color:var(--muted);font-size:12px;font-style:italic;padding:6px 0;">No habits yet — add one below.</div>`;
 }
