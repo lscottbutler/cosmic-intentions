@@ -696,7 +696,7 @@ function _todayChecklist() {
 
       <details class="rm-drop" ${_openGoals.has(idx) ? 'open' : ''} ontoggle="wrapupGoalToggle(${idx},this.open)" style="margin:0;">
       <summary style="position:relative;z-index:2;background:${shade.bg};color:${shade.text};border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-family:var(--vault-mono);font-size:11pt;font-weight:400;letter-spacing:0.5px;">
-        <span style="display:inline-flex;align-items:center;gap:8px;flex:1;min-width:0;">${goalBadge(letter, gc.bg, gc.text, 24)}<span style="min-width:0;">${esc(goalCase(it.title))}</span></span><span class="rm-caret2" style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#000;color:#fff;font-size:10px;line-height:1;">▶</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;flex:1;min-width:0;">${goalBadge(letter, gc.bg, gc.text, 24)}<span style="min-width:0;">${esc(goalCase(it.title))}</span></span><button type="button" class="rm-note-pick rm-todo-add" title="Add a to-do to this goal" aria-label="Add a to-do" onclick="event.preventDefault();event.stopPropagation();wrapTodoFocus(this)" style="flex-shrink:0;border:0;background:transparent;cursor:pointer;margin-right:12px;padding:0;color:#000;font:900 15px/1 Arial,sans-serif;letter-spacing:.04em;white-space:nowrap">+ TO DO</button><button type="button" class="rm-note-pick" title="Add a note to one of this goal's to-dos" aria-label="Add a note" onclick="event.preventDefault();event.stopPropagation();wrapNotePick(this,${idx})" style="flex-shrink:0;border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:2px;margin-right:10px;padding:0;color:#e84040;font:900 22px/1 Arial,sans-serif">+<svg width="31" height="31" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="#e84040"/><path d="M15 3v4h4" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M8.5 11h8M8.5 14h8M8.5 17h6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="rm-caret2" style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#000;color:#fff;font-size:10px;line-height:1;">▶</span>
       </summary>
       <div class="roadmap-goal-body" style="padding:10px 2px 4px;">
         <section class="roadmap-goal-section roadmap-goal-todo" data-goal-section="todo">
@@ -1094,3 +1094,27 @@ if (typeof window !== 'undefined') {
   window.wrapupRegenerate = wrapupRegenerate;        // ↻ REWRITE — on-demand AI recap
   window.wrapupStoryToggle = wrapupStoryToggle;      // show/hide the "Today's story" text in the Big 3 card
 }
+
+// Scott 30 Nov 2026: ONE note button per goal (in the goal title bar). It lists this goal's to-dos;
+// pick one and that to-do's note box opens.
+if (typeof window !== 'undefined') window.wrapNotePick = (btn, idx) => {
+  const doc = btn.ownerDocument; doc.getElementById('ciNotePickMenu')?.remove();
+  const goal = btn.closest('.wgoal') || doc.querySelector(`.wgoal[data-goal-idx="${idx}"]`);
+  const cards = [...(goal?.querySelectorAll('.wcard:not(.wcard-suggest)') || [])].filter(c => c.querySelector('.task-add-entry button') && c.getClientRects().length);
+  const m = doc.createElement('div'); m.id = 'ciNotePickMenu';
+  const r = btn.getBoundingClientRect();
+  m.style.cssText = `position:fixed;z-index:9999;top:${r.bottom + 6}px;right:${Math.max(8, doc.documentElement.clientWidth - r.right)}px;width:min(340px,90vw);max-height:60vh;overflow:auto;background:#fff;border:2px solid #303030;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px 0;font:400 14px/1.35 Arial,sans-serif;color:#171717`;
+  m.innerHTML = `<div style="padding:6px 14px 8px;font:800 11px/1.2 Arial,sans-serif;letter-spacing:.08em;color:#555">ADD A NOTE TO…</div>` + (cards.length ? cards.map((c, i) => `<button type="button" data-i="${i}" style="display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 14px;cursor:pointer;font:inherit;color:inherit;border-top:1px solid #eee">${esc(c.querySelector(':scope > div > span')?.textContent.trim() || 'To-do')}</button>`).join('') : '<div style="padding:8px 14px;color:#777">No to-dos yet.</div>');
+  doc.body.append(m);
+  const close = e => { if (!m.contains(e.target) && e.target !== btn) { m.remove(); doc.removeEventListener('pointerdown', close, true); } };
+  setTimeout(() => doc.addEventListener('pointerdown', close, true), 0);
+  m.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const card = cards[+b.dataset.i]; m.remove(); doc.removeEventListener('pointerdown', close, true);
+    const nb = card.querySelector('.task-add-entry button'); window.taskEntryOpen?.(nb, 'note'); card.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+};
+
+// Scott 30 Nov 2026: "+ TO DO" in the goal title bar jumps to this goal's "Add your own action…" box.
+if (typeof window !== 'undefined') window.wrapTodoFocus = btn => {
+  const goal = btn.closest('.wgoal'); if (!goal) return;
+  const inp = [...goal.querySelectorAll('input[placeholder^="Add your own action"]')].find(i => i.getClientRects().length) || goal.querySelector('input[placeholder^="Add your own action"]');
+  if (!inp) return; inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => inp.focus(), 250);
+};

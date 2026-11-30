@@ -4983,3 +4983,14 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-myroadmap .task-add-entry button{flex-direction:row!important;align-items:center!important;gap:2px!important}
 #page-myroadmap .task-add-entry button > span:not(:first-child){display:none!important}
 #page-myroadmap .task-add-entry button::before{content:"+";color:var(--rail,#e84040);font:900 22px/1 Arial,sans-serif}
+/* Scott 30 Nov 2026: to-do + note text wraps earlier (at Scott's green line). */
+#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > span{max-width:73%!important}
+#page-myroadmap .goal-action-entry .ci-tn-entry p{max-width:83%!important}
+/* Scott 30 Nov 2026: Roadmap goal titles bold (like the Citadel). */
+#page-myroadmap .wgoal > details > summary{font-weight:700!important}
+#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > :last-child{margin-left:auto!important}
+/* Scott 30 Nov 2026: one note button per goal (title bar) — per-to-do note buttons hidden. */
+#page-myroadmap .wcard:not(.wcard-suggest) > .task-add-entry{display:none!important}
+#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > span{margin-right:12px!important}
+/* Scott 30 Nov 2026: + note only on an opened goal. */
+#page-myroadmap details:not([open]) > summary .rm-note-pick{display:none!important}
