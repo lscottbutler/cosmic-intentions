@@ -67,7 +67,7 @@ function renderBar(idx, editing = false) {
   const ci = (typeof letter === 'string' && /^[A-Z]$/.test(letter)) ? letter.charCodeAt(0) - 65 : idx;
   const gc = GOAL_COLORS[((ci % GOAL_COLORS.length) + GOAL_COLORS.length) % GOAL_COLORS.length] || { bg: '#1D3557', text: '#fff' };
   const date = it.targetDate || it.target_date || '';
-  bar.style.cssText = 'position:relative;margin:0 0 16px;padding:18px 116px 18px 20px;background:#fff;border:2px solid #303030;border-radius:12px;color:#171717;font:15px/1.5 Arial,sans-serif';
+  bar.style.cssText = 'position:relative;margin:0 0 16px;padding:18px 170px 18px 20px;background:#fff;border:2px solid #303030;border-radius:12px;color:#171717;font:15px/1.5 Arial,sans-serif';
   // Scott 25 Nov 2026: no "GOAL PAGE" label; number on the right; VISUALIZE / EDIT / ARCHIVE in a row at the bottom.
   bar.innerHTML = `
     <div style="display:flex;align-items:${editing ? "flex-start" : "center"};gap:12px">
@@ -80,6 +80,7 @@ function renderBar(idx, editing = false) {
       </div>
     </div>
     ${(() => { let fv = false; try { fv = (JSON.parse(localStorage.getItem('ci_favorites') || '[]') || []).some(f => f && f.player === 'mindset' && ((it.id != null && f.goalId === it.id) || f.goal === idx)); } catch (_) {} return `<button type="button" data-gp="fav" title="${fv ? 'Remove from' : 'Add to'} My Favorites Reel" aria-label="Favorite" style="position:absolute;right:66px;bottom:14px;width:42px;height:42px;border-radius:50%;border:0;background:#000;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .15s,background .2s" onmousedown="this.style.transform='scale(.88)'" onmouseup="this.style.transform=''"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.5 1.2 4.4 2.5C11.9 6.2 13.3 5 15.4 5 19 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z" fill="${fv ? '#e84040' : 'none'}" stroke="${fv ? '#e84040' : '#fff'}" stroke-width="2" stroke-linejoin="round"/></svg></button>`; })()}
+    <button type="button" data-gp="note" title="Add a note to one of this goal's to-dos" aria-label="Add a note" style="position:absolute;right:118px;bottom:14px;height:42px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;gap:2px;color:#e84040;font:900 22px/1 Arial,sans-serif">+<svg width="31" height="31" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="#e84040"/><path d="M15 3v4h4" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M8.5 11h8M8.5 14h8M8.5 17h6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></button>
     <button type="button" data-gp="vizplayer" title="Visualize this goal" aria-label="Visualize this goal" style="position:absolute;right:14px;bottom:14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e90ff;cursor:pointer;display:grid;place-items:center;padding:0"><svg width="26" height="18" viewBox="0 0 44 30" fill="none" stroke="#ffd84d" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M3 15 C10 4 34 4 41 15 C34 26 10 26 3 15 Z"/><circle cx="22" cy="15" r="6" fill="#ffd84d"/></svg></button>
     <div data-gp-viz></div>`;
   bar.onclick = async e => {
@@ -95,6 +96,7 @@ function renderBar(idx, editing = false) {
       intentions[idx].title = v; await saveIntentions(); renderWrapup(); return renderBar(idx, false);
     }
     if (a === 'archive') { await window.ciArchiveGoal?.(idx); return closeGoalPage(); }
+    if (a === 'note') { window.wrapNotePick?.(e.target.closest('[data-gp]'), idx); return; }
     if (a === 'fav') { toggleGoalFavorite(idx); renderBar(idx); return; }   // Scott 27 Nov 2026: ♥ adds this goal to My Favorites Reel
     if (a === 'viz') {
       const host = bar.querySelector('[data-gp-viz]');
