@@ -4958,3 +4958,5 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-setup #thoughtGoalSection.is-open > h2{margin-bottom:8px!important}
 #page-setup #thoughtGoalSection.is-open .tg-chev{transform:rotate(180deg)}
 #page-setup #thoughtGoalEditors .pb-goal-edit-actions .pb-goal-complete{background:#2e7d32!important;color:#fff!important}
+/* Scott 30 Nov 2026: AI / HIDE / ARCHIVE live in EDIT MY GOALS — removed from the MY GOALS list cards. */
+#page-setup .ci-mini-card-actions{display:none!important}
