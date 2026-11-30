@@ -4945,4 +4945,4 @@ section[aria-labelledby="personalFoundationTitle"] #thoughtGoalEditors > [id^="p
 /* Scott 29 Nov 2026: ARCHIVE under HIDE on every goal (My Goals). */
 .ci-mini-card-archive{background:#fff;color:#111;border:2px solid #111!important}
 /* Scott 30 Nov 2026: MY GOALS bar title white (was black on black). */
-#page-setup button[onclick*="pbsec2"] span,#page-setup button[onclick*="pbsec2"] span svg{color:#fff!important;fill:#fff!important}
+html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[onclick*="pbsec2"] span svg{color:#fff!important;fill:#fff!important}
