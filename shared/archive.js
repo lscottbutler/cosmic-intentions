@@ -61,7 +61,7 @@ function refreshGoalViews() {
   try { renderDashboard(); } catch (_) {}
 }
 
-export async function archiveGoal(idx) {
+export async function archiveGoal(idx, opts = {}) {
   const goal = intentions[idx];
   if (!goal) return;
   if (!currentUser) { toast('Sign in to archive goals.', ''); return; }
@@ -75,7 +75,7 @@ export async function archiveGoal(idx) {
     }
     const arc = await readArchive();
     const notes = takeNotesFor(goal.id);
-    arc.goals.unshift({ archivedAt: new Date().toISOString(), title: goal.title || '', row, local: row ? null : goal, notes });
+    arc.goals.unshift({ archivedAt: new Date().toISOString(), title: goal.title || '', row, local: row ? null : goal, notes, ...(opts.completed ? { completed: true } : {}) });   // Scott 30 Nov 2026: completed goals are archived with a ✓ COMPLETED flag
     await writeArchive(arc);
     // 2. Only now take it off the live list.
     intentions.splice(idx, 1);
@@ -104,7 +104,7 @@ export async function renderArchivePage() {
   const btn = 'border:0;border-radius:6px;padding:8px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap';
   el.innerHTML = '<h3 style="margin:0 0 10px;font:800 14px/1.3 Arial,sans-serif;letter-spacing:.1em">ARCHIVED GOALS</h3>' + arc.goals.map((g, i) => `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #e3e3e3">
-      <div style="flex:1 1 280px;min-width:0"><div style="font-weight:700">${esc(g.title || '(untitled goal)')}</div>
+      <div style="flex:1 1 280px;min-width:0"><div style="font-weight:700">${g.completed ? '<span style="display:inline-block;background:#2e7d32;color:#fff;border-radius:4px;padding:2px 6px;font:800 10px/1.4 Arial,sans-serif;letter-spacing:.06em;margin-right:6px;vertical-align:2px">✓ COMPLETED</span>' : ''}${esc(g.title || '(untitled goal)')}</div>
         <div style="font-size:12px;color:#777">${g.notes?.length ? g.notes.length + ' note' + (g.notes.length === 1 ? '' : 's') + '/journal entr' + (g.notes.length === 1 ? 'y' : 'ies') + ' archived with it · ' : ''}Archived ${esc(new Date(g.archivedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</div></div>
       <span style="display:flex;gap:8px">
         <button type="button" onclick="ciRestoreArchivedGoal(${i})" style="${btn};background:#000;color:#fff">RESTORE</button>

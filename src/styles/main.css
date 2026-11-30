@@ -4957,3 +4957,4 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-setup #thoughtGoalSection:not(.is-open) > :not(h2){display:none!important}
 #page-setup #thoughtGoalSection.is-open > h2{margin-bottom:8px!important}
 #page-setup #thoughtGoalSection.is-open .tg-chev{transform:rotate(180deg)}
+#page-setup #thoughtGoalEditors .pb-goal-edit-actions .pb-goal-complete{background:#2e7d32!important;color:#fff!important}

@@ -796,13 +796,17 @@ export function renderThoughtGoalEditors() {
     <div id="pb-goal-edit-${idx}" data-goal-id="${esc(String(goal.id ?? idx))}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
         <label for="thought-goal-${idx}" style="display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;">${goalBadge(letter, color.bg, color.text, 36)}<span>GOAL ${esc(letter)}</span></label>
-        <span style="display:flex;gap:8px"><button type="button" onclick="ciOpenGoalFromAnywhere(${idx})" title="Open this goal's page" style="background:#1e90ff;color:#fff;border:0;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer">ROADMAP</button>
-        <button type="button" onclick="ciArchiveGoal(${idx})" title="Move this goal to your Archive" style="background:#fff;color:#171717;border:0;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer">ARCHIVE</button></span>
+        <span style="display:flex;gap:8px"><button type="button" onclick="ciArchiveGoal(${idx})" title="Move this goal to your Archive" style="background:#fff;color:#171717;border:0;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer">ARCHIVE</button></span>
       </div>
       <textarea id="thought-goal-${idx}" maxlength="150" rows="3" style="width:100%;box-sizing:border-box;padding:12px 14px;border:0;border-radius:7px;font-family:inherit;font-size:15px;line-height:1.5;background:#fff;color:#171717;resize:vertical;">${esc(goal.title || '')}</textarea>
+      <div class="pb-goal-dates" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 0">
+        <label style="flex:1 1 150px;display:flex;flex-direction:column;gap:4px;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.08em;color:#555">STARTED<input type="date" data-gdate="start" value="${esc(goal.startDate || '')}" style="padding:9px 10px;border:1px solid #bbb;border-radius:6px;font:400 14px/1.2 Arial,sans-serif;color:#171717;background:#fff"></label>
+        <label style="flex:1 1 150px;display:flex;flex-direction:column;gap:4px;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.08em;color:#555">COMPLETE BY<input type="date" data-gdate="target" value="${esc(goal.targetDate || '')}" style="padding:9px 10px;border:1px solid #bbb;border-radius:6px;font:400 14px/1.2 Arial,sans-serif;color:#171717;background:#fff"></label>
+      </div>
       <div class="pb-goal-edit-actions">
         <button type="button" onclick="pbSaveGoalEdit(${idx})">SAVE</button>
         <button type="button" onclick="pbCancelGoalEdit(${idx})">CANCEL</button>
+        <button type="button" class="pb-goal-complete" onclick="ciCompleteGoal(${idx})" title="Mark this goal completed and move it to your Archive" style="margin-left:auto">✓ GOAL COMPLETED</button>
       </div>
     </div>`; }).join('') || '<p style="color:#fff;">No goals yet. Add a goal in My Goals to get started.</p>';
   try { window.renderArchivePage?.(); } catch (_) {}   // ARCHIVE list sits right under these editors
@@ -893,6 +897,9 @@ export async function pbSaveGoalEdit(idx) {
     toast('Enter your goal.', 'error');
     return;
   }
+  // Scott 30 Nov 2026: dates are edited here too.
+  const sd = panel.querySelector('[data-gdate="start"]')?.value || '', td = panel.querySelector('[data-gdate="target"]')?.value || '';
+  if (intentions[idx] && (intentions[idx].startDate !== sd || intentions[idx].targetDate !== td)) { intentions[idx].startDate = sd; intentions[idx].targetDate = td; if (intentions[idx].title === editor.value.trim()) await saveIntentions(); }
   await pbSaveIntentionTitle(idx, editor.value);
   const title = document.querySelector('#pb-goal-' + idx + ' .pb-goal-title');
   if (title) title.textContent = intentions[idx]?.title || '';
@@ -1217,3 +1224,11 @@ export function ciOpenGoalFromAnywhere(idx) {
   setTimeout(() => window.ciOpenGoalPage?.(idx), 400);
 }
 if (typeof window !== 'undefined') window.ciOpenGoalFromAnywhere = ciOpenGoalFromAnywhere;
+
+// Scott 30 Nov 2026: ✓ GOAL COMPLETED — marks the goal done and moves it to the Archive (restorable).
+if (typeof window !== 'undefined') window.ciCompleteGoal = async idx => {
+  const g = intentions[idx]; if (!g) return;
+  if (!confirm('Mark "' + (g.title || 'this goal') + '" as completed? It moves to your Archive (you can restore it).')) return;
+  g.completedAt = new Date().toISOString();
+  await window.ciArchiveGoal?.(idx, { completed: true });
+};
