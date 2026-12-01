@@ -142,3 +142,5 @@ html.master-inline-daily-habits,html.master-inline-daily-habits body,html.master
 #page-habits #habitsWidget .habit-checklist-card{background:#fff!important}
 /* Scott 29 Nov 2026: + ADD ROUTINE and the done-count circle in a darker shade of each time-of-day colour. */
 #habitsWidget .habit-add-routine-btn,#page-habits #habitsWidget .habit-completion-count{background:color-mix(in srgb,var(--period-color,#3b3b3b) 62%,#000)!important;color:#fff!important}
+/* Scott 1 Dec 2026: one column so the habit order reads top to bottom. */
+#habitsWidget .habit-daily-grid{display:flex!important;flex-direction:column!important}
