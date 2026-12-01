@@ -222,6 +222,7 @@ function _habitRow(h, on, showDomain = true) {
   return `<div class="habit-row" style="display:flex;gap:8px;align-items:center;padding:4px 2px;">
     <button class="habit-check" aria-pressed="${on}" onclick="habitToggle('${h.id}')" title="${on ? 'Done — tap to undo' : 'Mark done'}" style="${RM_CIRCLE}font-size:14px;">${on ? '✓' : '○'}</button>
     <div style="flex:1;min-width:0;"><span style="font-size:12px;line-height:1.45;color:${on ? '#8a8a8a' : 'var(--widget-text)'};${on ? 'text-decoration:line-through;' : ''}">${esc(h.name)}</span></div>
+    <span data-habit-drag="${h.id}" title="Drag to reorder" aria-label="Drag to reorder" style="flex-shrink:0;cursor:grab;touch-action:none;padding:4px 6px;color:#999;display:inline-flex"><svg width="14" height="20" viewBox="0 0 14 20" aria-hidden="true" fill="currentColor"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></span>
     ${dom ? `<span title="${esc(dom)}" style="flex-shrink:0;font-size:8px;font-weight:800;letter-spacing:.3px;color:var(--muted);border:1px solid var(--widget-border);border-radius:5px;padding:1px 4px;white-space:nowrap;">${esc(dom)}</span>` : ''}
   </div>`;
 }
@@ -306,7 +307,7 @@ export function renderHabits() {
   // Each time-of-day section is its own collapsible dropdown (EXPANDED by default).
   let html = '';
   SECTION_ORDER.forEach(cat => {
-    const items = [...groups[cat]].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    const items = [...groups[cat]];   // Scott 1 Dec 2026: member's own order (drag ⠿ to reorder), not A–Z
     if (!items.length && cat !== 'NIGHT' && !HABIT_PERIODS.some(([period]) => period === cat)) return;
     const doneN = items.filter(h => !!d[h.id]).length;
     const open = !_closedCats.has(cat);
@@ -337,6 +338,20 @@ export function renderHabits() {
     lastCard = card;
   });
   if (lastCard) lastCard.append(el.querySelector('.habit-health-note'));
+  // Scott 1 Dec 2026: drag ⠿ to put habits in the order they're done; saved to the habit list.
+  if (!el.__habitDrag) { el.__habitDrag = 1; el.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-habit-drag]'); if (!h) return; e.preventDefault();
+    const row = h.closest('.habit-row'), grid = row.parentElement; row.style.opacity = '.5'; row.style.background = '#f2f2f2';
+    const move = ev => { const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.habit-row'); if (!over || over === row || over.parentElement !== grid) return;
+      const r = over.getBoundingClientRect(); const after = ev.clientY > r.top + r.height / 2 || (Math.abs(ev.clientY - (r.top + r.height / 2)) < r.height / 2 && ev.clientX > r.left + r.width / 2);
+      grid.insertBefore(row, after ? over.nextSibling : over); };
+    const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); row.style.opacity = ''; row.style.background = '';
+      const ids = [...grid.querySelectorAll('[data-habit-drag]')].map(x => x.dataset.habitDrag);
+      const list = getHabitList(); const slots = list.map((x, i) => ids.includes(x.id) ? i : -1).filter(i => i >= 0);
+      const byId = Object.fromEntries(list.map(x => [x.id, x])); const next = [...list]; slots.forEach((slot, k) => { next[slot] = byId[ids[k]]; });
+      if (next.some((x, i) => x !== list[i])) { _saveList(next); } };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+  }); }
   document.querySelectorAll('.habit-period-menu [data-habit-period]').forEach(button => {
     button.setAttribute('aria-current', button.dataset.habitPeriod === _selectedPeriod ? 'location' : 'false');
   });
