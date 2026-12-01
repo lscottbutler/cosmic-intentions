@@ -103,11 +103,12 @@ import { readFileSync } from 'node:fs';
 // 2026-11-02: meditation-stage.js/.css — closed bottom frame, green band ends above it, duplicate grey start button hidden (Scott: bottom cut off).
 // 2026-11-03: meditation-design.css — phone trough x3 taller, text x2 (Scott).
 // 2026-11-03: meditation-design.css — phone trough change reverted (Scott meant the carousel cards).
+// 2026-12-01: meditation-design.js/.css — Relaxation | Guidance | Time side by side, all lists open (Scott: "approve lock change").
 // 2026-11-23: meditation-design.js — choosing an option closes its dropdown so Play is ready (Scott: "approve lock change").
 const lockedFiles = {
   "players/meditation-sessions.js": "194c8bade49965e9b2c12d0a29d78cf4ddc2da8c",
-  "players/meditation-design.css": "076f9556a28f4d26c53e4d0e7583d0f08fc74d5e",
-  "players/meditation-design.js": "3db391e60103a4c4a53ae9e31a6ad57fba65ff50",
+  "players/meditation-design.css": "e59648ea7f5357089a08d4307733b9ac1a90f4a1",
+  "players/meditation-design.js": "25934d1bb90860070bad49d5f648db12d9927f83",
   "players/meditation-stage.css": "be24a5cea23a0704de5c401e419d50bf0c2b2406",
   "players/meditation-stage.js": "cc089d23e2954f74b1b8f798489881c8ca0c8499",
   "players/master-player.html": "cd959d461dc2312a920d27968d39928aec43b979",

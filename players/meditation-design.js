@@ -18,7 +18,7 @@
   const indicator=document.createElement('span');indicator.className='meditation-design-status';indicator.setAttribute('aria-hidden','true');
   const caption=document.createElement('span');caption.className='meditation-design-caption';caption.textContent=label;const detail=document.createElement('span');detail.className='meditation-design-header-detail';caption.append(detail);toggle.append(indicator,caption);
   const choices=document.createElement('div');choices.id=content.id+'Choices';choices.append(content);
-  toggle.setAttribute('aria-controls',choices.id);toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';for(const g of groups)setGroup(g,g.toggle===toggle&&open);};
+  toggle.setAttribute('aria-controls',choices.id);toggle.onclick=()=>{};toggle.tabIndex=-1;   /* Scott 1 Dec 2026: all three choice lists stay open side by side */
   const panel=document.createElement('div');panel.className='meditation-design-panel';panel.append(choices);
   const entry={toggle,choices,panel,content,indicator,detail,label};heading.append(toggle);box.append(heading,panel);groups.push(entry);return box;
  }
@@ -41,7 +41,7 @@
  menu.replaceChildren(summary,customize,customPanel);footer.append(menu);stage.append(footer,play);
  function setCustomizeOpen(value){expanded=value;customize.setAttribute('aria-expanded',String(value));customPanel.hidden=!value;customPanel.inert=!value;document.querySelector('[data-med-command="menu"]')?.setAttribute('aria-expanded',String(value));}
  function setGroup(g,value){g.toggle.setAttribute('aria-expanded',String(value));g.panel.classList.toggle('is-open',value);g.choices.inert=!value;g.panel.setAttribute('aria-hidden',String(!value));note.hidden=!groups.some(g=>g.toggle.getAttribute('aria-expanded')==='true');}
- function setExpanded(value){setCustomizeOpen(value);for(const [i,g] of groups.entries())setGroup(g,value&&i===0);}
+ function setExpanded(value){setCustomizeOpen(value);for(const g of groups)setGroup(g,value);}
  function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);}
  function selections(){
   const mode=modes.querySelector('.active'),time=times.querySelector('.active');
@@ -89,6 +89,5 @@
   for(const button of menu.querySelectorAll('[data-med-time],[data-med-mode]'))button.setAttribute('aria-pressed',String(button.classList.contains('active')));
   note.hidden=!expanded;
  });
- // Scott 23 Nov 2026: picking an option closes its dropdown, so the player is ready to press Play.
- for(const g of groups)g.choices.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>setGroup(g,false),150);});
+ // Scott 1 Dec 2026: choices stay open (three columns); picking one no longer folds its list.
 })();
