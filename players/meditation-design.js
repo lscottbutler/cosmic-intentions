@@ -93,4 +93,5 @@
  for(const g of groups)setGroup(g,false);
  // Scott 1 Dec 2026: clicking anywhere outside an open pop-up closes it.
  document.addEventListener('pointerdown',e=>{for(const g of groups){if(g.toggle.getAttribute('aria-expanded')==='true'&&!g.panel.contains(e.target)&&!g.toggle.contains(e.target))setGroup(g,false);}},true);
+ addEventListener('blur',()=>{for(const g of groups)if(g.toggle.getAttribute('aria-expanded')==='true')setGroup(g,false);});   /* a click outside the player (on the page around it) closes it too */
 })();
