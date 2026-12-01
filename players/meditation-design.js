@@ -90,4 +90,5 @@
   note.hidden=!expanded;
  });
  // Scott 1 Dec 2026: choices stay open (three columns); picking one no longer folds its list.
+ for(const g of groups)setGroup(g,true);
 })();

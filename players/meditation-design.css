@@ -174,3 +174,6 @@
 #meditationCustomization .meditation-design-panel{max-height:none!important;opacity:1!important;visibility:visible!important;overflow:visible!important}
 #meditationCustomization #guidedNote{grid-column:1 / -1}
 @container(max-width:520px){#meditationCustomization:not([hidden]){grid-template-columns:1fr}}
+#meditationCustomization > .meditation-design-group{grid-column:auto!important;grid-row:1!important}
+#meditationCustomization > #guidedNote{grid-row:2!important}
+@container(max-width:520px){#meditationCustomization > .meditation-design-group{grid-row:auto!important}}
