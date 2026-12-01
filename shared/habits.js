@@ -439,6 +439,6 @@ if (typeof window !== 'undefined') window.habitMoveInSection = (id, dir) => {
 
 // Scott 1 Dec 2026: EDIT & REORDER on each checklist section opens the editor at that section.
 if (typeof window !== 'undefined') window.ciHabitEditSection = cat => {
-  showHabitView('edit');
+  showHabitView('editor');
   setTimeout(() => { const d = document.querySelector(`#pbHabitList details[data-habit-category="${cat}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 250);
 };
