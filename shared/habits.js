@@ -306,14 +306,14 @@ export function renderHabits() {
   // Each time-of-day section is its own collapsible dropdown (EXPANDED by default).
   let html = '';
   SECTION_ORDER.forEach(cat => {
-    const items = [...groups[cat]].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    const items = [...groups[cat]];   // Scott 1 Dec 2026: member's own order (drag ⠿ to reorder), not A–Z
     if (!items.length && cat !== 'NIGHT' && !HABIT_PERIODS.some(([period]) => period === cat)) return;
     const doneN = items.filter(h => !!d[h.id]).length;
     const open = !_closedCats.has(cat);
     html += `<details class="habit-drop" id="habit-period-${cat}" data-habit-section="${cat}" ${open ? 'open' : ''} ontoggle="habitsSectionToggle('${cat}',this.open)" style="margin-bottom:8px;">
       <summary style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:${CAT_COLORS[cat]};color:#fff;font-family:var(--vault-mono);font-size:12px;font-weight:800;letter-spacing:1.5px;padding:11px 14px;border-radius:8px;cursor:pointer;">
         <span>${SECTION_LABEL[cat]}</span>
-        <span style="display:flex;align-items:center;gap:9px;"><button type="button" class="habit-add-routine-btn" onclick="event.preventDefault();event.stopPropagation();ciHabitShowAdd('${cat}')" style="background:#000;color:#fff;border:0;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD ROUTINE</button><span class="habit-completion-count">${doneN}/${items.length}</span><span class="habit-caret">&#9656;</span></span>
+        <span style="display:flex;align-items:center;gap:9px;"><button type="button" class="habit-add-routine-btn" onclick="event.preventDefault();event.stopPropagation();ciHabitShowAdd('${cat}')" style="background:#000;color:#fff;border:0;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ QUICK ADD</button><button type="button" class="habit-add-routine-btn habit-edit-btn" onclick="event.preventDefault();event.stopPropagation();ciHabitEditSection('${cat}')" style="background:#000;color:#fff;border:0;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">EDIT &amp; REORDER</button><span class="habit-completion-count">${doneN}/${items.length}</span><span class="habit-caret">&#9656;</span></span>
       </summary>
       <div class="habit-period-body" style="background:#fff;border-radius:8px;padding:8px 12px 10px;margin-top:6px;">
         <form class="habit-add-routine-form" data-add-form="${cat}" onsubmit="event.preventDefault();ciHabitAddRoutine('${cat}',this.querySelector('input').value)" style="display:none;gap:8px;margin:4px 0 10px">
@@ -426,3 +426,19 @@ if (typeof window !== 'undefined') {
   window.renderRunThroughs = renderRunThroughs;
   window.renderPBHabitList = renderPBHabitList;
 }
+
+// Scott 1 Dec 2026: ▲ / ▼ move a habit within its own time-of-day section (saved).
+if (typeof window !== 'undefined') window.habitMoveInSection = (id, dir) => {
+  const list = getHabitList(); const i = list.findIndex(h => h.id === id); if (i < 0) return;
+  const cat = _cat(list[i]); let j = i + dir;
+  while (j >= 0 && j < list.length && _cat(list[j]) !== cat) j += dir;
+  if (j < 0 || j >= list.length) return;
+  const next = [...list]; [next[i], next[j]] = [next[j], next[i]];
+  _saveList(next); renderHabits();
+};
+
+// Scott 1 Dec 2026: EDIT & REORDER on each checklist section opens the editor at that section.
+if (typeof window !== 'undefined') window.ciHabitEditSection = cat => {
+  showHabitView('editor');
+  setTimeout(() => { const d = document.querySelector(`#pbHabitList details[data-habit-category="${cat}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 250);
+};

@@ -18,7 +18,7 @@
   const indicator=document.createElement('span');indicator.className='meditation-design-status';indicator.setAttribute('aria-hidden','true');
   const caption=document.createElement('span');caption.className='meditation-design-caption';caption.textContent=label;const detail=document.createElement('span');detail.className='meditation-design-header-detail';caption.append(detail);toggle.append(indicator,caption);
   const choices=document.createElement('div');choices.id=content.id+'Choices';choices.append(content);
-  toggle.setAttribute('aria-controls',choices.id);toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';for(const g of groups)setGroup(g,g.toggle===toggle&&open);};
+  toggle.setAttribute('aria-controls',choices.id);toggle.onclick=()=>{const g=groups.find(x=>x.toggle===toggle);setGroup(g,toggle.getAttribute('aria-expanded')!=='true');};   /* Scott 1 Dec 2026: each column's chevron opens/closes its own list */
   const panel=document.createElement('div');panel.className='meditation-design-panel';panel.append(choices);
   const entry={toggle,choices,panel,content,indicator,detail,label};heading.append(toggle);box.append(heading,panel);groups.push(entry);return box;
  }
@@ -41,7 +41,7 @@
  menu.replaceChildren(summary,customize,customPanel);footer.append(menu);stage.append(footer,play);
  function setCustomizeOpen(value){expanded=value;customize.setAttribute('aria-expanded',String(value));customPanel.hidden=!value;customPanel.inert=!value;document.querySelector('[data-med-command="menu"]')?.setAttribute('aria-expanded',String(value));}
  function setGroup(g,value){g.toggle.setAttribute('aria-expanded',String(value));g.panel.classList.toggle('is-open',value);g.choices.inert=!value;g.panel.setAttribute('aria-hidden',String(!value));note.hidden=!groups.some(g=>g.toggle.getAttribute('aria-expanded')==='true');}
- function setExpanded(value){setCustomizeOpen(value);for(const [i,g] of groups.entries())setGroup(g,value&&i===0);}
+ function setExpanded(value){setCustomizeOpen(value);for(const g of groups)setGroup(g,false);}
  function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);}
  function selections(){
   const mode=modes.querySelector('.active'),time=times.querySelector('.active');
@@ -51,7 +51,7 @@
   const symbols=[relaxationSeconds?(relaxationSeconds===30?'30s':String(relaxationSeconds/60)):'X',mode.dataset.medMode==='unguided'?'X':mode.dataset.medMode==='lightly-guided'?'S':'I',minutes];
   const states=[relaxationSeconds?'Relaxation on':'Relaxation off',mode.dataset.medMode==='unguided'?'No guidance, bells only':mode.dataset.medMode==='lightly-guided'?'Slightly guided':'Instructions',minutes+' minutes'];
   const guidance=mode.dataset.medMode==='unguided'?'UNGUIDED':mode.dataset.medMode==='lightly-guided'?'SLIGHTLY GUIDED':'GUIDED';
-  const details=[' Is '+(relaxationSeconds?durationLabel(relaxationSeconds).replace('seconds','Seconds').replace('minute','Minute'):'OFF'),' Is '+guidance,' Is '+minutes+(minutes==='1'?' Minute':' Minutes')];
+  const details=[(relaxationSeconds?durationLabel(relaxationSeconds).replace('seconds','Seconds').replace('minute','Minute'):'OFF'),guidance,minutes+(minutes==='1'?' Minute':' Minutes')];   /* Scott 1 Dec 2026: no 'Is' */
   groups.forEach((g,i)=>{if(g.detail.textContent!==details[i])g.detail.textContent=details[i];if(g.indicator.textContent!==symbols[i])g.indicator.textContent=symbols[i];g.toggle.setAttribute('aria-label',g.label+': '+states[i]);});
   currentSettings.textContent=minutes+' MINUTE / '+guidance+' / '+(relaxationSeconds?durationLabel(relaxationSeconds).toUpperCase()+' RELAXATION MODULE':'NO RELAXATION MODULE');
   summary.textContent=label+' / '+minutes+(minutes==='1'?' Minute':' Minutes')+(relaxationSeconds?' with Relaxation Intro':'');
@@ -89,6 +89,6 @@
   for(const button of menu.querySelectorAll('[data-med-time],[data-med-mode]'))button.setAttribute('aria-pressed',String(button.classList.contains('active')));
   note.hidden=!expanded;
  });
- // Scott 23 Nov 2026: picking an option closes its dropdown, so the player is ready to press Play.
- for(const g of groups)g.choices.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>setGroup(g,false),150);});
+ // Scott 1 Dec 2026: choices stay open (three columns); picking one no longer folds its list.
+ for(const g of groups)setGroup(g,false);
 })();
