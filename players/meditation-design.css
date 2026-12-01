@@ -180,3 +180,9 @@
 /* Scott 1 Dec 2026: the three column headings at half size. */
 #meditationCustomization .meditation-design-group h2,#meditationCustomization .meditation-design-caption{font-size:clamp(10px,1.8cqw,18px)!important;letter-spacing:0!important}
 #meditationCustomization .meditation-design-header-detail{font-size:clamp(8px,1.4cqw,14px)!important}
+/* Scott 1 Dec 2026: column header = chevron (opens that list) + title with the current setting centred under it. */
+#meditationCustomization .meditation-design-toggle{pointer-events:auto!important;cursor:pointer!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;width:100%!important;background:none!important;border:0!important}
+#meditationCustomization .meditation-design-status{font-size:0!important;width:clamp(26px,4cqw,38px)!important;height:clamp(26px,4cqw,38px)!important;border-radius:50%!important;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/60% no-repeat!important;border:2px solid #fff!important;transition:transform .2s;flex:none!important}
+#meditationCustomization .meditation-design-toggle[aria-expanded=true] .meditation-design-status{transform:rotate(180deg)}
+#meditationCustomization .meditation-design-caption{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+#meditationCustomization .meditation-design-header-detail{display:block!important;text-align:center!important;margin-top:2px}
