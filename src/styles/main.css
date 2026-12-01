@@ -4994,3 +4994,6 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 #page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > span{margin-right:12px!important}
 /* Scott 30 Nov 2026: + note only on an opened goal. */
 #page-myroadmap details:not([open]) > summary .rm-note-pick{display:none!important}
+/* Scott 1 Dec 2026: white text on the black ▲/▼ and HIDE in EDIT MY GOALS (the goals-page colour override made it black on black). */
+html #page-setup #thoughtGoalEditors .pb-goal-order button,html #page-setup #thoughtGoalEditors button[onclick^="pbDeleteIntention"]{color:#fff!important}
+html #page-setup #thoughtGoalEditors .pb-goal-order button[disabled]{color:#fff!important;background:#bbb!important}
