@@ -938,7 +938,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   let rd;try{rd=document.getElementById('ci-review-frame')?.contentDocument;}catch(_){return;}
   if(!rd?.body)return;
   const old=rd.getElementById('ci-my-focus');
-  if(current!=='home'){old?.remove();return;}
+  if(current!=='home'){old?.remove();rd.getElementById('ci-focus-sw')?.remove();return;}   /* Scott 1 Dec 2026: SKILLS / MY WORDS only on the Citadel */
   const shell=rd.querySelector('.shell');if(!shell)return;
   let box=old;
   if(!box){box=rd.createElement('section');box.id='ci-my-focus';
