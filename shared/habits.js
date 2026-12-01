@@ -222,7 +222,6 @@ function _habitRow(h, on, showDomain = true) {
   return `<div class="habit-row" style="display:flex;gap:8px;align-items:center;padding:4px 2px;">
     <button class="habit-check" aria-pressed="${on}" onclick="habitToggle('${h.id}')" title="${on ? 'Done — tap to undo' : 'Mark done'}" style="${RM_CIRCLE}font-size:14px;">${on ? '✓' : '○'}</button>
     <div style="flex:1;min-width:0;"><span style="font-size:12px;line-height:1.45;color:${on ? '#8a8a8a' : 'var(--widget-text)'};${on ? 'text-decoration:line-through;' : ''}">${esc(h.name)}</span></div>
-    <span class="habit-order" style="flex-shrink:0;display:inline-flex;gap:4px"><button type="button" onclick="habitMoveInSection('${h.id}',-1)" title="Move up" aria-label="Move up" style="width:26px;height:26px;border:0;border-radius:50%;background:#000;color:#fff;font-size:11px;line-height:1;cursor:pointer">▲</button><button type="button" onclick="habitMoveInSection('${h.id}',1)" title="Move down" aria-label="Move down" style="width:26px;height:26px;border:0;border-radius:50%;background:#000;color:#fff;font-size:11px;line-height:1;cursor:pointer">▼</button></span>
     ${dom ? `<span title="${esc(dom)}" style="flex-shrink:0;font-size:8px;font-weight:800;letter-spacing:.3px;color:var(--muted);border:1px solid var(--widget-border);border-radius:5px;padding:1px 4px;white-space:nowrap;">${esc(dom)}</span>` : ''}
   </div>`;
 }

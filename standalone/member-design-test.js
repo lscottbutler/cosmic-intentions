@@ -487,6 +487,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   while(performance.now()-t0<maxMs){await new Promise(r=>setTimeout(r,80));const now=sample();if(now===last&&appReady()){if(++same>=(current==='home'?10:6))return;}else{same=0;last=now;}}
  }
  window.__ciOpenFeature=(...a)=>openFeature(...a);
+ window.ciOpenHabitEditor=async()=>{await openFeature('daily-habits');for(let i=0;i<40;i++){try{const w=document.getElementById('ci-review-frame').contentDocument.getElementById('experienceFrame')?.contentWindow;if(w&&w.showHabitView&&w.document.getElementById('page-habits')?.classList.contains('active')){w.showHabitView('edit');setTimeout(()=>{try{w.showHabitView('edit');}catch(_){}},900);return;}}catch(_){}await new Promise(r=>setTimeout(r,300));}};
  async function openFeature(action,options={}){if(action==='goal-workspace')action='action-plan';   /* Scott 27 Nov 2026: TO DO page retired — the Roadmap shows the same to-dos */
   if(!features[action])return;
   const version=++navigationVersion;
@@ -1015,6 +1016,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    const row=(title,body,b)=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-top:1px solid #e3e3e3"><div style="min-width:0;flex:1">${title?`<div><b style="display:inline-block;background:#000;color:#fff;border-radius:6px;padding:7px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;margin:0 0 10px">${title}</b></div>`:''}${body}</div>${b}</div>`;
    const h=f.habits;
    const habits=h.total?(h.left?`<strong>${h.left}</strong> of your ${h.total} habits still to do today.`:`All <strong>${h.total}</strong> habits done today. Well done.`):'No daily habits yet.';
+   /* Scott 1 Dec 2026: reorder/edit habits on the Habits page editor, not here. */
+   const habitsEdit=`<a href="#" onclick="event.preventDefault();top.ciOpenHabitEditor&&top.ciOpenHabitEditor()" style="display:inline-block;margin:6px 0 0;color:#000;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline;text-underline-offset:3px">Edit &amp; reorder my habits →</a>`;
    const acts=f.actions.length?`<ol style="margin:0;padding-left:20px">${f.actions.map(a=>`<li>${esc(a.text)}<span style="color:#888"> — ${esc(a.goal)}</span></li>`).join('')}</ol>${f.actionsOpen>3?`<div style="color:#777;font-size:13px;margin-top:4px">${f.actionsOpen-3} more open actions across your goals.</div>`:''}`:'No open actions. Add the next step to a goal.';
    const last=f.practice.lastMeditation?new Date(f.practice.lastMeditation):null;
    const days=last?Math.floor((Date.now()-last.getTime())/86400000):null;
@@ -1055,7 +1058,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      if(!sw.__skillClick){sw.__skillClick=1;sw.addEventListener('click',e=>{const b=e.target.closest('[data-skill-open]');if(!b)return;playerAction='ent-card';frame.contentWindow.postMessage({type:'ci-lfm-select',action:'ent-card',entKey:b.dataset.skillOpen},location.origin);renderFeature('ent-card');try{window.scrollTo(0,0);}catch(_){}});}
      const sh=box.parentElement;if(sh&&sh.lastElementChild!==sw)sh.append(sw);}}
    box.querySelector('[data-focus-body]').outerHTML=`<div data-focus-body style="color:#171717">${pinBody}</div>`;
-   box.querySelector('[data-card-habits]').innerHTML=`<button type="button" data-focus-open="daily-habits" style="border:0;cursor:pointer;background:none;padding:0">${window.ciTiles('HABITS')}</button><div style="margin:10px 0 0">${habits}</div>${habitTiles}<div data-habit-panel></div>`;
+   box.querySelector('[data-card-habits]').innerHTML=`<button type="button" data-focus-open="daily-habits" style="border:0;cursor:pointer;background:none;padding:0">${window.ciTiles('HABITS')}</button><div style="margin:10px 0 0">${habits}</div>${habitTiles}<div data-habit-panel></div>${habitsEdit}`;
    box.querySelector('[data-med-text]').innerHTML=prac;
    paintHabitPanel(box);
    // Scott 25 Nov 2026 (phones): the grey GOALS card fills the frame edge to edge, no border.
