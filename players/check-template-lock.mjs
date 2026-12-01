@@ -107,7 +107,7 @@ import { readFileSync } from 'node:fs';
 // 2026-11-23: meditation-design.js — choosing an option closes its dropdown so Play is ready (Scott: "approve lock change").
 const lockedFiles = {
   "players/meditation-sessions.js": "194c8bade49965e9b2c12d0a29d78cf4ddc2da8c",
-  "players/meditation-design.css": "44ffed3310995213247fd3870063452ad1d60fe4",
+  "players/meditation-design.css": "07181a6ae2b3ae2163cca049cfd6ee33617eafc3",
   "players/meditation-design.js": "929e5dd0cf6097383a009d916cb8e959b35ea026",
   "players/meditation-stage.css": "be24a5cea23a0704de5c401e419d50bf0c2b2406",
   "players/meditation-stage.js": "cc089d23e2954f74b1b8f798489881c8ca0c8499",

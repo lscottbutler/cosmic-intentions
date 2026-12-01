@@ -177,3 +177,6 @@
 #meditationCustomization > .meditation-design-group{grid-column:auto!important;grid-row:1!important}
 #meditationCustomization > #guidedNote{grid-row:2!important}
 @container(max-width:520px){#meditationCustomization > .meditation-design-group{grid-row:auto!important}}
+/* Scott 1 Dec 2026: the three column headings at half size. */
+#meditationCustomization .meditation-design-group h2,#meditationCustomization .meditation-design-caption{font-size:clamp(10px,1.8cqw,18px)!important;letter-spacing:0!important}
+#meditationCustomization .meditation-design-header-detail{font-size:clamp(8px,1.4cqw,14px)!important}
