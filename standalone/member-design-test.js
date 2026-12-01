@@ -890,6 +890,11 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    plus.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:4px solid #f2c200;background:#fff;color:#171717;display:grid;place-items:center;font:400 30px/1 Arial,sans-serif;cursor:pointer;box-sizing:border-box';
    plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();d.querySelector('#page-setup .ci-goals-add-toggle')?.click();const row=d.getElementById('pbAddIntentionRow');if(row){let y=row.getBoundingClientRect().top,win=w;while(win&&win!==window){const fe=win.frameElement;if(!fe)break;y+=fe.getBoundingClientRect().top;win=fe.ownerDocument.defaultView;}window.scrollBy({top:y-140});row.querySelector('input,textarea')?.focus({preventScroll:true});}});
    head.append(plus);
+   // Scott 1 Dec 2026: + QUICK ADD and EDIT & REORDER in the MY GOALS bar (like the Habits sections).
+   const grp=d.createElement('span');grp.setAttribute('data-goals-bar-btns','');grp.style.cssText='position:absolute;right:70px;top:50%;transform:translateY(-50%);display:flex;gap:8px';
+   const mk=(t,fn)=>{const b=d.createElement('span');b.setAttribute('role','button');b.textContent=t;b.style.cssText='background:#3a3a3a;color:#fff;border-radius:6px;padding:8px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});return b;};
+   grp.append(mk('+ QUICK ADD',()=>plus.click()),mk('EDIT & REORDER',()=>{const sec=d.querySelector('#page-setup #thoughtGoalSection');if(!sec)return;sec.classList.add('is-open');sec.querySelector('h2')?.setAttribute('aria-expanded','true');let y=sec.getBoundingClientRect().top,win=w;while(win&&win!==window){const fe=win.frameElement;if(!fe)break;y+=fe.getBoundingClientRect().top;win=fe.ownerDocument.defaultView;}window.scrollBy({top:y-20,behavior:'smooth'});}));
+   head.append(grp);
   }
   const cards=[...d.querySelectorAll('#page-setup details[id^="pb-goal-"]')];if(!cards.length)return;
   const goals=[];cards.forEach(c=>{const n=+c.id.replace('pb-goal-','');goals[n]=(c.querySelector('.pb-goal-title')?.textContent||'').trim();});
