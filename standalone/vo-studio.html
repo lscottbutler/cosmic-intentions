@@ -26,16 +26,30 @@
 <script>
 (()=>{
  const SUPA='https://wbqzwbubbeorcknevips.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndicXp3YnViYmVvcmNrbmV2aXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NTM3NzMsImV4cCI6MjA5MTAyOTc3M30.mF_YGj1E2ib0mEx07lkZyjgBzdGDT7saK8wofEjcqNc';
- const ids=Object.keys(CIVO.LINES), state={};
+ const ids=Object.keys(CIVO.LINES), state={}, EDIT={};
+ /* Scott 3 Dec 2026: EDIT a line here. The new words are saved (content_blocks 'vo-line-<ID>') and recorded straight away. */
+ const txt=id=>EDIT[id]!=null?EDIT[id]:CIVO.LINES[id];
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const log=m=>document.getElementById('log').textContent=m;
  /* Scott 3 Dec 2026: lines grouped by player; Meditation by mode → length, in play order with cue times. */
  function row(id,t,tm){
   const tr=document.createElement('tr');tr.className='r-'+id;
-  tr.innerHTML=(tm!=null?'<td class="tm">'+tm+'</td>':'')+'<td class="id">'+id+'</td><td>'+CIVO.LINES[id]+(uses[id]>1?' <span class="shared">(used in '+uses[id]+' places)</span>':'')+'</td><td class="st"></td><td><button class="sec play">Play</button> <button class="sec rec">Record</button></td>';
+  tr.innerHTML=(tm!=null?'<td class="tm">'+tm+'</td>':'')+'<td class="id">'+id+'</td><td class="tx"></td><td class="st"></td><td style="white-space:nowrap"><button class="sec play">Play</button> <button class="sec ed">Edit</button> <button class="sec rec">Record</button></td>';paintText(tr,id,tm);tr.querySelector('.ed').onclick=()=>openEdit(tr,id);
   tr.querySelector('.play').onclick=()=>new Audio(CIVO.url(id)+'?t='+Date.now()).play().catch(()=>log(id+': not recorded yet'));
   tr.querySelector('.rec').onclick=()=>record(id);
   t.append(tr);
  }
+ function paintText(tr,id){tr.querySelector('.tx').innerHTML=esc(txt(id))+(EDIT[id]!=null?' <span class="shared" style="color:#fd5">(edited)</span>':'')+(uses[id]>1?' <span class="shared">(used in '+uses[id]+' places)</span>':'');}
+ function openEdit(tr,id){const td=tr.querySelector('.tx');td.innerHTML='<textarea rows="4" style="width:100%;box-sizing:border-box;background:#222;color:#eee;border:1px solid #555;border-radius:6px;padding:8px;font:14px/1.45 system-ui,Arial,sans-serif"></textarea>'+(uses[id]>1?'<div class="shared" style="color:#fd5;margin:4px 0">Changes this line in all '+uses[id]+' places it is used.</div>':'')+'<div style="display:flex;gap:6px;margin-top:6px"><button class="sv">Save &amp; record</button><button class="sec cn">Cancel</button>'+(EDIT[id]!=null?'<button class="sec rv">Back to original</button>':'')+'</div>';
+  const ta=td.querySelector('textarea');ta.value=txt(id);ta.focus();
+  td.querySelector('.cn').onclick=()=>document.querySelectorAll('.r-'+id).forEach(r=>paintText(r,id));
+  const save=async v=>{const tok=await CIVO.token();if(!tok){log('Sign in to the app first, then reload this page.');return;}
+   const r=await fetch(SUPA+'/rest/v1/content_blocks?on_conflict=slug',{method:'POST',headers:{apikey:ANON,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({slug:'vo-line-'+id,body:v,updated_at:new Date().toISOString()})});
+   if(!r.ok){log(id+' — not saved ('+r.status+')');return;}
+   if(v===''||v===CIVO.LINES[id])delete EDIT[id];else EDIT[id]=v;document.querySelectorAll('.r-'+id).forEach(r=>paintText(r,id));log(id+' saved — recording…');await record(id);};
+  td.querySelector('.sv').onclick=()=>{const v=ta.value.trim();if(!v)return ta.focus();save(v);};
+  const rv=td.querySelector('.rv');if(rv)rv.onclick=()=>save('');}
+ async function loadEdits(){try{const r=await fetch(SUPA+'/rest/v1/content_blocks?select=slug,body&slug=like.vo-line-*',{headers:{apikey:ANON}});const a=await r.json();for(const x of a||[]){const id=x.slug.slice(8);if(CIVO.LINES[id]&&x.body&&x.body!==CIVO.LINES[id])EDIT[id]=x.body;}}catch(_){} }
  function paint(id){const s=state[id];document.querySelectorAll('.r-'+id+' .st').forEach(el=>{el.className='st '+({ok:'ok',missing:'miss',error:'err',busy:'busy'}[s]||'');el.textContent=s;});
   const n=ids.filter(i=>state[i]==='ok').length;document.getElementById('count').textContent=n+' / '+ids.length+' recorded';}
  async function check(id){state[id]='busy';paint(id);
@@ -44,7 +58,7 @@
   const tok=await CIVO.token(); if(!tok){log('Sign in to the app first, then reload this page.');return false;}
   state[id]='busy';paint(id);log('Recording '+id+'…');
   try{
-   const call=fn=>fetch('/.netlify/functions/'+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({text:CIVO.LINES[id]})});
+   const call=fn=>fetch('/.netlify/functions/'+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({text:txt(id)})});
    let r=await call('tts-elevenlabs'),j=await r.json().catch(()=>({}));
    // Daily cap reached on the first route: the general route uses the same Rachel voice and model, on its own counter.
    if(r.status===429){r=await call('tts');j=await r.json().catch(()=>({}));if(r.ok&&j.provider!=='elevenlabs')throw new Error('voice: not Rachel ('+j.provider+'), stopped');}
@@ -59,6 +73,7 @@
   for(const id of ids){if(state[id]!=='ok'){const ok=await record(id);if(!ok&&/voice: 4|upload: 4/.test(document.getElementById('log').textContent))break;}}
   e.target.disabled=false;};
  const G=document.getElementById('groups'),uses={};
+ (async()=>{await loadEdits();ids.forEach(id=>document.querySelectorAll('.r-'+id).forEach(r=>paintText(r,id)));})();
  const box=(title,parent,open)=>{const d=document.createElement('details');if(open)d.open=true;d.innerHTML='<summary>'+title+'</summary>';(parent||G).append(d);return d;};
  const table=(parent,list)=>{const t=document.createElement('table');list.forEach(([id,tm])=>row(id,t,tm));parent.append(t);};
  const mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
