@@ -22,13 +22,16 @@
  'Notice whether your jaw, shoulders or hands have tightened again. Invite a little ease where it feels possible. If nothing changes, that’s okay. Continue with a natural breath.',
  'Bring a little kindness to the way you speak to yourself. A busy mind does not mean you have failed. Noticing that you have wandered is already a moment of awareness.',
  'Feel your feet and the support beneath them. Let this concrete sensation bring you back. Stay for a few breaths, or move attention to your hands if that feels more comfortable.',
- 'Allow attention to widen, then narrow gently to your chosen anchor. You can explore both without forcing concentration. Come back to what feels clear and manageable.',
+ 'Allow attention to widen, then narrow gently to your chosen point of attention. You can explore both without forcing concentration. Come back to what feels clear and manageable.',
  'As this practice moves toward its close, notice what would support you next. Perhaps patience, a pause, or one small action. You don’t need to make a plan now.',
  'For this final quiet stretch, let go of evaluating the session. Notice the support beneath you. Whatever these minutes have been like, you can meet this moment with care.'
  ];
+ const unguidedOpening=minutes=>minutes<=3?"As we begin, close your eyes, or if you prefer, soften your gaze. Rest your attention on your breath. When your mind wanders, gently come back. When you hear the final bell, slowly open your eyes.":"As we begin, close your eyes, or if you prefer, soften your gaze. Rest your attention on your breath: the air flowing through your nose, or the rise and fall of your belly beneath your hands. When your mind wanders, simply notice the thought, without judging it, and gently return to the breath. That’s the practice. When you hear the final bell, slowly open your eyes and return to the present.";
+ const UNGUIDED_CLOSE="Welcome back. Bring your intention into your day.";
  function session(minutes,mode){
   const total=minutes*60;
-  if(mode==='unguided')return [{start:0,end:5,text:'Close your eyes if that feels right, and begin.'}];
+  /* Scott 3 Dec 2026: Unguided opens with UNG-OPEN (5–60 min) / UNG-OPEN-S (1–3 min) and closes with UNG-CLOSE after the final bell. */
+  if(mode==='unguided')return [{start:0,end:minutes<=3?12:25,text:unguidedOpening(minutes)},{start:total,end:total+5,text:UNGUIDED_CLOSE}];
   if(mode==='lightly-guided'){
    const count=({1:1,2:2,3:2,5:3,10:3,15:4,30:5,45:7,60:8})[minutes];
    const opening=minutes<=2?'Let your breath move naturally. Feel one breath, and return gently when your attention wanders.':'Let your breath move naturally. Notice how it feels. When your attention wanders, gently come back.';
@@ -40,7 +43,7 @@
    return cues;
   }
   const count=({1:2,2:3,3:4,5:6,10:10,15:12,30:16,45:20,60:24})[minutes];
-  const opening=minutes===1?'Settle comfortably. Let your breath move naturally. Rest your attention on breathing, or the feeling of your hands.':`For the next ${minutes} minutes, give yourself permission to be here. Find a comfortable, supported position. Close your eyes if that feels comfortable, or rest your gaze softly. Let breathing happen naturally. You can arrive exactly as you are.`;
+  const opening=minutes===1?'Settle comfortably. Let your breath move naturally. Rest your attention on breathing, or the feeling of your hands.':`For the next ${minutes} minutes, give yourself permission to be here. Find a comfortable, supported position. Close your eyes, or if you prefer, soften your gaze. Let breathing happen naturally. You can arrive exactly as you are.`;
   const closing=minutes<=3?'Notice the room around you. Feel your hands and feet. Move gently, and open your eyes when you’re ready. Bring your intention with you.':'Begin to notice the room more fully. Feel your hands and feet. When you’re ready, gently move your fingers or toes. If your eyes are closed, open them when you feel ready. Thank you for taking this time. As you return to your day, bring your intention with you.';
   const closingStart=total-(minutes<=3?22:40);
   const cues=[{start:5,end:minutes===1?22:38,text:opening}];
@@ -54,5 +57,5 @@
  const relaxationScript=seconds=>seconds===30
   ? 'Take a moment to get comfortable. Move if you need to. Let your hands find somewhere to rest. Let your body settle at its own pace.'
   : 'Take a moment to get comfortable. Move if you need to. Let your hands find somewhere to rest. There’s no need to match a particular breathing rhythm or reach a certain feeling. Let your body settle at its own pace. Your mind can take its time, too.';
- window.CIMeditationSessions={durations,session,relaxationScript};
+ window.CIMeditationSessions={durations,session,relaxationScript,unguidedOpening,unguidedClose:UNGUIDED_CLOSE};
 })();
