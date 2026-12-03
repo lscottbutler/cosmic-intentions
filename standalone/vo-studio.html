@@ -8,7 +8,9 @@
  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
  button{background:#2a6df4;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer}
  button.sec{background:#333} button:disabled{opacity:.45;cursor:default}
- table{width:100%;border-collapse:collapse} td{border-top:1px solid #2a2a2a;padding:8px 6px;vertical-align:top}
+ table{width:100%;border-collapse:collapse}
+ details{margin:0 0 10px;border:1px solid #2a2a2a;border-radius:8px;background:#161616} details>summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:15px} details details{margin:6px 10px} details details>summary{font-size:14px;color:#ddd} details details details>summary{font-size:13px;color:#bbb;font-weight:600}
+ td.tm{font:12px monospace;color:#888;white-space:nowrap} .shared{color:#888;font-size:11px} td{border-top:1px solid #2a2a2a;padding:8px 6px;vertical-align:top}
  td.id{font:12px monospace;white-space:nowrap;color:#9ad} td.st{white-space:nowrap;font-weight:700}
  .ok{color:#5c5}.miss{color:#e95}.err{color:#f66}.busy{color:#fd5}
  #log{color:#bbb;font:12px monospace}
@@ -17,22 +19,38 @@
 <h1>VO Studio — Rachel</h1>
 <p class="sub">Records every approved fixed line once and stores it for all members. Admin only. Each recording uses ElevenLabs credits.</p>
 <div class="bar"><button id="all">Record all missing</button><span id="count"></span><span id="log"></span></div>
-<table id="t"></table>
+<div id="groups"></div>
 </main>
 <script src="/players/ci-vo.js"></script>
+<script src="/players/meditation-sessions.js"></script>
 <script>
 (()=>{
  const SUPA='https://wbqzwbubbeorcknevips.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndicXp3YnViYmVvcmNrbmV2aXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NTM3NzMsImV4cCI6MjA5MTAyOTc3M30.mF_YGj1E2ib0mEx07lkZyjgBzdGDT7saK8wofEjcqNc';
- const ids=Object.keys(CIVO.LINES), state={};
- const t=document.getElementById('t'), log=m=>document.getElementById('log').textContent=m;
- function row(id){
-  const tr=document.createElement('tr');tr.id='r-'+id;
-  tr.innerHTML='<td class="id">'+id+'</td><td>'+CIVO.LINES[id]+'</td><td class="st"></td><td><button class="sec play">Play</button> <button class="sec rec">Record</button></td>';
+ const ids=Object.keys(CIVO.LINES), state={}, EDIT={};
+ /* Scott 3 Dec 2026: EDIT a line here. The new words are saved (content_blocks 'vo-line-<ID>') and recorded straight away. */
+ const txt=id=>EDIT[id]!=null?EDIT[id]:CIVO.LINES[id];
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const log=m=>document.getElementById('log').textContent=m;
+ /* Scott 3 Dec 2026: lines grouped by player; Meditation by mode → length, in play order with cue times. */
+ function row(id,t,tm){
+  const tr=document.createElement('tr');tr.className='r-'+id;
+  tr.innerHTML=(tm!=null?'<td class="tm">'+tm+'</td>':'')+'<td class="id">'+id+'</td><td class="tx"></td><td class="st"></td><td style="white-space:nowrap"><button class="sec play">Play</button> <button class="sec ed">Edit</button> <button class="sec rec">Record</button></td>';paintText(tr,id,tm);tr.querySelector('.ed').onclick=()=>openEdit(tr,id);
   tr.querySelector('.play').onclick=()=>new Audio(CIVO.url(id)+'?t='+Date.now()).play().catch(()=>log(id+': not recorded yet'));
   tr.querySelector('.rec').onclick=()=>record(id);
   t.append(tr);
  }
- function paint(id){const s=state[id],el=document.querySelector('#r-'+id+' .st');el.className='st '+({ok:'ok',missing:'miss',error:'err',busy:'busy'}[s]||'');el.textContent=s;
+ function paintText(tr,id){tr.querySelector('.tx').innerHTML=esc(txt(id))+(EDIT[id]!=null?' <span class="shared" style="color:#fd5">(edited)</span>':'')+(uses[id]>1?' <span class="shared">(used in '+uses[id]+' places)</span>':'');}
+ function openEdit(tr,id){const td=tr.querySelector('.tx');td.innerHTML='<textarea rows="4" style="width:100%;box-sizing:border-box;background:#222;color:#eee;border:1px solid #555;border-radius:6px;padding:8px;font:14px/1.45 system-ui,Arial,sans-serif"></textarea>'+(uses[id]>1?'<div class="shared" style="color:#fd5;margin:4px 0">Changes this line in all '+uses[id]+' places it is used.</div>':'')+'<div style="display:flex;gap:6px;margin-top:6px"><button class="sv">Save &amp; record</button><button class="sec cn">Cancel</button>'+(EDIT[id]!=null?'<button class="sec rv">Back to original</button>':'')+'</div>';
+  const ta=td.querySelector('textarea');ta.value=txt(id);ta.focus();
+  td.querySelector('.cn').onclick=()=>document.querySelectorAll('.r-'+id).forEach(r=>paintText(r,id));
+  const save=async v=>{const tok=await CIVO.token();if(!tok){log('Sign in to the app first, then reload this page.');return;}
+   const r=await fetch(SUPA+'/rest/v1/content_blocks?on_conflict=slug',{method:'POST',headers:{apikey:ANON,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({slug:'vo-line-'+id,body:v,updated_at:new Date().toISOString()})});
+   if(!r.ok){log(id+' — not saved ('+r.status+')');return;}
+   if(v===''||v===CIVO.LINES[id])delete EDIT[id];else EDIT[id]=v;document.querySelectorAll('.r-'+id).forEach(r=>paintText(r,id));log(id+' saved — recording…');await record(id);};
+  td.querySelector('.sv').onclick=()=>{const v=ta.value.trim();if(!v)return ta.focus();save(v);};
+  const rv=td.querySelector('.rv');if(rv)rv.onclick=()=>save('');}
+ async function loadEdits(){try{const r=await fetch(SUPA+'/rest/v1/content_blocks?select=slug,body&slug=like.vo-line-*',{headers:{apikey:ANON}});const a=await r.json();for(const x of a||[]){const id=x.slug.slice(8);if(CIVO.LINES[id]&&x.body&&x.body!==CIVO.LINES[id])EDIT[id]=x.body;}}catch(_){} }
+ function paint(id){const s=state[id];document.querySelectorAll('.r-'+id+' .st').forEach(el=>{el.className='st '+({ok:'ok',missing:'miss',error:'err',busy:'busy'}[s]||'');el.textContent=s;});
   const n=ids.filter(i=>state[i]==='ok').length;document.getElementById('count').textContent=n+' / '+ids.length+' recorded';}
  async function check(id){state[id]='busy';paint(id);
   try{const r=await fetch(CIVO.url(id)+'?t='+Date.now(),{method:'HEAD',cache:'no-store'});state[id]=r.ok?'ok':'missing';}catch(e){state[id]='missing';}paint(id);}
@@ -40,7 +58,7 @@
   const tok=await CIVO.token(); if(!tok){log('Sign in to the app first, then reload this page.');return false;}
   state[id]='busy';paint(id);log('Recording '+id+'…');
   try{
-   const call=fn=>fetch('/.netlify/functions/'+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({text:CIVO.LINES[id]})});
+   const call=fn=>fetch('/.netlify/functions/'+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({text:txt(id)})});
    let r=await call('tts-elevenlabs'),j=await r.json().catch(()=>({}));
    // Daily cap reached on the first route: the general route uses the same Rachel voice and model, on its own counter.
    if(r.status===429){r=await call('tts');j=await r.json().catch(()=>({}));if(r.ok&&j.provider!=='elevenlabs')throw new Error('voice: not Rachel ('+j.provider+'), stopped');}
@@ -54,7 +72,20 @@
  document.getElementById('all').onclick=async e=>{e.target.disabled=true;
   for(const id of ids){if(state[id]!=='ok'){const ok=await record(id);if(!ok&&/voice: 4|upload: 4/.test(document.getElementById('log').textContent))break;}}
   e.target.disabled=false;};
- ids.forEach(row);ids.forEach(check);
+ const G=document.getElementById('groups'),uses={};
+ (async()=>{await loadEdits();ids.forEach(id=>document.querySelectorAll('.r-'+id).forEach(r=>paintText(r,id)));})();
+ const box=(title,parent,open)=>{const d=document.createElement('details');if(open)d.open=true;d.innerHTML='<summary>'+title+'</summary>';(parent||G).append(d);return d;};
+ const table=(parent,list)=>{const t=document.createElement('table');list.forEach(([id,tm])=>row(id,t,tm));parent.append(t);};
+ const mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+ const PLAYERS=[['VIS','Visualize'],['CUE','Opening cue (all players)'],['RLX','Relaxation intro (before Meditation)'],['GRA','Gratitude'],['MAN','3-Minute Manifest'],['ML','Mind Loop'],['RC','Recite']];
+ // Meditation: what actually plays, per mode and length
+ const M=window.CIMeditationSessions,modes=[['unguided','Unguided'],['lightly-guided','Lightly Guided'],['guided','Guided']];const medPlan=[];
+ if(M){for(const [m,ml] of modes){const lens=[];for(const min of M.durations){const cues=M.session(min,m).map(c=>[CIVO.idFor(c.text)||('?'),mmss(c.start)]);cues.forEach(([id])=>{uses[id]=(uses[id]||0)+1;});lens.push([min,cues]);}medPlan.push([ml,lens]);}}
+ for(const [p,name] of PLAYERS){const list=ids.filter(i=>i.startsWith(p+'-'));if(list.length)table(box(name+' <span class="shared">('+list.length+' lines)</span>'),list.map(i=>[i,null]));}
+ const med=box('Meditation <span class="shared">(by mode and length, in the order they play)</span>');
+ for(const [ml,lens] of medPlan){const md=box(ml,med);for(const [min,cues] of lens){const ld=box(min+' minute'+(min>1?'s':'')+' <span class="shared">('+cues.length+' line'+(cues.length>1?'s':'')+')</span>',md);table(ld,cues.filter(([id])=>CIVO.LINES[id]));const miss=cues.filter(([id])=>!CIVO.LINES[id]).length;if(miss){const p=document.createElement('p');p.className='err';p.textContent=miss+' line(s) here have no recording ID';ld.append(p);}}}
+ const used=new Set(medPlan.flatMap(([,l])=>l.flatMap(([,c])=>c.map(([id])=>id))));const other=ids.filter(i=>i.startsWith('MED-')&&!used.has(i));if(other.length)table(box('Meditation — other lines <span class="shared">('+other.length+')</span>',med),other.map(i=>[i,null]));
+ ids.forEach(check);
  window.__studio={state,record};
 })();
 </script>

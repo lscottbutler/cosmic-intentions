@@ -151,7 +151,7 @@ body.text-card-session .value{font-size:clamp(12px,2vw,30px)}
   const completionBell=new Audio('/players/audio/coming-back-to-yourself-10m.ogg');completionBell.preload='metadata';
   let completionBellPlayed=false;
   completionBell.addEventListener('timeupdate',()=>{if(completionBell.currentTime>=600)completionBell.pause();});
-  const openingText='Close your eyes if that feels right, and begin.';   // MED-UNG-01 (Council 2 Nov 2026)
+  const openingText=mode==='unguided'?CIMeditationSessions.unguidedOpening(minutes):'As we begin, close your eyes, or if you prefer, soften your gaze.';   // UNG-OPEN / UNG-OPEN-S / CUE-BEGIN (Scott 3 Dec 2026)
   let openingPhase='ready',openingClosedElapsed=0,openingEndElapsed=0,openingSpoken=false,openingVoiceEnded=false,openingGeneration=0;
   function syncOpening(){
     if(openingPhase==='ready'||openingPhase==='done')return false;
@@ -175,7 +175,7 @@ body.text-card-session .value{font-size:clamp(12px,2vw,30px)}
   function syncNarration(){
     if(state==='complete'){
       stopSpeech();narration?.pause();bellAudio?.pause();
-      if(!completionBellPlayed){completionBellPlayed=true;completionBell.currentTime=595;completionBell.play().then(()=>{if(state!=='complete')completionBell.pause();}).catch(()=>{voiceStatus.textContent='The session is complete, but the closing bell could not play.';voiceStatus.hidden=false;});}
+      if(!completionBellPlayed){completionBellPlayed=true;completionBell.currentTime=595;completionBell.play().then(()=>{if(state!=='complete'){completionBell.pause();return;}if(mode==='unguided'&&'speechSynthesis' in window){const g=openingGeneration;setTimeout(()=>{if(state!=='complete'||g!==openingGeneration)return;const u=new SpeechSynthesisUtterance(CIMeditationSessions.unguidedClose);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);},5200);}}).catch(()=>{voiceStatus.textContent='The session is complete, but the closing bell could not play.';voiceStatus.hidden=false;});}
       return;
     }
     completionBellPlayed=false;completionBell.pause();
