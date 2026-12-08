@@ -395,6 +395,36 @@ export function renderMeditationStats() {
   set('medStatWeek', week); set('medStatMonth', month); set('medStatYear', year); set('medStatStreak', streak);
 }
 
+function ciMergeGoalsRoadmap(id) {
+  try {
+  /* Scott 8 Dec 2026: GOALS + ROADMAP MERGED — the Goals page shows each goal with its to-dos (the Roadmap) under
+     + ADD A GOAL / MY GOALS / EDIT MY GOALS. TO UNDO: set CI_MERGE_GOALS = false here AND in standalone/member-design-test.js. */
+  {
+    const CI_MERGE_GOALS = true;
+    const rm = document.getElementById('page-myroadmap'), st = document.getElementById('page-setup');
+    document.documentElement.classList.toggle('ci-goals-merged', CI_MERGE_GOALS && id === 'setup');
+    if (rm) rm.classList.toggle('ci-merged-under-goals', CI_MERGE_GOALS && id === 'setup');
+    if (CI_MERGE_GOALS && id === 'setup' && rm && st) {
+      const list = document.getElementById('pbsec2-body');
+      if (list && list.nextElementSibling?.id !== 'ci-merged-roadmap-slot') { const slot = document.createElement('div'); slot.id = 'ci-merged-roadmap-slot'; list.after(slot); }
+      const slot = document.getElementById('ci-merged-roadmap-slot');
+      if (slot && rm.parentElement !== slot) slot.appendChild(rm);
+      rm.classList.add('active');
+      if (!document.getElementById('ci-goals-merged-css')) {
+        const css = document.createElement('style'); css.id = 'ci-goals-merged-css';
+        css.textContent = 'html.ci-goals-merged #pbIntentionList{display:none!important}'
+          + 'html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-hdr,html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-chips,html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-screen>div:first-child{display:none!important}'
+          + 'html.ci-goals-merged #page-myroadmap.ci-merged-under-goals{min-height:0!important;margin-top:0!important}'
+          + 'html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-frame,html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-bezel{min-height:0!important}';
+        document.head.appendChild(css);
+      }
+      setTimeout(() => { try { window.renderWrapup?.(); } catch (e) {} }, 0);
+    }
+  }
+  } catch (e) { console.warn('[goals-merge]', e); }
+}
+if (new URLSearchParams(location.search).get('masterInline') === 'goals') { setTimeout(() => ciMergeGoalsRoadmap('setup'), 0); setTimeout(() => ciMergeGoalsRoadmap('setup'), 1500); }
+
 export function showPage(id) {
   if (id === 'setup') { try { LS.set('ci_goal_touch_' + dayKey(), 1); } catch (e) {} }  // Day Card: Goals touched today
   // An LFM destination is authoritative inside its embedded iframe. App startup,
@@ -465,6 +495,7 @@ export function showPage(id) {
   // My Thoughts / My Goals / My Habits are now individual pages (no longer merged).
   const target = document.getElementById('page-' + id);
   if (target) target.classList.add('active');
+  ciMergeGoalsRoadmap(id);
 
   document.querySelectorAll('.drawer-nav-item').forEach(b => b.classList.remove('active'));
 
@@ -1807,6 +1838,7 @@ export async function saveIntentions() {
     await syncIntentionsToSupabase();
   } catch(e) {
     console.warn('Intentions sync failed:', e.message);
+    try { if (currentUser && currentUser.id !== 'preview') toast('Goal saved on this device — could not reach your account. It will sync next time.', 'error'); } catch (_) {}
   }
 }
 
@@ -5101,6 +5133,7 @@ function ensureAdminPageBoxEditors() {
     // double-numbering. Order follows the top-to-bottom appearance on the player page.
     const boxes = [
       {slug:'page-welcome-' + pageId, caption:'Welcome message (admin-only, shown above the member’s personal note)'},
+      ...(pageId === 'dashboard' ? [{slug:'citadel-perfect-day', caption:'THE PERFECT DAY text (MY DAILY RUNTHROUGH card) — blank = default'}] : []),
       {slug:'page-ab1-' + pageId, caption:'Quote on the 16:9 artwork'},
       {slug:'page-instructions-' + pageId, caption:'Instruction behind the blue “i” button'},
       {slug:_adminPageBoxSlug(pageId, 3), caption:'Text block above the artwork (legacy slot)'},
@@ -5115,7 +5148,7 @@ function ensureAdminPageBoxEditors() {
         // Internal boxIndex is derived from the slug (page-note-<pageId>-<n>) so the
         // editor targets the correct storage slot independent of display order.
         const legacyIdx = (slug.match(/-(\d+)$/) || [])[1];
-        holder.innerHTML = (slug === 'page-instructions-' + pageId || slug === 'page-ab1-' + pageId || slug === 'page-welcome-' + pageId)
+        holder.innerHTML = (slug === 'citadel-perfect-day' || slug === 'page-instructions-' + pageId || slug === 'page-ab1-' + pageId || slug === 'page-welcome-' + pageId)
           ? _adminEditorMarkup(pageId, label, 1).replaceAll('intro-note-' + pageId, slug)
           : _adminEditorMarkup(pageId, label, legacyIdx ? parseInt(legacyIdx,10) : 2);
         entry = holder.firstElementChild;
@@ -5129,7 +5162,7 @@ function ensureAdminPageBoxEditors() {
       editor.setAttribute('role', 'textbox');
       editor.setAttribute('aria-label', label + ' — ' + caption);
       editor.setAttribute('aria-multiline', 'true');
-      if (editor && !editor.dataset.dirty) editor.innerHTML = _blockCache[slug] || '';
+      if (editor && !editor.dataset.dirty) editor.innerHTML = _blockCache[slug] || (slug === 'citadel-perfect-day' ? '<b>THE PERFECT DAY</b> is all five, done today. It’s scary how empowered you become when you pull it off. The first time I did it, it scared me to death. I could feel my inner voice pushing back as I started to change. I knew I was onto something when I felt the inner resistance. <i>— Scott, Founder</i>' : '');
     });
     // Update summary count: how many boxes have content, helps Scott see which pages are full.
     const filled = boxes.filter(b => (_blockCache[b.slug] || '').trim()).length;
@@ -6320,6 +6353,17 @@ async function initCitadelNoteFrame(nextPage) {
       if (renderVersion !== citadelNoteRenderVersion) return;
       _blockCache[welcomeSlug] = welcomeRow.data?.body || '';
       _fillBlockEl(welcome.querySelector('[data-block]'), _blockCache[welcomeSlug]);
+      /* Scott 8 Dec 2026: personalise — "Welcome back." → "Welcome back, <first name>." ({name} also works anywhere in the text). */
+      try {
+        let nm = ((typeof getPB === 'function' ? getPB()['pb-name'] : '') || '').trim().split(/\s+/)[0];
+        if (!nm) { const c = JSON.parse(localStorage.getItem('ci_user_profile') || 'null'); nm = (c?.pb_name || '').split(' ')[0] || c?.first_name || ''; }
+        const w = document.createTreeWalker(welcome.querySelector('[data-block]'), NodeFilter.SHOW_TEXT); let t;
+        while ((t = w.nextNode())) {
+          let v = t.nodeValue.replace(/\{name\}/gi, nm);
+          if (nm) v = v.replace(/\bWelcome back(?!,)\b/i, m => m + ', ' + nm);
+          if (v !== t.nodeValue) t.nodeValue = v;
+        }
+      } catch (e) {}
       _syncAdminPageBox(welcome.querySelector('[data-block]'), !!_blockCache[welcomeSlug].trim());
       // Scott 13 Nov 2026: "where you stand" recap removed from the welcome box.
     }

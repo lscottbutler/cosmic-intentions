@@ -959,6 +959,9 @@ export async function pbConfirmAddIntention() {
   await saveIntentions();
   renderPBIntentionList();
   renderVaultSidebar();
+  if (typeof window !== 'undefined' && window.renderWrapup) window.renderWrapup();   // Scott 8 Dec 2026: show the new goal in the merged Goals list right away
+  // Scott 8 Dec 2026: the + ADD A GOAL form closes once the goal is added.
+  { const row = document.getElementById('pbAddIntentionRow'); if (row) row.hidden = true; document.querySelectorAll('.ci-goals-add-toggle').forEach(b => b.setAttribute('aria-expanded', 'false')); }
   toast('Intention added ✓', 'success');
 }
 

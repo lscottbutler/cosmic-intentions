@@ -1,0 +1,96 @@
+/* life-todos.js — Scott 8 Dec 2026: MY TO DO LIST on the Citadel.
+   Everyday to-dos not tied to a goal (groceries, errands…).
+   Saved on the device straight away (localStorage ci_life_todos) and, when signed in,
+   to Supabase table public.life_todos (RLS: each member sees only their own rows). */
+(() => {
+  if (window.ciLifeTodos) return;
+  const SUPA = 'https://wbqzwbubbeorcknevips.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndicXp3YnViYmVvcmNrbmV2aXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NTM3NzMsImV4cCI6MjA5MTAyOTc3M30.mF_YGj1E2ib0mEx07lkZyjgBzdGDT7saK8wofEjcqNc';
+  const LS = 'ci_life_todos';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  let list = []; try { list = JSON.parse(localStorage.getItem(LS) || '[]') || []; } catch (e) {}
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(list)); } catch (e) {} };
+  const hosts = new Set();
+
+  /* Signed-in session: the app keeps it in IndexedDB (ci-auth-db/kv/ci-auth), localStorage as fallback. */
+  const pick = v => { try { v = typeof v === 'string' ? JSON.parse(v) : v; return v?.access_token || v?.currentSession?.access_token || null; } catch (e) { return null; } };
+  const idbGet = key => new Promise(res => {
+    try {
+      const req = indexedDB.open('ci-auth-db', 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch (e) {} };
+      req.onsuccess = () => { try { const g = req.result.transaction('kv', 'readonly').objectStore('kv').get(key); g.onsuccess = () => res(g.result); g.onerror = () => res(null); } catch (e) { res(null); } };
+      req.onerror = () => res(null);
+    } catch (e) { res(null); }
+    setTimeout(() => res(null), 2500);
+  });
+  async function token() { try { const t = pick(localStorage.getItem('ci-auth')); if (t) return t; } catch (e) {} return pick(await idbGet('ci-auth')); }
+  async function api(method, query, body) {
+    const t = await token(); if (!t) return null;
+    try {
+      const r = await fetch(SUPA + '/rest/v1/life_todos' + query, { method, headers: { apikey: ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: body ? JSON.stringify(body) : undefined });
+      if (!r.ok) return null;
+      return method === 'GET' ? r.json() : true;
+    } catch (e) { return null; }
+  }
+
+  /* Pull the server copy once; push any device-only items up. */
+  let synced = false;
+  async function sync() {
+    if (synced) return; synced = true;
+    const rows = await api('GET', '?select=id,text,done,created_at&order=created_at.asc');
+    if (!rows) { synced = false; return; }
+    const have = new Set(rows.map(r => r.id));
+    const local = list.filter(x => !have.has(x.id));
+    for (const x of local) await api('POST', '', { id: x.id, text: x.text, done: !!x.done, created_at: x.created_at });
+    list = rows.map(r => ({ id: r.id, text: r.text, done: r.done, created_at: r.created_at })).concat(local);
+    save(); paint();
+  }
+
+  function add(text) {
+    text = String(text || '').trim().slice(0, 500); if (!text) return;
+    const x = { id: uid(), text, done: false, created_at: new Date().toISOString() };
+    list.push(x); save(); paint(); api('POST', '', x);
+  }
+  function toggle(id) {
+    const x = list.find(t => t.id === id); if (!x) return;
+    x.done = !x.done; save(); paint();
+    api('PATCH', '?id=eq.' + id, { done: x.done, done_at: x.done ? new Date().toISOString() : null });
+  }
+  function remove(id) { list = list.filter(t => t.id !== id); save(); paint(); api('DELETE', '?id=eq.' + id); }
+  function clearDone() { const d = list.filter(t => t.done); list = list.filter(t => !t.done); save(); paint(); d.forEach(t => api('DELETE', '?id=eq.' + t.id)); }
+
+  const tick = done => `<span style="flex:0 0 22px;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid ${done ? '#2e7d32' : '#171717'};background:${done ? '#2e7d32' : '#fff'};color:#fff;display:grid;place-items:center;font:800 12px/1 Arial,sans-serif">${done ? '✓' : ''}</span>`;
+  function html() {
+    const open = list.filter(t => !t.done), done = list.filter(t => t.done);
+    const row = t => `<li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eee">
+      <button type="button" data-lt-tick="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.text)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex">${tick(t.done)}</button>
+      <span style="flex:1;font:400 15px/1.4 Arial,sans-serif;color:${t.done ? '#999' : '#171717'};${t.done ? 'text-decoration:line-through' : ''};overflow-wrap:anywhere">${esc(t.text)}</span>
+      <button type="button" data-lt-del="${t.id}" aria-label="Delete: ${esc(t.text)}" style="border:0;background:none;padding:2px 4px;cursor:pointer;color:#999;font:700 16px/1 Arial,sans-serif">✕</button></li>`;
+    return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px">
+        <input data-lt-input type="text" maxlength="500" placeholder="Add a to-do… (groceries, call the bank, pick up laundry)" aria-label="New to-do" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
+        <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:0 14px;font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
+      ${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
+      <ul style="list-style:none;margin:0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
+      ${done.length ? `<button type="button" data-lt-clear style="margin:10px 0 0;border:0;background:none;padding:0;cursor:pointer;color:#1e5fae;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline">Clear ${done.length} done</button>` : ''}`;
+  }
+  function paint() {
+    hosts.forEach(h => {
+      if (!h.isConnected) { hosts.delete(h); return; }
+      const inp = h.querySelector('[data-lt-input]'); const keep = inp ? inp.value : ''; const focused = inp && h.ownerDocument.activeElement === inp;
+      h.innerHTML = html();
+      const n = h.querySelector('[data-lt-input]'); if (n) { n.value = keep; if (focused) n.focus(); }
+    });
+  }
+  function mount(host) {
+    if (hosts.has(host)) return; hosts.add(host);
+    host.addEventListener('submit', e => { if (!e.target.closest('[data-lt-form]')) return; e.preventDefault(); const i = host.querySelector('[data-lt-input]'); const v = i.value; i.value = ''; add(v); host.querySelector('[data-lt-input]')?.focus(); });
+    host.addEventListener('click', e => {
+      const t = e.target.closest('[data-lt-tick]'); if (t) return toggle(t.dataset.ltTick);
+      const d = e.target.closest('[data-lt-del]'); if (d) return remove(d.dataset.ltDel);
+      if (e.target.closest('[data-lt-clear]')) clearDone();
+    });
+    paint(); sync();
+  }
+  window.ciLifeTodos = { mount, list: () => list.slice() };
+})();
