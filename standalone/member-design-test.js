@@ -1209,7 +1209,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     Saved on this device (localStorage ci_opt_*). Perfect Day off hides only THE PERFECT DAY paragraph; Stats off hides PROGRESS REPORT;
     AI off blocks every AI request (shared/api.js). */
  try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_ai_off','AI'],['ci_opt_stats','STATS']];
+  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
   const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
   if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');{const off=current==='home'&&!isOn('ci_opt_perfectday');rd.querySelectorAll('[data-pd-badge]').forEach(x=>{x.style.marginTop=off?'-28px':'';x.style.pointerEvents='none';x.lastElementChild&&(x.lastElementChild.style.pointerEvents='auto');});}
