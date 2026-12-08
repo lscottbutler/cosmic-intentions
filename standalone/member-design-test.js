@@ -1195,6 +1195,31 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const fd=headerNoteFrame.contentDocument,m=fd&&fd.querySelector('[data-citadel-header-mount]');if(m){const els=fd.querySelectorAll('.ci-page-welcome,.ci-page-welcome .ci-admin-page-box-content');
   if(current==='home'){const t=document.getElementById('feature-title'),tt=t&&(t.firstElementChild||t);if(tt){const off=Math.max(0,Math.round(tt.getBoundingClientRect().left-headerNoteFrame.getBoundingClientRect().left));m.style.setProperty('padding-left',off+'px','important');els.forEach(e=>{e.style.setProperty('padding-left','0','important');e.style.setProperty('margin-left','0','important');});}}
   else{m.style.removeProperty('padding-left');els.forEach(e=>{e.style.removeProperty('padding-left');e.style.removeProperty('margin-left');});}}}catch(_){}
+ /* Scott 8 Dec 2026: MY OPTIONS on the Citadel (right column, under the menu) — Perfect Day / AI / Stats on-off.
+    Saved on this device (localStorage ci_opt_*). Perfect Day off hides DAILY RUNTHROUGH; Stats off hides PROGRESS REPORT;
+    AI off blocks every AI request (shared/api.js). */
+ try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_ai_off','AI'],['ci_opt_stats','STATS']];
+  const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
+  const rd=document.getElementById('ci-review-frame')?.contentDocument;
+  if(rd){const fs=rd.querySelector('[data-focus-stats]');if(fs)fs.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'';
+   const us=rd.getElementById('ci-my-usage');if(us)us.style.display=(current==='home'&&!isOn('ci_opt_stats'))?'none':'';}
+  const menuBtn=document.getElementById('review-menu-trigger');
+  let ob=document.getElementById('ci-my-options');
+  if(current!=='home'){if(ob)ob.style.display='none';}
+  else{
+   if(!ob&&menuBtn){ob=document.createElement('div');ob.id='ci-my-options';
+    ob.style.cssText='margin:18px 0 0;display:flex;flex-direction:column;gap:10px;width:170px;font:700 12px/1.2 Arial,sans-serif;color:#171717;letter-spacing:.06em';
+    ob.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;const k=b.dataset.opt,on=isOn(k);
+     if(k==='ci_ai_off')LSs(k,on?'1':'0');else LSs(k,on?'0':'1');paintOpts();});
+    menuBtn.after(ob);}
+   if(ob){ob.style.display='flex';paintOpts();}
+  }
+  function paintOpts(){const o=document.getElementById('ci-my-options');if(!o)return;
+   const h='<div style="font:900 13px/1.2 Arial,sans-serif;letter-spacing:.12em;margin:0 0 2px">MY OPTIONS</div>'+OPTS.map(([k,l])=>{const on=isOn(k);
+    return '<button type="button" data-opt="'+k+'" aria-pressed="'+on+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:2px solid #171717;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:#171717;letter-spacing:inherit">'+l+'<span style="flex:none;min-width:38px;padding:3px 0;border-radius:999px;text-align:center;font:800 11px/1 Arial,sans-serif;background:'+(on?'#2e7d32':'#bbb')+';color:#fff">'+(on?'ON':'OFF')+'</span></button>';}).join('');
+   if(o.__h!==h){o.innerHTML=h;o.__h=h;}}
+ }catch(_){}
  /* Scott 8 Dec 2026: MY TO DO LIST card (everyday to-dos, not tied to a goal) right above MY DAILY RUNTHROUGH. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
