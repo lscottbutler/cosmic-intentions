@@ -5101,6 +5101,7 @@ function ensureAdminPageBoxEditors() {
     // double-numbering. Order follows the top-to-bottom appearance on the player page.
     const boxes = [
       {slug:'page-welcome-' + pageId, caption:'Welcome message (admin-only, shown above the member’s personal note)'},
+      ...(pageId === 'dashboard' ? [{slug:'citadel-perfect-day', caption:'THE PERFECT DAY text (MY DAILY RUNTHROUGH card) — blank = default'}] : []),
       {slug:'page-ab1-' + pageId, caption:'Quote on the 16:9 artwork'},
       {slug:'page-instructions-' + pageId, caption:'Instruction behind the blue “i” button'},
       {slug:_adminPageBoxSlug(pageId, 3), caption:'Text block above the artwork (legacy slot)'},
@@ -5115,7 +5116,7 @@ function ensureAdminPageBoxEditors() {
         // Internal boxIndex is derived from the slug (page-note-<pageId>-<n>) so the
         // editor targets the correct storage slot independent of display order.
         const legacyIdx = (slug.match(/-(\d+)$/) || [])[1];
-        holder.innerHTML = (slug === 'page-instructions-' + pageId || slug === 'page-ab1-' + pageId || slug === 'page-welcome-' + pageId)
+        holder.innerHTML = (slug === 'citadel-perfect-day' || slug === 'page-instructions-' + pageId || slug === 'page-ab1-' + pageId || slug === 'page-welcome-' + pageId)
           ? _adminEditorMarkup(pageId, label, 1).replaceAll('intro-note-' + pageId, slug)
           : _adminEditorMarkup(pageId, label, legacyIdx ? parseInt(legacyIdx,10) : 2);
         entry = holder.firstElementChild;
@@ -5129,7 +5130,7 @@ function ensureAdminPageBoxEditors() {
       editor.setAttribute('role', 'textbox');
       editor.setAttribute('aria-label', label + ' — ' + caption);
       editor.setAttribute('aria-multiline', 'true');
-      if (editor && !editor.dataset.dirty) editor.innerHTML = _blockCache[slug] || '';
+      if (editor && !editor.dataset.dirty) editor.innerHTML = _blockCache[slug] || (slug === 'citadel-perfect-day' ? '<b>THE PERFECT DAY</b> is all five, done today. It’s scary how empowered you become when you pull it off. The first time I did it, it scared me to death. I could feel my inner voice pushing back as I started to change. I knew I was onto something when I felt the inner resistance. <i>— Scott, Founder</i>' : '');
     });
     // Update summary count: how many boxes have content, helps Scott see which pages are full.
     const filled = boxes.filter(b => (_blockCache[b.slug] || '').trim()).length;
