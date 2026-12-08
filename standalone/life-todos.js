@@ -68,7 +68,7 @@
       <span style="flex:1;font:400 15px/1.4 Arial,sans-serif;color:${t.done ? '#999' : '#171717'};${t.done ? 'text-decoration:line-through' : ''};overflow-wrap:anywhere">${esc(t.text)}</span>
       <button type="button" data-lt-del="${t.id}" aria-label="Delete: ${esc(t.text)}" style="border:0;background:none;padding:2px 4px;cursor:pointer;color:#999;font:700 16px/1 Arial,sans-serif">✕</button></li>`;
     return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px">
-        <input data-lt-input type="text" maxlength="500" placeholder="Add a to-do… (groceries, call the bank, pick up laundry)" aria-label="New to-do" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
+        <input data-lt-input type="text" maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:0 14px;font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
       ${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
       <ul style="list-style:none;margin:0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>

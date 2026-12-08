@@ -391,6 +391,41 @@ export async function getFocusStats() {
   return { streak, vizWeek, viewsWeek, todosDone, todosTotal, message, steps };
 }
 if (typeof window !== 'undefined') window.ciFocusStats = getFocusStats;
+// Scott 8 Dec 2026: MY STATS — the 10 numbers on the Citadel (right column, under MY OPTIONS).
+export async function getMyStats() {
+  if (!window.__ciSessionChecked) await window.__ciSessionReady;
+  const fs = await getFocusStats();
+  let a = [];
+  if (currentUser && sb) { try { const { data } = await sb.from('activity_log').select('event_type, created_at, metadata').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(2000); a = data || []; } catch (_) {} }
+  const DAY = 864e5, now = Date.now(), wk = now - 7 * DAY, mo = now - 30 * DAY;
+  const key = t => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+  const days = new Set(a.map(r => key(r.created_at)));
+  let views = []; try { views = JSON.parse(localStorage.getItem('ci_goal_views') || '[]'); } catch (_) {}
+  views.forEach(t => days.add(key(t)));
+  // best streak
+  const sorted = [...days].map(k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m, d).getTime(); }).sort((x, y) => x - y);
+  let best = 0, run = 0, prev = null;
+  sorted.forEach(t => { run = (prev !== null && Math.round((t - prev) / DAY) === 1) ? run + 1 : 1; best = Math.max(best, run); prev = t; });
+  const active30 = sorted.filter(t => t >= mo - DAY).length;
+  const count = (type, since) => a.filter(r => r.event_type === type && Date.parse(r.created_at) >= since).length;
+  const medMin = Math.round(a.filter(r => r.event_type === 'meditation').reduce((s, r) => s + (Number(r.metadata?.duration_s) || 0), 0) / 60);
+  let notes = []; try { notes = JSON.parse(localStorage.getItem('ci_notes') || '[]'); } catch (_) {}
+  const journal30 = (Array.isArray(notes) ? notes : []).filter(n => n && n.cat === 'note' && (n.ts || Date.parse(n.day || '') || 0) >= mo).length;
+  const pd = Object.values(fs.steps || {}).filter(Boolean).length;
+  return { signedIn: !!currentUser, items: [
+    ['Day streak', fs.streak],
+    ['Best streak', Math.max(best, fs.streak)],
+    ['Active days · 30d', active30],
+    ['Perfect Day today', pd + '/5'],
+    ['Meditations · 7d', count('meditation', wk)],
+    ['Minutes meditated', medMin],
+    ['Visualizations · 7d', count('visualize', wk)],
+    ['Gratitude · 7d', count('gratitude', wk)],
+    ['Journal entries · 30d', journal30],
+    ['Goal to-dos done', fs.todosDone + '/' + fs.todosTotal],
+  ] };
+}
+if (typeof window !== 'undefined') window.ciMyStats = getMyStats;
 // Scott 27 Nov 2026: log a meditation / gratitude session (once per day) so the Perfect Day can tick it.
 if (typeof window !== 'undefined') window.ciLogPractice = async type => {
   if (!currentUser || !['meditation', 'gratitude'].includes(type)) return false;

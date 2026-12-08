@@ -15,6 +15,11 @@
 ─────────────────────────────────────────────────────────────────────────── */
 (function (global) {
   async function ciApi(name, body, opts) {
+    /* Scott 8 Dec 2026: Citadel MY OPTIONS → AI off stops every AI call on this device. */
+    try {
+      const AI_FNS = ['claude', 'roadmap-ai', 'wrapup-ai', 'map-ai', 'roadmap-drilldown', 'generate-content', 'iam-generator', 'image-generate', 'image-multi', 'bbfw'];
+      if (AI_FNS.includes(name) && (global.localStorage || localStorage).getItem('ci_ai_off') === '1') throw new Error('AI is turned off. Turn it on in the Citadel → MY OPTIONS.');
+    } catch (e) { if (/AI is turned off/.test(e.message)) throw e; }
     opts = opts || {};
     const headers = Object.assign(
       { 'Content-Type': 'application/json' },
