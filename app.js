@@ -6321,6 +6321,17 @@ async function initCitadelNoteFrame(nextPage) {
       if (renderVersion !== citadelNoteRenderVersion) return;
       _blockCache[welcomeSlug] = welcomeRow.data?.body || '';
       _fillBlockEl(welcome.querySelector('[data-block]'), _blockCache[welcomeSlug]);
+      /* Scott 8 Dec 2026: personalise — "Welcome back." → "Welcome back, <first name>." ({name} also works anywhere in the text). */
+      try {
+        let nm = ((typeof getPB === 'function' ? getPB()['pb-name'] : '') || '').trim().split(/\s+/)[0];
+        if (!nm) { const c = JSON.parse(localStorage.getItem('ci_user_profile') || 'null'); nm = (c?.pb_name || '').split(' ')[0] || c?.first_name || ''; }
+        const w = document.createTreeWalker(welcome.querySelector('[data-block]'), NodeFilter.SHOW_TEXT); let t;
+        while ((t = w.nextNode())) {
+          let v = t.nodeValue.replace(/\{name\}/gi, nm);
+          if (nm) v = v.replace(/\bWelcome back(?!,)\b/i, m => m + ', ' + nm);
+          if (v !== t.nodeValue) t.nodeValue = v;
+        }
+      } catch (e) {}
       _syncAdminPageBox(welcome.querySelector('[data-block]'), !!_blockCache[welcomeSlug].trim());
       // Scott 13 Nov 2026: "where you stand" recap removed from the welcome box.
     }
