@@ -1081,7 +1081,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      const sh=box.parentElement;if(sh&&sh.lastElementChild!==sw)sh.append(sw);}}
    box.querySelector('[data-focus-body]').outerHTML=`<div data-focus-body style="color:#171717">${pinBody}</div>`;
    box.querySelector('[data-card-habits]').innerHTML=`<button type="button" data-focus-open="daily-habits" style="border:0;cursor:pointer;background:none;padding:0">${window.ciShape('HABITS')+window.ciTiles('HABITS')}</button><div style="margin:10px 0 0">${habits}</div>${habitTiles}<div data-habit-panel></div>${habitsEdit}`;
-   box.querySelector('[data-med-text]').innerHTML=prac;
+   {const mt=box.querySelector('[data-med-text]');if(mt){mt.innerHTML='';mt.style.display='none';}}/* Scott 8 Dec 2026: practice line moved into MY STATS (sidebar) */
    paintHabitPanel(box);
    // Scott 25 Nov 2026 (phones): the grey GOALS card fills the frame edge to edge, no border.
    if(!rd.getElementById('ci-focus-mobile-css')){const st=rd.createElement('style');st.id='ci-focus-mobile-css';st.textContent='html,body,.shell{background:#fff!important}#ci-my-focus iframe{width:1px!important;min-width:min(100%,720px)!important}#experienceFrame{width:1px!important;min-width:100%!important}html,body{overflow-x:hidden}@media (max-width:600px){#ci-my-focus{margin-left:0!important;margin-right:0!important}#ci-my-focus [data-card-goals]{border:0!important;border-radius:0!important;padding-left:12px!important;padding-right:12px!important}#ci-my-focus [data-focus-goal-row]{margin-bottom:12px!important}#ci-my-focus [data-focus-goal-row]:last-child{margin-bottom:0!important}}';rd.head.append(st);}

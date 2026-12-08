@@ -412,7 +412,11 @@ export async function getMyStats() {
   let notes = []; try { notes = JSON.parse(localStorage.getItem('ci_notes') || '[]'); } catch (_) {}
   const journal30 = (Array.isArray(notes) ? notes : []).filter(n => n && n.cat === 'note' && (n.ts || Date.parse(n.day || '') || 0) >= mo).length;
   const pd = Object.values(fs.steps || {}).filter(Boolean).length;
+  const lastMed = a.find(r => r.event_type === 'meditation');
+  const lmDays = lastMed ? Math.floor((Date.now() - Date.parse(lastMed.created_at)) / DAY) : null;
+  const lastMedTxt = lmDays === null ? '—' : lmDays === 0 ? 'Today' : lmDays === 1 ? 'Yesterday' : lmDays + ' days ago';
   return { signedIn: !!currentUser, items: [
+    ['Last meditated', lastMedTxt],
     ['Day streak', fs.streak],
     ['Best streak', Math.max(best, fs.streak)],
     ['Active days · 30d', active30],
