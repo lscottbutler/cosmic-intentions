@@ -1838,6 +1838,7 @@ export async function saveIntentions() {
     await syncIntentionsToSupabase();
   } catch(e) {
     console.warn('Intentions sync failed:', e.message);
+    try { if (currentUser && currentUser.id !== 'preview') toast('Goal saved on this device — could not reach your account. It will sync next time.', 'error'); } catch (_) {}
   }
 }
 

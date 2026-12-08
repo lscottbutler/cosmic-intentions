@@ -1917,7 +1917,7 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
         <div id="pbAddIntentionRow" hidden style="background:#2E2E2E;padding:18px 20px;border-radius:14px;">
           <div style="color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;margin-bottom:12px;">+ ADD A GOAL</div>
           <div class="pb-goal-add-entry">
-            <input type="text" id="pbNewIntentionInput" placeholder="I AM …" maxlength="150"
+            <input type="text" id="pbNewIntentionInput" placeholder="I AM …" maxlength="150" onkeydown="if(event.key==='Enter'){event.preventDefault();pbConfirmAddIntention();}"
               style="flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border:none;border-radius:7px;font-size:15px;color:#1a1a1a;background:#fff;" />
             <button type="button" class="pb-goal-add-save" onclick="pbConfirmAddIntention()">Save</button>
           </div>

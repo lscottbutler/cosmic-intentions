@@ -959,6 +959,7 @@ export async function pbConfirmAddIntention() {
   await saveIntentions();
   renderPBIntentionList();
   renderVaultSidebar();
+  if (typeof window !== 'undefined' && window.renderWrapup) window.renderWrapup();   // Scott 8 Dec 2026: show the new goal in the merged Goals list right away
   toast('Intention added ✓', 'success');
 }
 
