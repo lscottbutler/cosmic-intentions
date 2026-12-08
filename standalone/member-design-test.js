@@ -7,7 +7,7 @@ window.ciTiles=function(t,px){px=px||20;let i=0;return '<span style="display:inl
 window.ciShape=function(k){const key={MEDITATION:'meditation',HABITS:'daily-habits',GOALS:'goals',GRATITUDE:'new-gratitude'}[k];let inner='',ring='#1e5fae';
  if(key){const b=document.querySelector('#quick-nav [data-quick-nav="'+key+'"]');const sv=b&&b.querySelector('svg');if(!sv)return '';inner=sv.innerHTML;ring=(b.getAttribute('style')||'').replace(/.*--ring:\s*([^;]+).*/,'$1')||ring;}
  else if(k==='JOURNAL'){inner='<path d="M7 4h13v20H7zM7 4v20M10 9h7M10 13h7M10 17h4"/>';}else return '';
- return '<svg viewBox="0 0 28 28" width="40" height="40" aria-hidden="true" style="vertical-align:middle;margin-right:12px;flex:none;padding:9px;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px '+ring+';fill:none;stroke:#747474;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">'+inner+'</svg>';};
+ return '<svg viewBox="0 0 28 28" width="40" height="40" aria-hidden="true" style="vertical-align:middle;margin-right:12px;flex:none;padding:9px;box-sizing:border-box;border-radius:50%;background:'+ring+';color:#fff;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">'+inner+'</svg>';};
 
  /* Scott 27 Nov 2026: MY DAILY RUNTHROUGH — the Perfect Day (all five steps today) + streak and to-dos. */
  /* Scott 27 Nov 2026: Runthrough steps are links — on the Citadel they jump to that card, elsewhere they open the page. */
