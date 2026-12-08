@@ -1194,6 +1194,10 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const fd=headerNoteFrame.contentDocument,m=fd&&fd.querySelector('[data-citadel-header-mount]');if(m){const els=fd.querySelectorAll('.ci-page-welcome,.ci-page-welcome .ci-admin-page-box-content');
   if(current==='home'){const t=document.getElementById('feature-title'),tt=t&&(t.firstElementChild||t);if(tt){const off=Math.max(0,Math.round(tt.getBoundingClientRect().left-headerNoteFrame.getBoundingClientRect().left));m.style.setProperty('padding-left',off+'px','important');els.forEach(e=>{e.style.setProperty('padding-left','0','important');e.style.setProperty('margin-left','0','important');});}}
   else{m.style.removeProperty('padding-left');els.forEach(e=>{e.style.removeProperty('padding-left');e.style.removeProperty('margin-left');});}}}catch(_){}
+ /* Scott 8 Dec 2026: MY TO DO LIST card (everyday to-dos, not tied to a goal) right above MY DAILY RUNTHROUGH. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
+  if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
+   c.innerHTML=window.ciTiles('MY TO DO LIST')+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;
