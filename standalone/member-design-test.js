@@ -24,8 +24,7 @@ window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABIT
   return `<p data-pd-text style="margin:29px 0 50px;max-width:560px;font:400 15px/1.55 Arial,sans-serif;color:#171717">${window.__ciPDText||`<b>THE PERFECT DAY</b> is all five, done today. It’s scary how empowered you become when you pull it off. The first time I did it, it scared me to death. I could feel my inner voice pushing back as I started to change. I knew I was onto something when I felt the inner resistance. <i>— Scott, Founder</i>`}</p>`
    +`<div data-pd-badge style="display:flex;align-items:center;justify-content:space-between;margin:0 0 4px"><span></span><span style="font:800 13px/1.2 Arial,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;${perfect?'background:#2e7d32;color:#fff':'background:#000;color:#fff'}">${perfect?'PERFECT DAY ✓':n+' OF 5 DONE'}</span></div>`
    +`<ol style="list-style:none;margin:0 0 14px;padding:0">${L.map(row).join('')}</ol>`
-   +`<div style="display:flex;gap:10px;flex-wrap:wrap">${tile(st.streak+(st.streak?' 🔥':''),'DAY STREAK')}${tile(st.todosDone+' / '+st.todosTotal,'TO-DOS DONE')}</div>`
-   +`<p style="margin:12px 0 0;font:italic 400 13px/1.4 Arial,sans-serif;color:#555;text-align:center">You can’t measure progress you don’t track.</p>`;};
+   ;};/* Scott 8 Dec 2026: Day Streak / To-dos Done tiles + tagline removed (now in MY STATS) */
 (() => {
  const frame=document.getElementById('ci-review-frame');
  const status=document.getElementById('review-status');
