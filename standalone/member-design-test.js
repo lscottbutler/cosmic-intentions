@@ -1212,7 +1212,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
   if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');{const off=current==='home'&&!isOn('ci_opt_perfectday');rd.querySelectorAll('[data-pd-badge]').forEach(x=>{x.style.marginTop=off?'-28px':'';x.style.pointerEvents='none';x.lastElementChild&&(x.lastElementChild.style.pointerEvents='auto');});}
-   const us=rd.getElementById('ci-my-usage');if(us)us.style.display=(current==='home'&&!isOn('ci_opt_stats'))?'none':'';}
+   const us=rd.getElementById('ci-my-usage');if(us)us.style.display=current==='home'?'none':'';/* Scott 8 Dec 2026: PROGRESS REPORT removed from the Citadel */}
   const menuBtn=document.getElementById('review-menu-trigger');
   let ob=document.getElementById('ci-my-options');
   if(current!=='home'){if(ob)ob.style.display='none';}
