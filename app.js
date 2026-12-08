@@ -395,6 +395,36 @@ export function renderMeditationStats() {
   set('medStatWeek', week); set('medStatMonth', month); set('medStatYear', year); set('medStatStreak', streak);
 }
 
+function ciMergeGoalsRoadmap(id) {
+  try {
+  /* Scott 8 Dec 2026: GOALS + ROADMAP MERGED — the Goals page shows each goal with its to-dos (the Roadmap) under
+     + ADD A GOAL / MY GOALS / EDIT MY GOALS. TO UNDO: set CI_MERGE_GOALS = false here AND in standalone/member-design-test.js. */
+  {
+    const CI_MERGE_GOALS = true;
+    const rm = document.getElementById('page-myroadmap'), st = document.getElementById('page-setup');
+    document.documentElement.classList.toggle('ci-goals-merged', CI_MERGE_GOALS && id === 'setup');
+    if (rm) rm.classList.toggle('ci-merged-under-goals', CI_MERGE_GOALS && id === 'setup');
+    if (CI_MERGE_GOALS && id === 'setup' && rm && st) {
+      const list = document.getElementById('pbsec2-body');
+      if (list && list.nextElementSibling?.id !== 'ci-merged-roadmap-slot') { const slot = document.createElement('div'); slot.id = 'ci-merged-roadmap-slot'; list.after(slot); }
+      const slot = document.getElementById('ci-merged-roadmap-slot');
+      if (slot && rm.parentElement !== slot) slot.appendChild(rm);
+      rm.classList.add('active');
+      if (!document.getElementById('ci-goals-merged-css')) {
+        const css = document.createElement('style'); css.id = 'ci-goals-merged-css';
+        css.textContent = 'html.ci-goals-merged #pbIntentionList{display:none!important}'
+          + 'html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-hdr,html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-chips,html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-screen>div:first-child{display:none!important}'
+          + 'html.ci-goals-merged #page-myroadmap.ci-merged-under-goals{min-height:0!important;margin-top:0!important}'
+          + 'html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-frame,html.ci-goals-merged #page-myroadmap.ci-merged-under-goals .pg-bezel{min-height:0!important}';
+        document.head.appendChild(css);
+      }
+      setTimeout(() => { try { window.renderWrapup?.(); } catch (e) {} }, 0);
+    }
+  }
+  } catch (e) { console.warn('[goals-merge]', e); }
+}
+if (new URLSearchParams(location.search).get('masterInline') === 'goals') { setTimeout(() => ciMergeGoalsRoadmap('setup'), 0); setTimeout(() => ciMergeGoalsRoadmap('setup'), 1500); }
+
 export function showPage(id) {
   if (id === 'setup') { try { LS.set('ci_goal_touch_' + dayKey(), 1); } catch (e) {} }  // Day Card: Goals touched today
   // An LFM destination is authoritative inside its embedded iframe. App startup,
@@ -465,6 +495,7 @@ export function showPage(id) {
   // My Thoughts / My Goals / My Habits are now individual pages (no longer merged).
   const target = document.getElementById('page-' + id);
   if (target) target.classList.add('active');
+  ciMergeGoalsRoadmap(id);
 
   document.querySelectorAll('.drawer-nav-item').forEach(b => b.classList.remove('active'));
 

@@ -495,7 +495,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  }
  window.__ciOpenFeature=(...a)=>openFeature(...a);
  window.ciOpenHabitEditor=async()=>{await openFeature('daily-habits');for(let i=0;i<40;i++){try{const w=document.getElementById('ci-review-frame').contentDocument.getElementById('experienceFrame')?.contentWindow;if(w&&w.showHabitView&&w.document.getElementById('page-habits')?.classList.contains('active')){w.showHabitView('editor');setTimeout(()=>{try{w.showHabitView('editor');}catch(_){}},900);return;}}catch(_){}await new Promise(r=>setTimeout(r,300));}};
- async function openFeature(action,options={}){if(action==='goal-workspace')action='action-plan';   /* Scott 27 Nov 2026: TO DO page retired — the Roadmap shows the same to-dos */
+ const CI_MERGE_GOALS=true;   /* Scott 8 Dec 2026: Goals + Roadmap merged — Roadmap/Action Plan/TO DO open GOALS. TO UNDO: false here AND in app.js ciMergeGoalsRoadmap. */
+ async function openFeature(action,options={}){if(action==='goal-workspace')action='action-plan';if(CI_MERGE_GOALS&&action==='action-plan')action='goals';   /* Scott 27 Nov 2026: TO DO page retired — the Roadmap shows the same to-dos */
   if(!features[action])return;
   const version=++navigationVersion;
   pageNavigationPending=true;
