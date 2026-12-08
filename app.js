@@ -5045,7 +5045,7 @@ function ensureAdminPageBoxEditors() {
       const pageId = event.target.value;
       if (!pageId) return;
       const group = document.getElementById('adminPageGroup-' + pageId);
-      group?.querySelector('summary')?.click();
+      if (group) { group.open = true; group.scrollIntoView({behavior:'smooth', block:'start'}); }
     });
   }
 
@@ -5073,12 +5073,15 @@ function ensureAdminPageBoxEditors() {
       group.className = 'ci-admin-page-group';
       group.dataset.color = String(pageIndex % 6);
       group.setAttribute('aria-labelledby', 'adminPageHeading-' + pageId);
-      group.innerHTML = '<summary class="ci-admin-page-heading" id="adminPageHeading-' + pageId + '" tabindex="0">' + label + ' <span class="ci-admin-page-subcount"></span> <span class="ci-admin-page-gohint">→ open to edit</span></summary><div class="ci-admin-page-pair"></div>';
+      group.innerHTML = '<summary class="ci-admin-page-heading" id="adminPageHeading-' + pageId + '" tabindex="0">' + label + ' <span class="ci-admin-page-subcount"></span> <span class="ci-admin-page-gohint">▾ edit here</span></summary><div class="ci-admin-page-pair"><a class="ci-admin-page-view" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 12px;font:700 13px/1.3 Arial,sans-serif;color:#1e5fae">View this page ↗</a></div>';
       grid.appendChild(group);
       // Scott 11 Nov 2026: clicking a page card navigates STRAIGHT to that player page
       // (member-design-test) with owner labels on. Scott edits inline there via the pen icons.
       const pageToFeature = {dashboard:'home',setup:'goals',habits:'daily-habits',myroadmap:'action-plan',vizlibrary:'visualization',vizgoal:'visualization',meditation:'meditation','super-viz':'super-viz',dailyfocus:'favorites',notes:'thoughts',mynotes:'journal',tasknotes:'task-notes',goalworkspace:'goal-workspace',gratitude:'gratitude',wins:'wins',cosmiclibrary:'cosmic-library',entcard:'entrepreneur-library',proof:'proof',runthroughs:'home'};
-      group.querySelector('summary').addEventListener('click', (e) => {
+      /* Scott 8 Dec 2026: the page card OPENS HERE with its admin text boxes — edit on the admin page.
+         "View this page ↗" opens the player page in a new tab. */
+      group.querySelector('.ci-admin-page-view').href = '/standalone/member-design-test.html?feature=' + encodeURIComponent(pageToFeature[pageId] || pageId);
+      if (false) group.querySelector('summary').addEventListener('click', (e) => {
         e.preventDefault();
         const feature = pageToFeature[pageId] || pageId;
         try {
