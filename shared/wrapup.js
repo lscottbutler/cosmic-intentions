@@ -1115,6 +1115,12 @@ if (typeof window !== 'undefined') window.wrapNotePick = (btn, idx) => {
 // Scott 30 Nov 2026: "+ TO DO" in the goal title bar jumps to this goal's "Add your own action…" box.
 if (typeof window !== 'undefined') window.wrapTodoFocus = btn => {
   const goal = btn.closest('.wgoal'); if (!goal) return;
-  const inp = [...goal.querySelectorAll('input[placeholder^="Add your own action"]')].find(i => i.getClientRects().length) || goal.querySelector('input[placeholder^="Add your own action"]');
-  if (!inp) return; inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => inp.focus(), 250);
+  const all = [...document.querySelectorAll('.wgoal')], idx = all.indexOf(goal);
+  const find = g => g && [...g.querySelectorAll('input[placeholder^="Add your own action"]')].find(i => i.getClientRects().length);
+  const go = inp => { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => inp.focus(), 250); };
+  const inp = find(goal); if (inp) return go(inp);
+  /* Scott 8 Dec 2026: + TO DO was dead while the ROADMAP list showed — switch the goal to MY ACTIONS (where the add box lives), then focus it. */
+  const ma = goal.querySelector('[id^="wtab-my-"]');
+  if (!ma) return; ma.click();
+  let n = 0; const t = setInterval(() => { const g = document.querySelectorAll('.wgoal')[idx] || goal; const i = find(g); if (i) { clearInterval(t); go(i); } else if (++n > 20) clearInterval(t); }, 100);
 };
