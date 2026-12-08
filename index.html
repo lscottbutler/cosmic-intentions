@@ -1933,9 +1933,9 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
                 style="width:100%;min-width:0;box-sizing:border-box;padding:11px;border:none;border-radius:7px;font-size:14px;color:#1a1a1a;background:#fff;" />
             </div>
           </div>
-          <label style="display:block;color:#cfcfcf;font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:5px;">CATEGORY</label>
-          <select id="pbNewCategory"
-            style="width:100%;box-sizing:border-box;padding:12px;border:none;border-radius:7px;font-size:15px;color:#1a1a1a;background:#fff;margin-bottom:16px;">
+          <label style="display:none!important;color:#cfcfcf;font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:5px;">CATEGORY</label><!-- Scott 8 Dec 2026: Category removed from + ADD A GOAL -->
+          <select id="pbNewCategory" hidden
+            style="display:none!important;width:100%;box-sizing:border-box;padding:12px;border:none;border-radius:7px;font-size:15px;color:#1a1a1a;background:#fff;margin-bottom:16px;">
             <option value="">— Select a category —</option>
             <option value="wealth">Wealth</option>
             <option value="health">Health</option>
