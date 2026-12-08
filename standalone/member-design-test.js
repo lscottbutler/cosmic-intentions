@@ -20,7 +20,7 @@ window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABIT
   const n=L.filter(x=>S[x[0]]).length,perfect=n===5;
   const row=([k,t,d],i)=>`<li onclick="top.ciRunthroughGo&&top.ciRunthroughGo('${k}')" role="link" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:8px 0;${i<4?'border-bottom:1px solid #eee;':''}">${S[k]?'<span style="flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 Arial,sans-serif;background:#2e7d32;color:#fff">✓</span>':window.ciShape(k.toUpperCase(),28)}<span style="font:400 15px/1.35 Arial,sans-serif;color:#171717"><b style="text-decoration:underline;text-underline-offset:3px">${t}</b> — ${d}</span><span aria-hidden="true" style="margin-left:auto;font:700 18px/1 Arial,sans-serif;color:#999">›</span></li>`;
   const tile=(v,l)=>`<div style="flex:1 1 120px;background:#f4f1ec;border-radius:10px;padding:12px;text-align:center"><div style="font:800 16px/1.3 Arial,sans-serif;color:#000">${v}</div><div style="font:700 11px/1.3 Arial,sans-serif;letter-spacing:.08em;color:#555;margin-top:4px">${l}</div></div>`;
-  return `<p style="margin:29px 0 50px;max-width:560px;font:400 15px/1.55 Arial,sans-serif;color:#171717">${window.__ciPDText||`<b>THE PERFECT DAY</b> is all five, done today. It’s scary how empowered you become when you pull it off. The first time I did it, it scared me to death. I could feel my inner voice pushing back as I started to change. I knew I was onto something when I felt the inner resistance. <i>— Scott, Founder</i>`}</p>`
+  return `<p data-pd-text style="margin:29px 0 50px;max-width:560px;font:400 15px/1.55 Arial,sans-serif;color:#171717">${window.__ciPDText||`<b>THE PERFECT DAY</b> is all five, done today. It’s scary how empowered you become when you pull it off. The first time I did it, it scared me to death. I could feel my inner voice pushing back as I started to change. I knew I was onto something when I felt the inner resistance. <i>— Scott, Founder</i>`}</p>`
    +`<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 4px"><b style="font:800 13px/1.2 Arial,sans-serif;letter-spacing:.08em">TODAY</b><span style="font:800 13px/1.2 Arial,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;${perfect?'background:#2e7d32;color:#fff':'background:#000;color:#fff'}">${perfect?'PERFECT DAY ✓':n+' OF 5 DONE'}</span></div>`
    +`<ol style="list-style:none;margin:0 0 14px;padding:0">${L.map(row).join('')}</ol>`
    +`<div style="display:flex;gap:10px;flex-wrap:wrap">${tile(st.streak+(st.streak?' 🔥':''),'DAY STREAK')}${tile(st.todosDone+' / '+st.todosTotal,'TO-DOS DONE')}</div>`
@@ -1196,13 +1196,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(current==='home'){const t=document.getElementById('feature-title'),tt=t&&(t.firstElementChild||t);if(tt){const off=Math.max(0,Math.round(tt.getBoundingClientRect().left-headerNoteFrame.getBoundingClientRect().left));m.style.setProperty('padding-left',off+'px','important');els.forEach(e=>{e.style.setProperty('padding-left','0','important');e.style.setProperty('margin-left','0','important');});}}
   else{m.style.removeProperty('padding-left');els.forEach(e=>{e.style.removeProperty('padding-left');e.style.removeProperty('margin-left');});}}}catch(_){}
  /* Scott 8 Dec 2026: MY OPTIONS on the Citadel (right column, under the menu) — Perfect Day / AI / Stats on-off.
-    Saved on this device (localStorage ci_opt_*). Perfect Day off hides DAILY RUNTHROUGH; Stats off hides PROGRESS REPORT;
+    Saved on this device (localStorage ci_opt_*). Perfect Day off hides only THE PERFECT DAY paragraph; Stats off hides PROGRESS REPORT;
     AI off blocks every AI request (shared/api.js). */
  try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
   const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_ai_off','AI'],['ci_opt_stats','STATS']];
   const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
-  if(rd){const fs=rd.querySelector('[data-focus-stats]');if(fs)fs.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'';
+  if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');
    const us=rd.getElementById('ci-my-usage');if(us)us.style.display=(current==='home'&&!isOn('ci_opt_stats'))?'none':'';}
   const menuBtn=document.getElementById('review-menu-trigger');
   let ob=document.getElementById('ci-my-options');
