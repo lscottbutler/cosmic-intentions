@@ -1039,7 +1039,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    const h=f.habits;
    const habits=h.total?(h.left?`<strong>${h.left}</strong> of your ${h.total} habits still to do today.`:`All <strong>${h.total}</strong> habits done today. Well done.`):'No daily habits yet.';
    /* Scott 1 Dec 2026: reorder/edit habits on the Habits page editor, not here. */
-   const habitsEdit=`<a href="#" onclick="event.preventDefault();top.ciOpenHabitEditor&&top.ciOpenHabitEditor()" style="display:inline-block;margin:6px 0 0;color:#000;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline;text-underline-offset:3px">Edit &amp; reorder my habits →</a>`;
+   const habitsEdit=`<button type="button" onclick="top.ciOpenHabitEditor&&top.ciOpenHabitEditor()" aria-label="Edit and reorder my habits" style="position:absolute;top:16px;right:18px;background:#000;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:800 12px/1 Arial,sans-serif;letter-spacing:.1em;cursor:pointer">EDIT</button>`;/* Scott 9 Dec 2026: 'Edit & reorder my habits →' became an EDIT button, top right */
    const acts=f.actions.length?`<ol style="margin:0;padding-left:20px">${f.actions.map(a=>`<li>${esc(a.text)}<span style="color:#888"> — ${esc(a.goal)}</span></li>`).join('')}</ol>${f.actionsOpen>3?`<div style="color:#777;font-size:13px;margin-top:4px">${f.actionsOpen-3} more open actions across your goals.</div>`:''}`:'No open actions. Add the next step to a goal.';
    const last=f.practice.lastMeditation?new Date(f.practice.lastMeditation):null;
    const days=last?Math.floor((Date.now()-last.getTime())/86400000):null;
@@ -1080,7 +1080,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      if(!sw.__skillClick){sw.__skillClick=1;sw.addEventListener('click',e=>{const b=e.target.closest('[data-skill-open]');if(!b)return;playerAction='ent-card';frame.contentWindow.postMessage({type:'ci-lfm-select',action:'ent-card',entKey:b.dataset.skillOpen},location.origin);renderFeature('ent-card');try{window.scrollTo(0,0);}catch(_){}});}
      const sh=box.parentElement;if(sh&&sh.lastElementChild!==sw)sh.append(sw);}}
    box.querySelector('[data-focus-body]').outerHTML=`<div data-focus-body style="color:#171717">${pinBody}</div>`;
-   box.querySelector('[data-card-habits]').innerHTML=`<button type="button" data-focus-open="daily-habits" style="border:0;cursor:pointer;background:none;padding:0">${window.ciShape('HABITS')+window.ciTiles('HABITS')}</button><div style="height:10px"></div>${habitTiles}<div data-habit-panel></div>${habitsEdit}`;
+   box.querySelector('[data-card-habits]').style.position='relative';box.querySelector('[data-card-habits]').innerHTML=`<button type="button" data-focus-open="daily-habits" style="border:0;cursor:pointer;background:none;padding:0">${window.ciShape('HABITS')+window.ciTiles('HABITS')}</button><div style="height:10px"></div>${habitTiles}<div data-habit-panel></div>${habitsEdit}`;
    {const mt=box.querySelector('[data-med-text]');if(mt){mt.innerHTML='';mt.style.display='none';}}/* Scott 8 Dec 2026: practice line moved into MY STATS (sidebar) */
    paintHabitPanel(box);
    // Scott 25 Nov 2026 (phones): the grey GOALS card fills the frame edge to edge, no border.
