@@ -22,7 +22,7 @@
   const panel=document.createElement('div');panel.className='meditation-design-panel';panel.append(choices);
   const entry={toggle,choices,panel,content,indicator,detail,label};heading.append(toggle);box.append(heading,panel);groups.push(entry);return box;
  }
- const relaxationDurations=[0,30,60,180,300,420,600,900,1800];
+ const relaxationDurations=[0,60,180,300];   /* Scott 9 Dec 2026: Relaxation menu = Off, 1, 3, 5 minutes */
  let relaxationSeconds=0;
  try{const saved=Number(sessionStorage.getItem('ci-relaxation-seconds'));if(relaxationDurations.includes(saved))relaxationSeconds=saved;}catch{}
  const relaxationChoices=document.createElement('div');relaxationChoices.id='meditationRelaxation';
@@ -59,7 +59,7 @@
  }
  new MutationObserver(selections).observe(menu,{subtree:true,attributes:true,attributeFilter:['class']});
  selections();
- setExpanded(false);
+ setExpanded(true);   /* Scott 9 Dec 2026: Relaxation / Guidance / Time buttons always showing (they still slide away while a session plays) */
  new ResizeObserver(()=>footer.style.setProperty('--meditation-menu-height',menu.offsetHeight+'px')).observe(menu);
  const send=()=>frame.contentWindow?.postMessage({type:'ci-meditation-command',command:'toggle'},location.origin);
  play.setAttribute('role','timer');play.setAttribute('tabindex','-1');
