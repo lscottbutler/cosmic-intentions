@@ -104,13 +104,14 @@ import { readFileSync } from 'node:fs';
 // 2026-11-03: meditation-design.css — phone trough x3 taller, text x2 (Scott).
 // 2026-11-03: meditation-design.css — phone trough change reverted (Scott meant the carousel cards).
 // 2026-12-01: meditation-design.js/.css — Relaxation | Guidance | Time side by side, all lists open (Scott: "approve lock change").
+// 2026-12-09: meditation-design.js — Relaxation/Guidance/Time buttons open by default (Scott: always visible).
 // 2026-12-09: meditation-design.js — Relaxation menu trimmed to Off / 1 / 3 / 5 minutes (Scott's request).
 // 2026-12-03: meditation-sessions.js/meditation.html — VO wording (soften your gaze), Unguided UNG-OPEN/UNG-OPEN-S opening + UNG-CLOSE after the final bell (Scott's VO update request).
 // 2026-11-23: meditation-design.js — choosing an option closes its dropdown so Play is ready (Scott: "approve lock change").
 const lockedFiles = {
   "players/meditation-sessions.js": "5d31f0c049f97da6f40f10fef8cb34493f951f0a",
   "players/meditation-design.css": "57e34a5a40f08114b3efc79718f834b50f50d087",
-  "players/meditation-design.js": "356de31bb6be7baaf957167da03e6bff071a58cb",
+  "players/meditation-design.js": "5f20cb53c743dcdd8778a8afed771f449f949dde",
   "players/meditation-stage.css": "be24a5cea23a0704de5c401e419d50bf0c2b2406",
   "players/meditation-stage.js": "cc089d23e2954f74b1b8f798489881c8ca0c8499",
   "players/master-player.html": "cd959d461dc2312a920d27968d39928aec43b979",

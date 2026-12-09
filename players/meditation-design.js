@@ -59,7 +59,7 @@
  }
  new MutationObserver(selections).observe(menu,{subtree:true,attributes:true,attributeFilter:['class']});
  selections();
- setExpanded(false);
+ setExpanded(true);   /* Scott 9 Dec 2026: Relaxation / Guidance / Time buttons always showing (they still slide away while a session plays) */
  new ResizeObserver(()=>footer.style.setProperty('--meditation-menu-height',menu.offsetHeight+'px')).observe(menu);
  const send=()=>frame.contentWindow?.postMessage({type:'ci-meditation-command',command:'toggle'},location.origin);
  play.setAttribute('role','timer');play.setAttribute('tabindex','-1');
