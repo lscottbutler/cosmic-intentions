@@ -38,11 +38,12 @@
  const right=group('Meditation Time',times,'meditation-design-times');
  const customize=document.createElement('button');customize.type='button';customize.className='meditation-customize-toggle';const currentHeading=document.createElement('span');currentHeading.className='meditation-current-heading';currentHeading.textContent='CURRENTLY PLAYING';const currentSettings=document.createElement('span');currentSettings.className='meditation-current-settings';customize.append(currentHeading,currentSettings);
  const customPanel=document.createElement('div');customPanel.id='meditationCustomization';customPanel.append(first,left,right,note);customize.setAttribute('aria-controls',customPanel.id);customize.onclick=()=>setCustomizeOpen(!expanded);
+ customize.style.display='none';   /* Scott 10 Dec 2026: CURRENTLY PLAYING box removed — the selection shows in the banner */
  menu.replaceChildren(summary,customize,customPanel);footer.append(menu);stage.append(footer,play);
  function setCustomizeOpen(value){expanded=value;customize.setAttribute('aria-expanded',String(value));customPanel.hidden=!value;customPanel.inert=!value;document.querySelector('[data-med-command="menu"]')?.setAttribute('aria-expanded',String(value));}
  function setGroup(g,value){g.toggle.setAttribute('aria-expanded',String(value));g.panel.classList.toggle('is-open',value);g.choices.inert=!value;g.panel.setAttribute('aria-hidden',String(!value));note.hidden=!groups.some(g=>g.toggle.getAttribute('aria-expanded')==='true');}
  function setExpanded(value){setCustomizeOpen(value);for(const g of groups)setGroup(g,false);}
- function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);}
+ function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);frame.contentWindow?.postMessage({type:'ci-meditation-title',text:currentSettings.textContent.replace(/ RELAXATION MODULE$/,' RELAXATION')},location.origin);}
  function selections(){
   const mode=modes.querySelector('.active'),time=times.querySelector('.active');
   if(!mode||!time)return;

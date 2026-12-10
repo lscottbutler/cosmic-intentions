@@ -8,13 +8,24 @@
   while(size>28&&description.getComputedTextLength()>1160){size-=2;description.setAttribute('font-size',size);}
   const width=description.getComputedTextLength()+48;descriptionBox.setAttribute('x',835-width/2);descriptionBox.setAttribute('width',width);
  }
+ /* Scott 10 Dec 2026: the banner shows what's selected (e.g. 10 MINUTE / UNGUIDED / NO RELAXATION) in place of MEDITATION. */
+ let settingsTitle='',titleWord='MEDITATION';
+ let sub=null;
+ function setTitle(word){titleWord=word;if(!title)return;
+  const two=word==='MEDITATION'&&!!settingsTitle;
+  title.textContent=word;title.setAttribute('lengthAdjust','spacingAndGlyphs');
+  if(two){title.setAttribute('textLength','720');title.style.fontSize='112px';title.style.letterSpacing='12px';title.style.strokeWidth='5px';title.style.transform='translateY(-38px)';}
+  else{title.setAttribute('textLength','960');title.style.fontSize='';title.style.letterSpacing='';title.style.strokeWidth='';title.style.transform='';}
+  if(!sub&&title.parentNode){sub=document.createElementNS(ns,'text');sub.classList.add('meditation-subtitle');for(const [k,v] of Object.entries({x:835,'text-anchor':'middle',fill:'#000','font-family':'Arial,Helvetica,sans-serif','font-weight':400}))sub.setAttribute(k,v);title.parentNode.append(sub);}
+  if(sub){sub.style.display=two&&getComputedStyle(title).display!=='none'?'':'none';if(two){sub.textContent=settingsTitle;const y=parseFloat(title.getAttribute('y'))||365;sub.setAttribute('y',String(y+62));let fs=50;sub.setAttribute('font-size',fs);sub.setAttribute('letter-spacing','2');try{while(fs>28&&sub.getComputedTextLength()>1150){fs-=2;sub.setAttribute('font-size',fs);}}catch(_){}}}}
+ addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='ci-meditation-title'||typeof event.data.text!=='string')return;settingsTitle=event.data.text.slice(0,80);setTitle(titleWord);});
  addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='ci-meditation-summary'||typeof event.data.text!=='string')return;summaryText=event.data.text.slice(0,180);updateSummary();});
  function mount(){
   stage=document.querySelector('.session-card');if(!stage)return false;
   const svg=stage.querySelector('svg');stage.querySelector('rect').remove();
   box=document.createElementNS(ns,'path');box.classList.add('meditation-banner');box.setAttribute('fill','#fff');box.setAttribute('stroke','#05728b');box.setAttribute('stroke-width','35');svg.prepend(box);
   const outer=document.createElementNS(ns,'polyline');for(const [k,v] of Object.entries({points:'17.5,17.5 1651.5,17.5 1651.5,921.5 17.5,921.5 17.5,17.5',fill:'none','stroke-linecap':'square',stroke:'#05728b','stroke-width':35}))outer.setAttribute(k,v);svg.prepend(outer);
-  title=document.createElementNS(ns,'text');title.classList.add('meditation-title');title.setAttribute('x','835');title.setAttribute('y','388');title.setAttribute('textLength','960');title.setAttribute('lengthAdjust','spacingAndGlyphs');title.textContent='MEDITATION';svg.append(title);
+  title=document.createElementNS(ns,'text');title.classList.add('meditation-title');title.setAttribute('x','835');title.setAttribute('y','388');title.setAttribute('textLength','960');title.setAttribute('lengthAdjust','spacingAndGlyphs');svg.append(title);setTitle(titleWord);
   const summary=document.createElementNS(ns,'g');summary.classList.add('meditation-title-summary');
   descriptionBox=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x:250,y:402,width:1170,height:68,fill:'#000'}))descriptionBox.setAttribute(k,v);
   description=document.createElementNS(ns,'text');for(const [k,v] of Object.entries({x:835,y:451,fill:'#fff','font-family':'Arial,Helvetica,sans-serif','font-weight':400,'text-anchor':'middle'}))description.setAttribute(k,v);
@@ -51,7 +62,7 @@
  window.CIMeditationPresentation={render({state,remaining,totalMs,phase,openingPhase}){
   if(!mounted&&!mount())return;
   const fading=openingPhase==='title';document.body.classList.toggle('meditation-title-fading',fading);
-  const relaxation=phase==='relaxation';document.body.classList.toggle('meditation-stage-relaxation',relaxation&&state!=='ready');title.textContent=relaxation&&state!=='ready'&&!fading?'RELAXATION':'MEDITATION';title.setAttribute('y',state==='ready'||relaxation||fading?'365':'388');
+  const relaxation=phase==='relaxation';document.body.classList.toggle('meditation-stage-relaxation',relaxation&&state!=='ready');title.setAttribute('y',state==='ready'||relaxation||fading?'365':'388');setTitle(relaxation&&state!=='ready'&&!fading?'RELAXATION':'MEDITATION');
   const opening=['title','wait','dim','dot','open','closed'].includes(openingPhase);document.body.classList.toggle('meditation-stage-opening',opening);document.body.classList.toggle('meditation-stage-preface',['title','wait','dim','dot','open'].includes(openingPhase));
   const ready=state==='ready',text=stage.querySelector('p'),guidance=Boolean(text.textContent.trim());
   const quiet=state==='running'&&!guidance&&!opening;
