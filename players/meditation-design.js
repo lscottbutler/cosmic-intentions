@@ -49,7 +49,7 @@
   if(!mode||!time)return;
   const label=mode.getAttribute('aria-label')||mode.querySelector('.med-mode-label').innerText.trim();
   const minutes=time.dataset.medTime;
-  const symbols=[relaxationSeconds?(relaxationSeconds/60)+' MIN':'OFF',   /* Scott 11 Dec 2026: Relaxation value shows inside its circle */mode.dataset.medMode==='unguided'?'NO':mode.dataset.medMode==='lightly-guided'?'LIGHT':'GUIDED',minutes];   /* Scott 11 Dec 2026: values inside the circles */
+  const symbols=[relaxationSeconds?durationLabel(relaxationSeconds).replace('minute','Minute'):'Off',mode.dataset.medMode==='unguided'?'No Guidance':mode.dataset.medMode==='lightly-guided'?'Lightly Guided':'Guided',minutes+(minutes==='1'?' Minute':' Minutes')];   /* Scott 11 Dec 2026: values written out in pill buttons */   /* Scott 11 Dec 2026: values inside the circles */
   const states=[relaxationSeconds?'Relaxation on':'Relaxation off',mode.dataset.medMode==='unguided'?'No guidance, bells only':mode.dataset.medMode==='lightly-guided'?'Slightly guided':'Instructions',minutes+' minutes'];
   const guidance=mode.dataset.medMode==='unguided'?'UNGUIDED':mode.dataset.medMode==='lightly-guided'?'SLIGHTLY GUIDED':'GUIDED';
   const details=[(relaxationSeconds?durationLabel(relaxationSeconds).replace('seconds','Seconds').replace('minute','Minute'):'OFF'),guidance,minutes+(minutes==='1'?' Minute':' Minutes')];   /* Scott 1 Dec 2026: no 'Is' */
