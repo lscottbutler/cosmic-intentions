@@ -209,3 +209,5 @@
 #meditationMenu{padding-top:.4cqw!important}
 #meditationCustomization{padding-top:0!important}
 #meditationCustomization .meditation-design-toggle{justify-content:space-between!important}
+/* Scott 11 Dec 2026 (later): chevrons on top, the big labels below them */
+#meditationCustomization .meditation-design-toggle{flex-direction:column!important;justify-content:flex-start!important}
