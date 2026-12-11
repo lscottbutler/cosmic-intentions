@@ -211,3 +211,7 @@
 #meditationCustomization .meditation-design-toggle{justify-content:space-between!important}
 /* Scott 11 Dec 2026 (later): chevrons on top, the big labels below them */
 #meditationCustomization .meditation-design-toggle{flex-direction:column!important;justify-content:flex-start!important}
+/* Scott 11 Dec 2026: Relaxation value (OFF / 1 MIN …) inside the black circle; the word under the label removed */
+#meditationCustomization .meditation-design-relaxation .meditation-design-status{background-image:none!important;font:800 clamp(13px,2.5cqw,22px)/1 Arial,sans-serif!important;color:#fff!important;letter-spacing:0}
+#meditationCustomization .meditation-design-relaxation .meditation-design-header-detail{display:none!important}
+#meditationCustomization .meditation-design-relaxation .meditation-design-toggle[aria-expanded=true] .meditation-design-status{transform:none!important}
