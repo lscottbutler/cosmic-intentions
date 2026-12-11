@@ -34,8 +34,8 @@
  }
  relaxation.remove();
  const first=group('Relaxation',relaxationChoices,'meditation-design-relaxation');
- const left=group('Meditation Guidance',modes,'meditation-design-modes');
- const right=group('Meditation Time',times,'meditation-design-times');
+ const left=group('Guidance',modes,'meditation-design-modes');
+ const right=group('Time',times,'meditation-design-times');
  const customize=document.createElement('button');customize.type='button';customize.className='meditation-customize-toggle';const currentHeading=document.createElement('span');currentHeading.className='meditation-current-heading';currentHeading.textContent='CURRENTLY PLAYING';const currentSettings=document.createElement('span');currentSettings.className='meditation-current-settings';customize.append(currentHeading,currentSettings);
  const customPanel=document.createElement('div');customPanel.id='meditationCustomization';customPanel.append(first,left,right,note);customize.setAttribute('aria-controls',customPanel.id);customize.onclick=()=>setCustomizeOpen(!expanded);
  customize.style.display='none';   /* Scott 10 Dec 2026: CURRENTLY PLAYING box removed — the selection shows in the banner */
@@ -43,13 +43,13 @@
  function setCustomizeOpen(value){expanded=value;customize.setAttribute('aria-expanded',String(value));customPanel.hidden=!value;customPanel.inert=!value;document.querySelector('[data-med-command="menu"]')?.setAttribute('aria-expanded',String(value));}
  function setGroup(g,value){g.toggle.setAttribute('aria-expanded',String(value));g.panel.classList.toggle('is-open',value);g.choices.inert=!value;g.panel.setAttribute('aria-hidden',String(!value));note.hidden=!groups.some(g=>g.toggle.getAttribute('aria-expanded')==='true');}
  function setExpanded(value){setCustomizeOpen(value);for(const g of groups)setGroup(g,false);}
- function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);frame.contentWindow?.postMessage({type:'ci-meditation-title',text:currentSettings.textContent.replace(/ RELAXATION MODULE$/,' RELAXATION')},location.origin);}
+ function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);/* Scott 11 Dec 2026: banner back to just MEDITATION — no settings line */}
  function selections(){
   const mode=modes.querySelector('.active'),time=times.querySelector('.active');
   if(!mode||!time)return;
   const label=mode.getAttribute('aria-label')||mode.querySelector('.med-mode-label').innerText.trim();
   const minutes=time.dataset.medTime;
-  const symbols=[relaxationSeconds?(relaxationSeconds===30?'30s':String(relaxationSeconds/60)):'X',mode.dataset.medMode==='unguided'?'X':mode.dataset.medMode==='lightly-guided'?'S':'I',minutes];
+  const symbols=[relaxationSeconds?durationLabel(relaxationSeconds).replace('minute','Minute'):'Off',mode.dataset.medMode==='unguided'?'No Guidance':mode.dataset.medMode==='lightly-guided'?'Lightly Guided':'Guided',minutes+(minutes==='1'?' Minute':' Minutes')];   /* Scott 11 Dec 2026: values written out in pill buttons */   /* Scott 11 Dec 2026: values inside the circles */
   const states=[relaxationSeconds?'Relaxation on':'Relaxation off',mode.dataset.medMode==='unguided'?'No guidance, bells only':mode.dataset.medMode==='lightly-guided'?'Slightly guided':'Instructions',minutes+' minutes'];
   const guidance=mode.dataset.medMode==='unguided'?'UNGUIDED':mode.dataset.medMode==='lightly-guided'?'SLIGHTLY GUIDED':'GUIDED';
   const details=[(relaxationSeconds?durationLabel(relaxationSeconds).replace('seconds','Seconds').replace('minute','Minute'):'OFF'),guidance,minutes+(minutes==='1'?' Minute':' Minutes')];   /* Scott 1 Dec 2026: no 'Is' */
