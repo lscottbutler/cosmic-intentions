@@ -215,3 +215,11 @@
 #meditationCustomization .meditation-design-relaxation .meditation-design-status{background-image:none!important;font:800 clamp(13px,2.5cqw,22px)/1 Arial,sans-serif!important;color:#fff!important;letter-spacing:0}
 #meditationCustomization .meditation-design-relaxation .meditation-design-header-detail{display:none!important}
 #meditationCustomization .meditation-design-relaxation .meditation-design-toggle[aria-expanded=true] .meditation-design-status{transform:none!important}
+/* Scott 11 Dec 2026: Guidance and Time values inside their circles too; labels 'Guidance' / 'Time' */
+#meditationCustomization .meditation-design-status{background-image:none!important;font:800 clamp(12px,2.3cqw,20px)/1 Arial,sans-serif!important;color:#fff!important;letter-spacing:0!important;text-align:center}
+#meditationCustomization .meditation-design-modes .meditation-design-status{font-size:clamp(8px,1.45cqw,13px)!important}
+#meditationCustomization .meditation-design-header-detail{display:none!important}
+#meditationCustomization .meditation-design-toggle[aria-expanded=true] .meditation-design-status{transform:none!important}
+#meditationCustomization .meditation-design-status{width:clamp(60px,9.6cqw,92px)!important;height:clamp(60px,9.6cqw,92px)!important}
+#meditationCustomization .meditation-design-times .meditation-design-status{font-size:clamp(11px,2cqw,18px)!important}
+#meditationCustomization .meditation-design-modes .meditation-design-status{font-size:clamp(8px,1.4cqw,13px)!important}

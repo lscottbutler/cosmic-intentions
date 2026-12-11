@@ -34,8 +34,8 @@
  }
  relaxation.remove();
  const first=group('Relaxation',relaxationChoices,'meditation-design-relaxation');
- const left=group('Meditation Guidance',modes,'meditation-design-modes');
- const right=group('Meditation Time',times,'meditation-design-times');
+ const left=group('Guidance',modes,'meditation-design-modes');
+ const right=group('Time',times,'meditation-design-times');
  const customize=document.createElement('button');customize.type='button';customize.className='meditation-customize-toggle';const currentHeading=document.createElement('span');currentHeading.className='meditation-current-heading';currentHeading.textContent='CURRENTLY PLAYING';const currentSettings=document.createElement('span');currentSettings.className='meditation-current-settings';customize.append(currentHeading,currentSettings);
  const customPanel=document.createElement('div');customPanel.id='meditationCustomization';customPanel.append(first,left,right,note);customize.setAttribute('aria-controls',customPanel.id);customize.onclick=()=>setCustomizeOpen(!expanded);
  customize.style.display='none';   /* Scott 10 Dec 2026: CURRENTLY PLAYING box removed — the selection shows in the banner */
@@ -49,7 +49,7 @@
   if(!mode||!time)return;
   const label=mode.getAttribute('aria-label')||mode.querySelector('.med-mode-label').innerText.trim();
   const minutes=time.dataset.medTime;
-  const symbols=[relaxationSeconds?(relaxationSeconds/60)+' MIN':'OFF',   /* Scott 11 Dec 2026: Relaxation value shows inside its circle */mode.dataset.medMode==='unguided'?'X':mode.dataset.medMode==='lightly-guided'?'S':'I',minutes];
+  const symbols=[relaxationSeconds?(relaxationSeconds/60)+' MIN':'OFF',   /* Scott 11 Dec 2026: Relaxation value shows inside its circle */mode.dataset.medMode==='unguided'?'UNGUIDED':mode.dataset.medMode==='lightly-guided'?'LIGHT':'GUIDED',minutes+' MIN'];   /* Scott 11 Dec 2026: values inside the circles */
   const states=[relaxationSeconds?'Relaxation on':'Relaxation off',mode.dataset.medMode==='unguided'?'No guidance, bells only':mode.dataset.medMode==='lightly-guided'?'Slightly guided':'Instructions',minutes+' minutes'];
   const guidance=mode.dataset.medMode==='unguided'?'UNGUIDED':mode.dataset.medMode==='lightly-guided'?'SLIGHTLY GUIDED':'GUIDED';
   const details=[(relaxationSeconds?durationLabel(relaxationSeconds).replace('seconds','Seconds').replace('minute','Minute'):'OFF'),guidance,minutes+(minutes==='1'?' Minute':' Minutes')];   /* Scott 1 Dec 2026: no 'Is' */
