@@ -15,7 +15,8 @@
   const two=word==='MEDITATION'&&!!settingsTitle;
   title.textContent=word;title.setAttribute('lengthAdjust','spacingAndGlyphs');
   if(two){title.setAttribute('textLength','720');title.style.fontSize='112px';title.style.letterSpacing='12px';title.style.strokeWidth='5px';title.style.transform='translateY(-38px)';}
-  else{title.setAttribute('textLength','960');title.style.fontSize='';title.style.letterSpacing='';title.style.strokeWidth='';title.style.transform='';}
+  else if(word==='MEDITATION'){title.setAttribute('textLength','1180');title.style.fontSize='176px';title.style.fontWeight='700';title.style.letterSpacing='10px';title.style.strokeWidth='';title.style.transform='translateY(26px)';}   /* Scott 11 Dec 2026: bold MEDITATION fills the banner */
+  else{title.setAttribute('textLength','960');title.style.fontSize='';title.style.fontWeight='';title.style.letterSpacing='';title.style.strokeWidth='';title.style.transform='';}
   if(!sub&&title.parentNode){sub=document.createElementNS(ns,'text');sub.classList.add('meditation-subtitle');for(const [k,v] of Object.entries({x:835,'text-anchor':'middle',fill:'#000','font-family':'Arial,Helvetica,sans-serif','font-weight':400}))sub.setAttribute(k,v);title.parentNode.append(sub);}
   if(sub){sub.style.display=two&&getComputedStyle(title).display!=='none'?'':'none';if(two){sub.textContent=settingsTitle;const y=parseFloat(title.getAttribute('y'))||365;sub.setAttribute('y',String(y+62));let fs=50;sub.setAttribute('font-size',fs);sub.setAttribute('letter-spacing','2');try{while(fs>28&&sub.getComputedTextLength()>1150){fs-=2;sub.setAttribute('font-size',fs);}}catch(_){}}}}
  addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='ci-meditation-title'||typeof event.data.text!=='string')return;settingsTitle=event.data.text.slice(0,80);setTitle(titleWord);});

@@ -115,9 +115,9 @@ import { readFileSync } from 'node:fs';
 const lockedFiles = {
   "players/meditation-sessions.js": "5d31f0c049f97da6f40f10fef8cb34493f951f0a",
   "players/meditation-design.css": "d24789782e93720669288ad83fcd9028241899ef",
-  "players/meditation-design.js": "dbb4cdf5079c88bb04eebc535ce9e43738712f8b",
+  "players/meditation-design.js": "d6d814bdeec9833c3cae40f871b2b17cf2b8c10b",
   "players/meditation-stage.css": "be24a5cea23a0704de5c401e419d50bf0c2b2406",
-  "players/meditation-stage.js": "76720bbf21ff3c0dbdc9370219f33dfeccbaeb6b",
+  "players/meditation-stage.js": "3a25ff0048110a32bcf2665b91c27a6605d95ce4",
   "players/master-player.html": "cd959d461dc2312a920d27968d39928aec43b979",
   "players/meditation.html": "38552bd51e88c609755f2a3c90756e4807782d56"
 };

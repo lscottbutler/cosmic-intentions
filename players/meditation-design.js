@@ -43,7 +43,7 @@
  function setCustomizeOpen(value){expanded=value;customize.setAttribute('aria-expanded',String(value));customPanel.hidden=!value;customPanel.inert=!value;document.querySelector('[data-med-command="menu"]')?.setAttribute('aria-expanded',String(value));}
  function setGroup(g,value){g.toggle.setAttribute('aria-expanded',String(value));g.panel.classList.toggle('is-open',value);g.choices.inert=!value;g.panel.setAttribute('aria-hidden',String(!value));note.hidden=!groups.some(g=>g.toggle.getAttribute('aria-expanded')==='true');}
  function setExpanded(value){setCustomizeOpen(value);for(const g of groups)setGroup(g,false);}
- function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);frame.contentWindow?.postMessage({type:'ci-meditation-title',text:currentSettings.textContent.replace(/ RELAXATION MODULE$/,' RELAXATION')},location.origin);}
+ function sendSummary(){frame.contentWindow?.postMessage({type:'ci-meditation-summary',text:summary.textContent},location.origin);/* Scott 11 Dec 2026: banner back to just MEDITATION — no settings line */}
  function selections(){
   const mode=modes.querySelector('.active'),time=times.querySelector('.active');
   if(!mode||!time)return;
