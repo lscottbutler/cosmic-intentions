@@ -205,3 +205,7 @@
 #meditationCustomization .meditation-design-group{align-self:stretch!important;display:flex!important;flex-direction:column!important}
 #meditationCustomization .meditation-design-group>h2{flex:1 1 auto!important;display:flex!important;margin:0!important}
 #meditationCustomization .meditation-design-toggle{flex:1 1 auto!important;justify-content:flex-start!important}
+/* Scott 11 Dec 2026: three equal columns, labels start at the top of the panel, chevrons level at the bottom */
+#meditationMenu{padding-top:.4cqw!important}
+#meditationCustomization{padding-top:0!important}
+#meditationCustomization .meditation-design-toggle{justify-content:space-between!important}
