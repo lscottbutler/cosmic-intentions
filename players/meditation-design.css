@@ -198,3 +198,10 @@
 #meditationCustomization > .meditation-design-group:nth-child(3) .meditation-design-panel{left:auto!important;right:0!important;transform:translate(0,12px) scale(.96)!important;transform-origin:100% 100%}
 #meditationCustomization > .meditation-design-group:nth-child(3) .meditation-design-panel.is-open{transform:translate(0,0) scale(1)!important}
 #meditationCustomization .meditation-design-panel{bottom:calc(100% + 12px)!important}
+/* Scott 11 Dec 2026: column labels 3x bigger and above the chevron */
+#meditationCustomization .meditation-design-toggle{flex-direction:column-reverse!important}
+#meditationCustomization .meditation-design-group h2,#meditationCustomization .meditation-design-caption{font-size:clamp(20px,5.4cqw,54px)!important;line-height:1.1!important}
+#meditationCustomization .meditation-design-header-detail{font-size:clamp(14px,4.2cqw,42px)!important;margin-top:4px!important}
+#meditationCustomization .meditation-design-group{align-self:stretch!important;display:flex!important;flex-direction:column!important}
+#meditationCustomization .meditation-design-group>h2{flex:1 1 auto!important;display:flex!important;margin:0!important}
+#meditationCustomization .meditation-design-toggle{flex:1 1 auto!important;justify-content:flex-start!important}

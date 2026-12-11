@@ -104,7 +104,7 @@ import { readFileSync } from 'node:fs';
 // 2026-11-03: meditation-design.css — phone trough x3 taller, text x2 (Scott).
 // 2026-11-03: meditation-design.css — phone trough change reverted (Scott meant the carousel cards).
 // 2026-12-01: meditation-design.js/.css — Relaxation | Guidance | Time side by side, all lists open (Scott: "approve lock change").
-// 2026-12-11: meditation-design.css — Relaxation/Guidance/Time chevrons 2x bigger (Scott).
+// 2026-12-11: meditation-design.css — Relaxation/Guidance/Time chevrons 2x bigger; labels 3x bigger and above the chevrons (Scott).
 // 2026-12-11: meditation-stage.js — teal cross bar between artwork and buttons removed (Scott).
 // 2026-12-10: meditation-stage.js — MEDITATION title back, selection line under it, both in the banner (Scott).
 // 2026-12-10: meditation-stage.js + meditation-design.js — banner shows the selected settings in place of MEDITATION; CURRENTLY PLAYING box removed (Scott's request).
@@ -114,7 +114,7 @@ import { readFileSync } from 'node:fs';
 // 2026-11-23: meditation-design.js — choosing an option closes its dropdown so Play is ready (Scott: "approve lock change").
 const lockedFiles = {
   "players/meditation-sessions.js": "5d31f0c049f97da6f40f10fef8cb34493f951f0a",
-  "players/meditation-design.css": "799f86988b5bee5b3a17dc6a4f5ea997d8c6a3f8",
+  "players/meditation-design.css": "68216486b5d3cd42a57e2a3b8dfc30ba1b71a029",
   "players/meditation-design.js": "22fc8d5bf86deffbca0f90a346abc982e35792cb",
   "players/meditation-stage.css": "be24a5cea23a0704de5c401e419d50bf0c2b2406",
   "players/meditation-stage.js": "76720bbf21ff3c0dbdc9370219f33dfeccbaeb6b",
