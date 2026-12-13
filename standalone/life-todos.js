@@ -58,7 +58,7 @@
     api('PATCH', '?id=eq.' + id, { done: x.done, done_at: x.done ? new Date().toISOString() : null });
   }
   function remove(id) { list = list.filter(t => t.id !== id); save(); paint(); api('DELETE', '?id=eq.' + id); }
-  /* Scott 13 Dec 2026: drag handle replaces the X — reorder open to-dos; order saved in life_todos.pos */
+  /* Scott 13 Dec 2026: drag handle added next to the X — reorder open to-dos; order saved in life_todos.pos */
   function reorder(ids) {
     const open = ids.map(id => list.find(t => t.id === id)).filter(Boolean), done = list.filter(t => t.done);
     list = open.concat(done); list.forEach((t, i) => { if (t.pos !== i) { t.pos = i; api('PATCH', '?id=eq.' + t.id, { pos: i }); } });
@@ -72,7 +72,7 @@
     const row = t => `<li data-lt-id="${t.id}" style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eee">
       <button type="button" data-lt-tick="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.text)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex">${tick(t.done)}</button>
       <span style="flex:1;font:400 15px/1.4 Arial,sans-serif;color:${t.done ? '#999' : '#171717'};${t.done ? 'text-decoration:line-through' : ''};overflow-wrap:anywhere">${esc(t.text)}</span>
-      ${t.done ? '' : `<span data-lt-drag="${t.id}" role="button" aria-label="Drag to reorder: ${esc(t.text)}" title="Drag to reorder" style="touch-action:none;cursor:grab;padding:4px 6px;color:#999;display:flex"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></span>`}</li>`;
+      ${t.done ? '' : `<span data-lt-drag="${t.id}" role="button" aria-label="Drag to reorder: ${esc(t.text)}" title="Drag to reorder" style="touch-action:none;cursor:grab;padding:4px 6px;color:#999;display:flex"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></span>`}<button type="button" data-lt-del="${t.id}" aria-label="Delete: ${esc(t.text)}" style="border:0;background:none;padding:2px 4px;cursor:pointer;color:#999;font:700 16px/1 Arial,sans-serif">✕</button></li>`;
     return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px">
         <input data-lt-input type="text" maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:0 14px;font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
