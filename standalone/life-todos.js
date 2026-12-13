@@ -38,18 +38,18 @@
   let synced = false;
   async function sync() {
     if (synced) return; synced = true;
-    const rows = await api('GET', '?select=id,text,done,created_at&order=created_at.asc');
+    const rows = await api('GET', '?select=id,text,done,created_at,pos&order=pos.asc.nullslast,created_at.asc');
     if (!rows) { synced = false; return; }
     const have = new Set(rows.map(r => r.id));
     const local = list.filter(x => !have.has(x.id));
     for (const x of local) await api('POST', '', { id: x.id, text: x.text, done: !!x.done, created_at: x.created_at });
-    list = rows.map(r => ({ id: r.id, text: r.text, done: r.done, created_at: r.created_at })).concat(local);
+    list = rows.map(r => ({ id: r.id, text: r.text, done: r.done, created_at: r.created_at, pos: r.pos })).concat(local);
     save(); paint();
   }
 
   function add(text) {
     text = String(text || '').trim().slice(0, 500); if (!text) return;
-    const x = { id: uid(), text, done: false, created_at: new Date().toISOString() };
+    const x = { id: uid(), text, done: false, created_at: new Date().toISOString(), pos: list.length };
     list.push(x); save(); paint(); api('POST', '', x);
   }
   function toggle(id) {
@@ -58,15 +58,21 @@
     api('PATCH', '?id=eq.' + id, { done: x.done, done_at: x.done ? new Date().toISOString() : null });
   }
   function remove(id) { list = list.filter(t => t.id !== id); save(); paint(); api('DELETE', '?id=eq.' + id); }
+  /* Scott 13 Dec 2026: drag handle replaces the X — reorder open to-dos; order saved in life_todos.pos */
+  function reorder(ids) {
+    const open = ids.map(id => list.find(t => t.id === id)).filter(Boolean), done = list.filter(t => t.done);
+    list = open.concat(done); list.forEach((t, i) => { if (t.pos !== i) { t.pos = i; api('PATCH', '?id=eq.' + t.id, { pos: i }); } });
+    save(); paint();
+  }
   function clearDone() { const d = list.filter(t => t.done); list = list.filter(t => !t.done); save(); paint(); d.forEach(t => api('DELETE', '?id=eq.' + t.id)); }
 
   const tick = done => `<span style="flex:0 0 22px;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid ${done ? '#2e7d32' : '#171717'};background:${done ? '#2e7d32' : '#fff'};color:#fff;display:grid;place-items:center;font:800 12px/1 Arial,sans-serif">${done ? '✓' : ''}</span>`;
   function html() {
     const open = list.filter(t => !t.done), done = list.filter(t => t.done);
-    const row = t => `<li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eee">
+    const row = t => `<li data-lt-id="${t.id}" style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eee">
       <button type="button" data-lt-tick="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.text)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex">${tick(t.done)}</button>
       <span style="flex:1;font:400 15px/1.4 Arial,sans-serif;color:${t.done ? '#999' : '#171717'};${t.done ? 'text-decoration:line-through' : ''};overflow-wrap:anywhere">${esc(t.text)}</span>
-      <button type="button" data-lt-del="${t.id}" aria-label="Delete: ${esc(t.text)}" style="border:0;background:none;padding:2px 4px;cursor:pointer;color:#999;font:700 16px/1 Arial,sans-serif">✕</button></li>`;
+      ${t.done ? '' : `<span data-lt-drag="${t.id}" role="button" aria-label="Drag to reorder: ${esc(t.text)}" title="Drag to reorder" style="touch-action:none;cursor:grab;padding:4px 6px;color:#999;display:flex"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></span>`}</li>`;
     return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px">
         <input data-lt-input type="text" maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:0 14px;font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
@@ -89,6 +95,18 @@
       const t = e.target.closest('[data-lt-tick]'); if (t) return toggle(t.dataset.ltTick);
       const d = e.target.closest('[data-lt-del]'); if (d) return remove(d.dataset.ltDel);
       if (e.target.closest('[data-lt-clear]')) clearDone();
+    });
+    host.addEventListener('pointerdown', e => {
+      const hnd = e.target.closest('[data-lt-drag]'); if (!hnd) return; e.preventDefault();
+      const li = hnd.closest('li'), ul = li.parentElement; li.style.background = '#f3f3f3'; li.style.opacity = '.85'; hnd.style.cursor = 'grabbing';
+      const move = ev => {
+        const items = [...ul.querySelectorAll('li')].filter(x => x !== li && x.querySelector('[data-lt-drag]'));
+        let before = null; for (const x of items) { const r = x.getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { before = x; break; } }
+        if (before) ul.insertBefore(li, before); else { const last = items[items.length - 1]; if (last) last.after(li); }
+      };
+      const up = () => { host.ownerDocument.removeEventListener('pointermove', move); host.ownerDocument.removeEventListener('pointerup', up); host.ownerDocument.removeEventListener('pointercancel', up);
+        reorder([...ul.querySelectorAll('li')].filter(x => x.querySelector('[data-lt-drag]')).map(x => x.dataset.ltId)); };
+      host.ownerDocument.addEventListener('pointermove', move); host.ownerDocument.addEventListener('pointerup', up); host.ownerDocument.addEventListener('pointercancel', up);
     });
     paint(); sync();
   }
