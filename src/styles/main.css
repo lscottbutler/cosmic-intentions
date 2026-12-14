@@ -5001,3 +5001,6 @@ html #page-setup #thoughtGoalEditors .pb-goal-order button[disabled]{color:#fff!
 /* Scott 15 Dec 2026: a checked-off to-do circle fills with its own colour (red My Actions / green Roadmap) with a white ✓ — not black. */
 #masterPriorityTasks .wcard > div:first-of-type > button:first-child[title^="Completed"],
 #page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > button:first-child[title^="Completed"]{background:var(--rail,#333)!important;color:#fff!important;font-weight:900!important}
+
+/* Scott 15 Dec 2026: no EDIT MY GOALS bar at the bottom of the Goals page — the editor opens only from EDIT & REORDER in the MY GOALS header. */
+html[class*="master-inline-"] #thoughtGoalSection:not(.is-open){display:none!important}
