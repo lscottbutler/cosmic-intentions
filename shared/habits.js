@@ -356,7 +356,8 @@ export function renderPBHabitList() {
   const openCats = new Set(Array.from(el.querySelectorAll('details[data-habit-category][open]'), section => section.dataset.habitCategory));
   const list = getHabitList();
   const groups = _grouped(list);
-  const arrow = 'width:30px;height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#454545;border:none;border-radius:6px;color:#fff;cursor:pointer;font-size:10px;line-height:1;';
+  const arrow = 'width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#000;border:none;border-radius:50%;color:#fff;cursor:pointer;padding:0;line-height:1;';   // Scott 14 Dec 2026: round black buttons with white icons
+  const ico = d => '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const catOpts = (cur) => ['<option value=""' + (cur === '' ? ' selected' : '') + '>— Unsorted —</option>']
     .concat(HABIT_CATS.map(c => `<option value="${c}"${cur === c ? ' selected' : ''}>${c}</option>`)).join('');
   const domainOpts = (cur) => '<option value=""' + (cur === '' ? ' selected' : '') + '>— No category —</option>'
@@ -382,21 +383,16 @@ export function renderPBHabitList() {
     html += `<div class="pb-habit-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;">`;
     items.forEach((h, gi) => {
       html += `
-      <div class="pb-habit-card" style="background:#fff;padding:11px 12px;border:2px solid ${CAT_COLORS[cat]};border-radius:10px;">
+      <div class="pb-habit-card" style="background:#fff;padding:11px 12px;border:2px solid #ddd;border-radius:10px;">   <!-- Scott 14 Dec 2026: light grey border; CATEGORY removed -->
         <textarea maxlength="160" rows="1" onchange="pbSaveHabitName('${h.id}',this.value)" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
           style="width:100%;box-sizing:border-box;padding:13px 14px;border:none;border-radius:7px;background:#fff;color:#1a1a1a;font-size:10pt;line-height:1.5;font-family:inherit;resize:none;field-sizing:content;min-height:62px;overflow:hidden;margin-bottom:8px;">${esc(h.name)}</textarea>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button onclick="pbMoveHabit('${h.id}',-1)" title="Move up"   style="${arrow}${gi === 0 ? 'opacity:.3;pointer-events:none;' : ''}">▲</button>
-          <button onclick="pbMoveHabit('${h.id}',1)"  title="Move down" style="${arrow}${gi === items.length - 1 ? 'opacity:.3;pointer-events:none;' : ''}">▼</button>
+          <button onclick="pbMoveHabit('${h.id}',-1)" title="Move up" aria-label="Move up"   style="${arrow}${gi === 0 ? 'opacity:.3;pointer-events:none;' : ''}">${ico('m6 15 6-6 6 6')}</button>
+          <button onclick="pbMoveHabit('${h.id}',1)"  title="Move down" aria-label="Move down" style="${arrow}${gi === items.length - 1 ? 'opacity:.3;pointer-events:none;' : ''}">${ico('m6 9 6 6 6-6')}</button>
           <select onchange="pbSetHabitCat('${h.id}',this.value)"
             style="flex:1;min-width:0;box-sizing:border-box;padding:9px 8px;border:none;border-radius:7px;background:#fff;color:#1a1a1a;font-size:12px;">${catOpts(_cat(h))}</select>
-          <button onclick="pbDeleteHabit('${h.id}')" title="Delete habit"
-            style="flex-shrink:0;width:34px;height:34px;background:#3a1010;border:1px solid #5a1a1a;color:#ff8a8a;border-radius:8px;cursor:pointer;font-size:15px;">✕</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-          <span style="flex-shrink:0;font-size:9px;font-weight:800;letter-spacing:1px;color:#9a9a9a;">CATEGORY</span>
-          <select onchange="pbSetHabitDomain('${h.id}',this.value)" title="What this habit is about"
-            style="flex:1;min-width:0;box-sizing:border-box;padding:9px 8px;border:none;border-radius:7px;background:#fff;color:#1a1a1a;font-size:12px;">${domainOpts(_domain(h))}</select>
+          <button onclick="pbDeleteHabit('${h.id}')" title="Delete habit" aria-label="Delete habit"
+            style="${arrow}">${ico('M7 7l10 10M17 7 7 17')}</button>
         </div>
       </div>`;
     });
