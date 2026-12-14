@@ -370,17 +370,17 @@ export function renderPBHabitList() {
     const items = groups[cat];
     if (cat === '' && !items.length) return;
     // Scott 29 Nov 2026: "+ ADD A HABIT" at the bottom of every time-of-day section.
-    const addRow = cat ? `<div class="pb-habit-add" style="display:flex;gap:8px;margin:10px 0 4px"><input type="text" maxlength="160" placeholder="New ${CAT_LABEL(cat).toLowerCase()} habit…" onkeydown="if(event.key==='Enter'){ciHabitAddRoutine('${cat}',this.value)}" style="flex:1;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid #bbb;border-radius:7px;font-size:13px;background:#fff;color:#1a1a1a"><button type="button" onclick="ciHabitAddRoutine('${cat}',this.previousElementSibling.value)" style="flex-shrink:0;background:${CAT_COLORS[cat]};color:#fff;border:0;border-radius:7px;padding:10px 14px;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD A HABIT</button></div>` : '';
+    const addRow = cat ? `<div class="pb-habit-add" hidden style="display:none;gap:8px;margin:10px 0 10px"><input type="text" maxlength="160" placeholder="New ${CAT_LABEL(cat).toLowerCase()} habit…" onkeydown="if(event.key==='Enter'){ciHabitAddRoutine('${cat}',this.value)}" style="flex:1;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid #bbb;border-radius:7px;font-size:13px;background:#fff;color:#1a1a1a"><button type="button" onclick="ciHabitAddRoutine('${cat}',this.previousElementSibling.value)" style="flex-shrink:0;background:${CAT_COLORS[cat]};color:#fff;border:0;border-radius:7px;padding:10px 14px;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD A HABIT</button></div>` : '';
    // hide empty Unsorted; always show the 5 named banners
     html += `<details class="pb-habit-section" id="pbcat-${CAT_LABEL(cat)}" data-habit-category="${cat}"${openCats.has(cat) ? ' open' : ''}>
       <summary style="background:${CAT_COLORS[cat]};color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;padding:8px 12px;border-radius:8px;">
-        <span>${CAT_LABEL(cat)}</span><svg class="pb-habit-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>${CAT_LABEL(cat)}</span>${cat ? `<button type="button" title="Add a ${CAT_LABEL(cat).toLowerCase()} habit" aria-label="Add a ${CAT_LABEL(cat).toLowerCase()} habit" onclick="event.preventDefault();event.stopPropagation();const d=this.closest('details');d.open=true;const r=d.querySelector('.pb-habit-add');const on=r.hidden;r.hidden=!on;r.style.display=on?'flex':'none';if(on)r.querySelector('input').focus()" style="margin-left:auto;margin-right:10px;width:30px;height:30px;flex-shrink:0;border:0;border-radius:50%;background:#000;color:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>` : ''}<svg class="pb-habit-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </summary>`;
     if (!items.length) {
-      html += `<div style="color:var(--muted);font-size:11px;font-style:italic;padding:10px 2px 6px;">No habits here yet — set a habit's category to "${cat}".</div>${addRow}</details>`;
+      html += `${addRow}<div style="color:var(--muted);font-size:11px;font-style:italic;padding:10px 2px 6px;">No habits here yet — tap + to add one.</div></details>`;
       return;
     }
-    html += `<div class="pb-habit-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;">`;
+    html += `${addRow}<div class="pb-habit-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;">`;
     items.forEach((h, gi) => {
       html += `
       <div class="pb-habit-card" style="background:#fff;padding:11px 12px;border:2px solid #ddd;border-radius:10px;">   <!-- Scott 14 Dec 2026: light grey border; CATEGORY removed -->
@@ -396,7 +396,7 @@ export function renderPBHabitList() {
         </div>
       </div>`;
     });
-    html += `</div>${addRow}</details>`;
+    html += `</div></details>`;   // Scott 14 Dec 2026: add row opens from the round + in the section banner
   });
   el.innerHTML = html || `<div style="color:var(--muted);font-size:12px;font-style:italic;padding:6px 0;">No habits yet — add one below.</div>`;
 }
