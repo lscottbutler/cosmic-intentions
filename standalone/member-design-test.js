@@ -1182,7 +1182,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  function ensureStatsCard(){
   let rd;try{rd=document.getElementById('ci-review-frame')?.contentDocument;}catch(_){return;}
   if(!rd?.body)return;
-  const PAGES=['super-viz','visualization','meditation','daily-habits','new-gratitude','gratitude'];
+  const PAGES=['super-viz','visualization','meditation','new-gratitude','gratitude'];/* Scott 14 Dec 2026: not on Habits */
   let el=rd.getElementById('ci-stats-card');
   if(!PAGES.includes(current)){el?.remove();return;}
   const shell=rd.querySelector('.shell');if(!shell)return;
