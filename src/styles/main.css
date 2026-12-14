@@ -4997,3 +4997,7 @@ html #page-setup button[onclick*="pbsec2"] span[style],html #page-setup button[o
 /* Scott 1 Dec 2026: white text on the black ▲/▼ and HIDE in EDIT MY GOALS (the goals-page colour override made it black on black). */
 html #page-setup #thoughtGoalEditors .pb-goal-order button,html #page-setup #thoughtGoalEditors button[onclick^="pbDeleteIntention"]{color:#fff!important}
 html #page-setup #thoughtGoalEditors .pb-goal-order button[disabled]{color:#fff!important;background:#bbb!important}
+
+/* Scott 15 Dec 2026: a checked-off to-do circle fills with its own colour (red My Actions / green Roadmap) with a white ✓ — not black. */
+#masterPriorityTasks .wcard > div:first-of-type > button:first-child[title^="Completed"],
+#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > button:first-child[title^="Completed"]{background:var(--rail,#333)!important;color:#fff!important;font-weight:900!important}
