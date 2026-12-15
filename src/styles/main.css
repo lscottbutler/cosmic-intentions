@@ -4892,7 +4892,7 @@ html.ci-header-note .ci-player-personal-e-box,html.ci-header-note .ci-player-per
 /* Scott 27 Nov 2026: TO DO page to-dos look like the Citadel list — plain rows, round tick, no card boxes or coloured rails. */
 #masterPriorityTasks .wcard{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;padding:6px 0 6px 7px!important;margin:0 0 2px!important;overflow:visible!important}
 #masterPriorityTasks .wcard > span:first-child{display:none!important}
-#masterPriorityTasks .wcard > div:first-of-type > button:first-child{border:6px solid var(--rail,#333)!important;width:31px!important;height:31px!important;font-size:16px!important}
+#masterPriorityTasks .wcard > div:first-of-type > button:first-child{border:2.5px solid var(--rail,#333)!important;width:22px!important;height:22px!important;font-size:13px!important}
 #masterPriorityTasks .wcard > div:first-of-type > span{font:400 14px/1.45 Arial,sans-serif!important;color:#000!important}
 #masterPriorityTasks .wcard > div:first-of-type > div:last-child{width:auto!important;background:transparent!important;box-shadow:none!important}
 #masterPriorityTasks .wcard-more{background:transparent!important;padding:2px 6px!important;font-size:18px!important}
@@ -4902,13 +4902,13 @@ html.ci-header-note .ci-player-personal-e-box,html.ci-header-note .ci-player-per
    36px number circle + underlined CAPS title, plain to-do rows. */
 #page-myroadmap div:has(> .wgoal){background:#ececec!important;padding:12px!important;border-radius:12px!important}
 #page-myroadmap .wgoal{background:#fff!important;border-radius:10px!important;padding:12px 14px!important;margin:0 0 12px!important;box-shadow:none!important;border:0!important}
-#page-myroadmap .wgoal > details > summary{background:transparent!important;padding:4px 0!important;font:400 16px/calc(1.5em + 5px) Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important;color:#000!important;align-items:center!important}
+#page-myroadmap .wgoal > details > summary{background:transparent!important;padding:4px 0!important;font:400 16px/calc(1.5em + 5px) Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#000!important;align-items:center!important}
 #page-myroadmap .wgoal > details > summary > span:first-child{gap:12px!important;align-items:center!important}
 #page-myroadmap .wgoal > details > summary > span:first-child > span:first-child,#page-myroadmap .wgoal > details > summary > span:first-child > span:first-child svg{width:36px!important;height:36px!important}
 #page-myroadmap .wgoal > details > summary > span:first-child > span:last-child{text-decoration:underline;text-underline-offset:3px}
 #page-myroadmap .wcard:not(.wcard-suggest){border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;padding:6px 0 6px 7px!important;margin:0 0 2px!important;overflow:visible!important}
 #page-myroadmap .wcard:not(.wcard-suggest) > span:first-child{display:none!important}
-#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > button:first-child{border:6px solid var(--rail,#333)!important;width:31px!important;height:31px!important;font-size:16px!important}
+#page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > button:first-child{border:2.5px solid var(--rail,#333)!important;width:22px!important;height:22px!important;font-size:13px!important}
 #page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > span{font:400 14px/1.45 Arial,sans-serif!important;color:#000!important}
 #page-myroadmap .wcard:not(.wcard-suggest) > div:first-of-type > div:last-child{width:auto!important;background:transparent!important;box-shadow:none!important}
 #page-myroadmap .wcard-more{background:transparent!important;padding:2px 6px!important;font-size:18px!important}
@@ -5013,3 +5013,19 @@ html.master-inline-goals body [id^="page-"] details > summary,html.master-inline
 html.master-inline-goals #page-myroadmap .wgoal > details > summary{font-weight:600!important}
 /* Scott 15 Dec 2026: goal target icon is outline only (a page rule was filling it) */
 html body svg[data-goal-icon],html body svg[data-goal-icon] path{fill:none!important}
+
+/* Scott 15 Dec 2026: every saved task note gets its own small red note icon; note text 20% smaller. */
+#page-myroadmap .goal-action-entry{grid-template-columns:1fr!important}
+#page-myroadmap .goal-action-entry > h4{display:none!important}
+#page-myroadmap .goal-action-entry > :not(h4){grid-column:1!important}
+#page-myroadmap .goal-action-entry .ci-tn-entry{padding-left:30px;position:relative}
+#page-myroadmap .goal-action-entry .ci-tn-entry::before{content:"";position:absolute;left:0;top:5px;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h9l4 4v14H6z' fill='%23e84040'/%3E%3Cpath d='M15 3v4h4' fill='none' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M8.5 11h8M8.5 14h8M8.5 17h6' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
+#page-myroadmap .goal-action-entry .ci-tn-entry p{font-size:.8em!important;padding-top:4px}
+
+/* Scott 15 Dec 2026: every add / note text box on the Goals page — thin faint light-grey border, rounded, no heavy black frame. */
+html.master-inline-goals body :is(input[type="text"],input:not([type]),input[type="search"],textarea),
+html.master-inline-goals body :is(input[type="text"],input:not([type]),input[type="search"],textarea):focus{border:1px solid #e3e5e8!important;border-radius:8px!important;box-shadow:none!important;outline:none!important}
+html.master-inline-goals body :is(input[type="text"],input:not([type]),textarea):focus{border-color:#c9ccd1!important}
+html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"],html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus,
+html.master-inline-goals body #page-setup :is(input[type="text"],textarea),html.master-inline-goals body #page-setup :is(input[type="text"],textarea):focus{border:1px solid #e3e5e8!important;border-radius:8px!important;box-shadow:none!important;outline:none!important;background:#fff!important}
+html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus{border-color:#c9ccd1!important}
