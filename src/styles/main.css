@@ -5004,3 +5004,12 @@ html #page-setup #thoughtGoalEditors .pb-goal-order button[disabled]{color:#fff!
 
 /* Scott 15 Dec 2026: no EDIT MY GOALS bar at the bottom of the Goals page — the editor opens only from EDIT & REORDER in the MY GOALS header. */
 html[class*="master-inline-"] #thoughtGoalSection:not(.is-open){display:none!important}
+
+/* Scott 15 Dec 2026: DM Sans Goals page — DM Sans everywhere on the Goals page, titles at SemiBold 600 (not heavier). To undo: delete this block and the DM Sans <link> in index.html. */
+html.master-inline-goals body,
+html.master-inline-goals body *:not(svg):not(svg *):not(i){font-family:'DM Sans',Arial,sans-serif!important}
+html.master-inline-goals body :is(h1,h2,h3,h4,b,strong,button,summary,th,[style*="font-weight:700"],[style*="font-weight: 700"],[style*="font-weight:800"],[style*="font-weight: 800"],[style*="font-weight:900"],[style*="font-weight: 900"],[style*="font-weight:bold"],[style*="font:700"],[style*="font:800"],[style*="font:900"],[style*="font: 700"],[style*="font: 800"]){font-weight:600!important}
+html.master-inline-goals body [id^="page-"] details > summary,html.master-inline-goals body [id^="page-"] .wcard summary{font-weight:600!important}
+html.master-inline-goals #page-myroadmap .wgoal > details > summary{font-weight:600!important}
+/* Scott 15 Dec 2026: goal target icon is outline only (a page rule was filling it) */
+html body svg[data-goal-icon],html body svg[data-goal-icon] path{fill:none!important}
