@@ -32,7 +32,7 @@
   .item{display:flex;align-items:center;gap:16px;padding:12px 10px;font-size:24px}
   .ring{flex:none;width:34px;height:34px;border-radius:50%;border:6px solid #e84040;box-sizing:border-box}
   .ring.done{background:#e84040;color:#fff;display:grid;place-items:center;font-size:18px}
-  .item.done span{text-decoration:line-through;color:#888}
+  .item.done span:not(.ring){text-decoration:line-through;color:#888}
 </style>
 </head>
 <body>
