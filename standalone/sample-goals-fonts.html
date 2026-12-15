@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SAMPLE ONLY (Scott 15 Dec 2026): static mock-up of the Goals page in Urbanist / Outfit (switch with the buttons or ?font=outfit).
+<!-- SAMPLE ONLY (Scott 15 Dec 2026): static mock-up of the Goals page with a font switcher (buttons, or ?font=Outfit).
      Not linked from the app and touches no app code. Delete this one file to remove it. -->
 <html lang="en">
 <head>
@@ -7,11 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sample — Goals page in Urbanist / Outfit</title>
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700;800&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700;800&family=Outfit:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Manrope:wght@400;500;700;800&family=DM+Sans:wght@400;500;700;800&family=Jost:wght@400;500;700;800&family=League+Spartan:wght@400;500;700;800&family=Red+Hat+Display:wght@400;500;700;800&family=Kumbh+Sans:wght@400;500;700;800&family=Albert+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   body{margin:0;background:#fff;color:#171717;font-family:var(--f),Arial,sans-serif;--f:'Urbanist'}
-  body.outfit{--f:'Outfit'}
-  .sw{display:flex;gap:8px;margin-bottom:18px}.sw button{font:600 15px Arial,sans-serif;padding:8px 16px;border-radius:999px;border:2px solid #111;background:#fff;cursor:pointer}.sw button.on{background:#111;color:#fff}
+  .sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.sw button{font:600 15px Arial,sans-serif;padding:8px 16px;border-radius:999px;border:2px solid #111;background:#fff;cursor:pointer}.sw button.on{background:#111;color:#fff}
   .wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
   .note{font:14px Arial,sans-serif;color:#666;background:#f6f6f6;border-radius:8px;padding:10px 14px;margin-bottom:22px}
   .title{display:flex;gap:4px;margin:0 0 22px}
@@ -39,8 +38,8 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="note">Sample page only — the Goals page in Urbanist or Outfit. Nothing here saves or changes your data.</div>
-  <div class="sw"><button type="button" data-f="urbanist" class="on">URBANIST</button><button type="button" data-f="outfit">OUTFIT</button></div>
+  <div class="note">Sample page only — the Goals page — tap a font to switch. Nothing here saves or changes your data.</div>
+  <div class="sw"></div>
   <div class="title"><span>G</span><span>O</span><span>A</span><span>L</span><span>S</span></div>
 
   <div class="bar">
@@ -66,8 +65,10 @@
   </div>
 </div>
 <script>
-(function(){var bs=document.querySelectorAll('.sw button');function set(f){document.body.classList.toggle('outfit',f==='outfit');bs.forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});}
-bs.forEach(function(b){b.onclick=function(){set(b.dataset.f)}});set(new URLSearchParams(location.search).get('font')==='outfit'?'outfit':'urbanist');})();
+(function(){var F=['Urbanist','Outfit','Plus Jakarta Sans','Manrope','DM Sans','Jost','League Spartan','Red Hat Display','Kumbh Sans','Albert Sans'];
+var sw=document.querySelector('.sw');sw.innerHTML=F.map(function(f){return '<button type="button" data-f="'+f+'" style="font-family:\''+f+'\',Arial,sans-serif">'+f.toUpperCase()+'</button>'}).join('');
+var bs=sw.querySelectorAll('button');function set(f){document.body.style.setProperty('--f',"'"+f+"'");bs.forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});history.replaceState(null,'','?font='+encodeURIComponent(f));}
+bs.forEach(function(b){b.onclick=function(){set(b.dataset.f)}});var q=new URLSearchParams(location.search).get('font')||'';var m=F.filter(function(f){return f.toLowerCase()===q.toLowerCase()})[0];set(m||'Urbanist');})();
 </script>
 </body>
 </html>
