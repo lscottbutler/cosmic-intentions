@@ -92,6 +92,7 @@ export function goalLetter(intention, idx) {
    uppercase, lowercase the rest. The stored title is untouched (edited as-typed). */
 export function goalCase(t) {
   if (t == null) return t;
+  return String(t);   // Scott 15 Dec 2026: show goal titles exactly as the member typed them (no forced caps / lowercase).
   const s = String(t);
   let m = s.match(/^(\s*)(i\s+am)\b(.*)$/is);
   if (m) return m[1] + 'I AM' + m[3].toLowerCase();

@@ -208,7 +208,7 @@ export function setupTodoDisclosure(host) {
     head.innerHTML = goalBadge(L, gc.bg, gc.text, 36);
     const link = document.createElement('button');
     link.type = 'button'; link.textContent = gt; link.title = 'Open this goal';
-    link.style.cssText = 'background:none;border:0;padding:0;text-align:left;cursor:pointer;color:#000;font:400 16px/calc(1.5em + 5px) Arial,sans-serif;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px';
+    link.style.cssText = 'background:none;border:0;padding:0;text-align:left;cursor:pointer;color:#000;font:400 16px/calc(1.5em + 5px) Arial,sans-serif;text-transform:none;text-decoration:underline;text-underline-offset:3px';
     link.addEventListener('click', () => { try { window.top.ciGoalAction?.('open', gt); } catch (_) {} });
     head.append(link);
     title.replaceWith(head);
