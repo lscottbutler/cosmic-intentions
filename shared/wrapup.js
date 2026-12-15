@@ -627,7 +627,8 @@ function _todayChecklist() {
     const params = new URLSearchParams(location.search);
     const selected = params.get('masterInline') === 'action-plan' && params.has('goal')
       ? Number(params.get('goal')) : -1;
-    _openGoals.add(items.some(item => item.idx === selected) ? selected : items[0].idx);
+    // Scott 15 Dec 2026: all goals start closed — open one with its chevron (a ?goal= deep link still opens that goal).
+    if (items.some(item => item.idx === selected)) _openGoals.add(selected);
     _didDefaultOpen = true;
   }
   let total = 0, done = 0, rows = '', fullRows = '';
