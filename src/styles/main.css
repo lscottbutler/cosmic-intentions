@@ -5013,3 +5013,11 @@ html.master-inline-goals body [id^="page-"] details > summary,html.master-inline
 html.master-inline-goals #page-myroadmap .wgoal > details > summary{font-weight:600!important}
 /* Scott 15 Dec 2026: goal target icon is outline only (a page rule was filling it) */
 html body svg[data-goal-icon],html body svg[data-goal-icon] path{fill:none!important}
+
+/* Scott 15 Dec 2026: every saved task note gets its own small red note icon; note text 20% smaller. */
+#page-myroadmap .goal-action-entry{grid-template-columns:1fr!important}
+#page-myroadmap .goal-action-entry > h4{display:none!important}
+#page-myroadmap .goal-action-entry > :not(h4){grid-column:1!important}
+#page-myroadmap .goal-action-entry .ci-tn-entry{padding-left:30px;position:relative}
+#page-myroadmap .goal-action-entry .ci-tn-entry::before{content:"";position:absolute;left:0;top:5px;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h9l4 4v14H6z' fill='%23e84040'/%3E%3Cpath d='M15 3v4h4' fill='none' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M8.5 11h8M8.5 14h8M8.5 17h6' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
+#page-myroadmap .goal-action-entry .ci-tn-entry p{font-size:.8em!important;padding-top:4px}
