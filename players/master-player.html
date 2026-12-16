@@ -206,8 +206,8 @@
   </style>
   <link rel="stylesheet" href="/players/citadel-appearance.css">
   <link rel="stylesheet" href="/players/meditation-design.css">
-<style>/* Scott 16 Dec 2026: ?demo=1 hides the menu button */html.ci-demo #lfmMenu{display:none!important}</style>
-<script>if(/[?&]demo=1(&|$)/.test(location.search))document.documentElement.classList.add('ci-demo');</script>
+<style>/* Scott 16 Dec 2026: ?demo=1 hides the menu button */html.ci-demo #lfmMenu,html.ci-demo #siteMenuButton,html.ci-demo .site-menu-button,html.ci-demo [data-menu]{display:none!important}</style>
+<script>if(/[?&]demo=1(&|$)/.test(location.search)){document.documentElement.classList.add('ci-demo');document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-home],[data-menu],#siteMenuButton,.site-menu-button')){e.preventDefault();e.stopImmediatePropagation();}},true);}</script>
 </head>
 <body>
   <main class="shell home-mode" data-template-name="MASTER PLAYER TEMPLATE" data-template-status="locked" aria-label="MASTER PLAYER TEMPLATE">
