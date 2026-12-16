@@ -206,6 +206,8 @@
   </style>
   <link rel="stylesheet" href="/players/citadel-appearance.css">
   <link rel="stylesheet" href="/players/meditation-design.css">
+<style>/* Scott 16 Dec 2026: ?demo=1 hides the menu button */html.ci-demo #lfmMenu{display:none!important}</style>
+<script>if(/[?&]demo=1(&|$)/.test(location.search))document.documentElement.classList.add('ci-demo');</script>
 </head>
 <body>
   <main class="shell home-mode" data-template-name="MASTER PLAYER TEMPLATE" data-template-status="locked" aria-label="MASTER PLAYER TEMPLATE">
@@ -520,7 +522,7 @@
       function show(view){
         const nextPage=view===home?'dashboard':selected==='meditation'&&params.get('reviewPage')==='new-gratitude'?'gratitude':notePages[selected]||null;
         const changedPage=nextPage!==notePage;
-        notePage=nextPage;citadelHomeVisible=!!notePage;
+        notePage=nextPage;citadelHomeVisible=!!notePage&&params.get('demo')!=='1';   /* Scott 16 Dec 2026: ?demo=1 = player only (no top messages, no menu) for sharing a prototype */
         citadelNotes.forEach((note,index)=>{
           note.box.hidden=!citadelHomeVisible||!note.height;
           if(citadelHomeVisible&&(changedPage||!note.frame.getAttribute('src'))){
