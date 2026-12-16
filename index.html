@@ -3246,6 +3246,32 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
 })();
 </script>
 
+<!-- Scott 16 Dec 2026: signed-out visitors to cosmicintentions.com see ONLY the sign-in panel (no marketing page).
+     Signed-in members go straight into the app. To undo: delete this block. -->
+<style id="ci-signin-only-css">
+  html.ci-signin-only #lp1{visibility:hidden!important}
+  html.ci-signin-only body{background:#111!important}
+  html.ci-signin-only #authModal{background:#111!important}
+  html.ci-signin-only #authModal .auth-handle{display:none!important}
+</style>
+<script>
+(function(){
+  if (window.top !== window) return;
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  if (!(path === '/' || path === '/index.html' || path === '/login')) return;
+  if (/[?&](preview|masterInline|usageBridge)=/.test(location.search)) return;
+  var root = document.documentElement;
+  function tick(){
+    var lp = document.getElementById('lp1');
+    var landing = !!(lp && lp.offsetParent !== null);
+    root.classList.toggle('ci-signin-only', landing);
+    if (!landing) return;
+    var m = document.getElementById('authModal');
+    if (m && !m.classList.contains('open') && typeof window.openAuth === 'function') window.openAuth('signin');
+  }
+  setInterval(tick, 300); document.addEventListener('DOMContentLoaded', tick); tick();
+})();
+</script>
 </body>
 </html>
 

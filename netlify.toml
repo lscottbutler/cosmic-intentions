@@ -15,6 +15,12 @@
 [dev]
   autoLaunch = false
 
+# Scott 16 Dec 2026: member sign-in lives at /login (home page shows a 404 to signed-out visitors).
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
