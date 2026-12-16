@@ -3246,31 +3246,28 @@ window.setTheme=function(n){try{localStorage.setItem('ci_theme',n);}catch(e){}do
 })();
 </script>
 
-<!-- Scott 16 Dec 2026: signed-out visitors to the home page see a 404 instead of the marketing page.
-     Members sign in at cosmicintentions.com/login. To undo: delete this block and the /login redirect in netlify.toml. -->
-<div id="ci-404" hidden style="position:fixed;inset:0;z-index:2147483000;background:#fff;color:#111;display:none;align-items:center;justify-content:center;flex-direction:column;font-family:Arial,Helvetica,sans-serif;text-align:center;padding:24px">
-  <div style="font-size:96px;font-weight:700;line-height:1;letter-spacing:-2px">404</div>
-  <div style="font-size:20px;margin-top:14px">Page not found</div>
-  <div style="font-size:14px;color:#777;margin-top:8px">The page you are looking for doesn't exist.</div>
-</div>
+<!-- Scott 16 Dec 2026: signed-out visitors to cosmicintentions.com see ONLY the sign-in panel (no marketing page).
+     Signed-in members go straight into the app. To undo: delete this block. -->
+<style id="ci-signin-only-css">
+  html.ci-signin-only #lp1{visibility:hidden!important}
+  html.ci-signin-only body{background:#111!important}
+  html.ci-signin-only #authModal{background:#111!important}
+  html.ci-signin-only #authModal .auth-handle{display:none!important}
+</style>
 <script>
 (function(){
   if (window.top !== window) return;
   var path = location.pathname.replace(/\/+$/, '') || '/';
-  var isHome = path === '/' || path === '/index.html';
-  var isLogin = path === '/login' || /[?&]login(=|&|$)/.test(location.search);
-  if (!isHome && !isLogin) return;
-  var o = document.getElementById('ci-404'), opened = false;
+  if (!(path === '/' || path === '/index.html' || path === '/login')) return;
+  if (/[?&](preview|masterInline|usageBridge)=/.test(location.search)) return;
+  var root = document.documentElement;
   function tick(){
     var lp = document.getElementById('lp1');
     var landing = !!(lp && lp.offsetParent !== null);
-    if (isLogin) {
-      o.style.display = 'none';
-      if (landing && !opened && typeof window.openAuth === 'function') { opened = true; window.openAuth('signin'); }
-      return;
-    }
-    o.style.display = landing ? 'flex' : 'none';
-    if (landing) document.title = '404 Not Found';
+    root.classList.toggle('ci-signin-only', landing);
+    if (!landing) return;
+    var m = document.getElementById('authModal');
+    if (m && !m.classList.contains('open') && typeof window.openAuth === 'function') window.openAuth('signin');
   }
   setInterval(tick, 300); document.addEventListener('DOMContentLoaded', tick); tick();
 })();
