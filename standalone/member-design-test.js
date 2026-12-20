@@ -314,7 +314,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    if(adminBox.parentElement!==headerCopy)headerCopy.append(adminBox);
    if(menuButton.parentElement!==headerShortcuts)headerShortcuts.append(menuButton,headerSticker,headerCalendar);
    // Habits: Instructions sits under the date card (right column); streak circle takes its old spot.
-   if(action==='daily-habits'){if(instructionsTrigger.parentElement!==headerShortcuts)headerShortcuts.append(instructionsTrigger);}
+   if(action==='daily-habits'||action==='goals'){if(instructionsTrigger.parentElement!==headerShortcuts)headerShortcuts.append(instructionsTrigger);}   /* Scott 20 Dec 2026: Goals too — Instructions sits right under ← CITADEL */
    else if(instructionsTrigger.parentElement!==headerOrientation)headerOrientation.append(instructionsTrigger);
   }else{
    if(adminBox.parentElement!==headerOrientation)headerOrientation.append(adminBox,menuButton,headerSticker,headerCalendar);
@@ -876,7 +876,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const f5=document.getElementById('big-five-trigger');if(f5&&f5.style.display!=='none')f5.style.display='none';
   let b=document.getElementById('ci-back-citadel');
   if(current==='home'){b?.remove();return;}
-  if(b){const m=document.getElementById('review-menu-trigger');if(m&&m.nextElementSibling!==b)m.after(b);return;}
+  if(b){const m=document.getElementById('review-menu-trigger');if(m&&m.nextElementSibling!==b)m.after(b);if(current==='goals'&&b.nextElementSibling!==instructionsTrigger)b.after(instructionsTrigger);return;}
   b=document.createElement('button');b.type='button';b.id='ci-back-citadel';b.textContent='← CITADEL';
   [['display','block'],['margin','6px auto'],['background','#000'],['color','#fff'],['border','0'],['border-radius','8px'],['padding','9px 12px'],['font','700 12px/1 Arial,sans-serif'],['letter-spacing','.08em'],['cursor','pointer'],['white-space','nowrap'],['min-height','0'],['width','auto'],['order','-2']].forEach(([k,v])=>b.style.setProperty(k,v,'important'));
   b.addEventListener('click',()=>openFeature('home'));
