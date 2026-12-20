@@ -11,7 +11,7 @@ window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABIT
 
  /* Scott 27 Nov 2026: MY DAILY RUNTHROUGH — the Perfect Day (all five steps today) + streak and to-dos. */
  /* Scott 27 Nov 2026: Runthrough steps are links — on the Citadel they jump to that card, elsewhere they open the page. */
- window.ciRunthroughGo=k=>{const card={meditation:'[data-card-med]',habits:'[data-card-habits]',goals:'[data-card-goals]',journal:'[data-card-journal]',gratitude:'[data-card-grat]'}[k];const feat={meditation:'meditation',habits:'habits',goals:'action-plan',journal:'journal',gratitude:'gratitude'}[k];
+ window.ciRunthroughGo=k=>{if(k==='goals'){/* Scott 20 Dec 2026: Goals opens the Goals page (?feature=goals), not the Citadel card */if(window.__ciOpenFeature)window.__ciOpenFeature('goals');else location.href='/standalone/member-design-test.html?feature=goals';return;}const card={meditation:'[data-card-med]',habits:'[data-card-habits]',goals:'[data-card-goals]',journal:'[data-card-journal]',gratitude:'[data-card-grat]'}[k];const feat={meditation:'meditation',habits:'habits',goals:'action-plan',journal:'journal',gratitude:'gratitude'}[k];
   try{const f=document.getElementById('ci-review-frame');const c=f&&f.contentDocument&&f.contentDocument.querySelector('#ci-my-focus '+card);if(c&&c.getClientRects().length){window.scrollTo({top:window.scrollY+f.getBoundingClientRect().top+c.getBoundingClientRect().top-12,behavior:'smooth'});return;}}catch(_){}
   if(feat&&window.__ciOpenFeature)window.__ciOpenFeature(feat);};
  /* Scott 8 Dec 2026: THE PERFECT DAY text is editable on Admin → EDIT EACH PAGE → CITADEL (content_blocks 'citadel-perfect-day'). */
