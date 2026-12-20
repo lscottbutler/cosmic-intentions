@@ -4956,7 +4956,16 @@ function updateGoalsQuickStats(active = document.getElementById('page-setup')) {
     stats.setAttribute('aria-label', 'Goal statistics');
     controls.append(stats);
   }
-  const values = _goalStatsList();
+  // Scott 20 Dec 2026: the 25 detailed stats (_goalStatsList) are parked until after vacation — back to the simple 3.
+  const today = dayKey();
+  const dates = intentions.map(goal => goal.targetDate).filter(value =>
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(new Date(value + 'T12:00:00').getTime()));
+  const upcoming = dates.filter(date => date >= today).sort()[0];
+  const nextDate = upcoming
+    ? new Date(upcoming + 'T12:00:00').toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' })
+    : 'Not set';
+  const values = [['Goals', String(intentions.length)], ['Next target', nextDate], ['Overdue', String(dates.filter(date => date < today).length)]];
   const markup = values.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + esc(value) + '</dd></div>').join('');
   if (stats.innerHTML !== markup) stats.innerHTML = markup;
 }
