@@ -428,7 +428,7 @@ export async function wrapPromoteToGoal(idx, id) {
   if (!t) return;
   let title = (t.text || '').trim().slice(0, 150);
   if (!title) return;
-  if (!title.toLowerCase().startsWith('i am')) title = 'I AM ' + title;
+  // Scott 20 Dec 2026: promoted goal keeps the action's text exactly (no forced 'I AM').
   // unshift → the promoted goal lands at the TOP of the goals list (first position).
   intentions.unshift({
     id: crypto.randomUUID(), title,
