@@ -1772,7 +1772,11 @@ async function _syncIntentionsFromSupabaseRaw() {
       // order so goals stay exactly where the user put them; ids we've never seen
       // locally (e.g. added on another device) fall to the end.
       const _localOrder = (LS.get(`ci_intentions_${currentUser.id}`) || []).map(i => i && i.id);
-      if (_localOrder.length) {
+      // Scott 20 Dec 2026: the order saved from EDIT MY GOALS (Supabase `position`) is the one
+      // order for every goal list on every device. Fall back to this device's order only when
+      // the saved positions are missing or tied (older rows).
+      const _srvOrdered = new Set(data.map(r => r.position)).size === data.length;
+      if (!_srvOrdered && _localOrder.length) {
         const _pos = new Map(_localOrder.map((id, i) => [id, i]));
         intentions.sort((a, b) => {
           const ai = _pos.has(a.id) ? _pos.get(a.id) : Number.MAX_SAFE_INTEGER;

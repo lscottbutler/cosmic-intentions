@@ -267,6 +267,8 @@ export async function getFocusPins() {
   }
   const { ENT_CARDS } = await import('./ent-library-content.js');
   const goalIds = Object.fromEntries((intentions || []).map(i => [i.title, String(i.id)]));
+  // Scott 20 Dec 2026: pinned goals always follow the EDIT MY GOALS order, not the order they were pinned.
+  { const _ord = new Map(goals.map((t, i) => [t, i])); pins.goals = (pins.goals || []).slice().sort((a, b) => (_ord.has(a) ? _ord.get(a) : 1e9) - (_ord.has(b) ? _ord.get(b) : 1e9)); }
   const goalTodos = Object.fromEntries(todoRows.map(r => [r.title, _openTasks(r.rai, r.title).map(t => t.text)]));
   // Scott 23 Nov 2026: same letter badge as the Roadmap.
   const goalBadges = Object.fromEntries(todoRows.map((r, i) => { const L = goalLetter({ id: r.id }, i); const ci = /^[A-Z]$/.test(L) ? L.charCodeAt(0) - 65 : i; const gc = GOAL_COLORS[((ci % GOAL_COLORS.length) + GOAL_COLORS.length) % GOAL_COLORS.length] || { bg: '#1D3557', text: '#fff' }; return [r.title, goalBadge(L, gc.bg, gc.text, 36)]; }));
