@@ -13,7 +13,8 @@ import { mountDissolve, stopDissolve } from './shared/dissolve.js';
 import { renderWrapup } from './shared/wrapup.js';
 import { renderHabits, renderRunThroughs, getHabitList, createHabitPeriodMenu } from './shared/habits.js';
 import { createHabitMindsetCard } from './shared/habit-mindset.js';
-import { renderWins, archiveTaskToWins } from './shared/wins.js';
+import { renderWins, archiveTaskToWins, getWins } from './shared/wins.js';
+import { readNotes as _gsReadNotes } from './shared/notes.js';
 import { renderArchivePage } from './shared/archive.js';
 import './shared/goal-page.js';
 import './shared/study.js';
@@ -4859,6 +4860,84 @@ function _pageBoxRoot(active) {
 }
 
 
+/* Scott 20 Dec 2026: full goal-usage stats (25) for the Goals page side box — "show it all, let me sort". */
+let _gsExtra = { archived: '…', completed: '…', pinned: '…', at: 0 };
+function _gsLoadExtra() {
+  if (!currentUser || Date.now() - _gsExtra.at < 60000) return;
+  _gsExtra.at = Date.now();
+  sb.from('player_personal_notes').select('page_id,body').eq('user_id', currentUser.id).in('page_id', ['archive', 'focus-pins']).then(({ data }) => {
+    const get = id => { try { return JSON.parse((data || []).find(r => r.page_id === id)?.body || '{}'); } catch (_) { return {}; } };
+    const arc = Array.isArray(get('archive').goals) ? get('archive').goals : [];
+    _gsExtra.archived = String(arc.length);
+    _gsExtra.completed = String(arc.filter(g => g && (g.completed || g.completedAt || g.goal?.completedAt || g.row?.completedAt)).length);
+    const pins = get('focus-pins'); _gsExtra.pinned = String(Array.isArray(pins.goals) ? pins.goals.length : 0);
+    updateGoalsQuickStats();
+  }).catch(() => {});
+}
+function _goalStatsList() {
+  _gsLoadExtra();
+  const DAY = 86400000, today = dayKey(), now = Date.now();
+  const isD = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / DAY);
+  const short = t => { t = String(t || ''); return t.length > 34 ? t.slice(0, 33) + '…' : t; };
+  const G = intentions || [];
+  const per = G.map(g => {
+    const r = g.roadmapAI || {}; let my = 0, myDone = 0, rm = 0, rmDone = 0;
+    const walk = n => (n || []).forEach(x => { if (x && x.text) { my++; if (x.done) myDone++; } walk(x && x.children); });
+    walk(r.userTasks);
+    if (!r.intention || String(r.intention).trim() === String(g.title || '').trim()) (r.tasks || []).forEach((t, k) => { rm++; if ((r.done || {})[k]) rmDone++; });
+    return { g, my, myDone, rm, rmDone, total: my + rm, done: myDone + rmDone };
+  });
+  const total = per.reduce((a, p) => a + p.total, 0), done = per.reduce((a, p) => a + p.done, 0);
+  const targets = G.filter(g => isD(g.targetDate)), starts = G.filter(g => isD(g.startDate));
+  const upcoming = targets.filter(g => g.targetDate >= today).sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  const overdue = targets.filter(g => g.targetDate < today).sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  const in30 = upcoming.filter(g => daysBetween(today, g.targetDate) <= 30).length;
+  const ages = starts.map(g => daysBetween(g.startDate, today)).filter(n => n >= 0);
+  const oldest = starts.slice().sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  const wins = (getWins() || []).filter(w => String(w.src || '').startsWith('task-'));
+  const since = n => wins.filter(w => (w.ts || 0) >= now - n * DAY).length;
+  const doneToday = wins.filter(w => w.date === today).length;
+  const byGoal30 = {}, lastByGoal = {};
+  wins.forEach(w => { const k = w.goal || ''; if ((w.ts || 0) >= now - 30 * DAY) byGoal30[k] = (byGoal30[k] || 0) + 1; lastByGoal[k] = Math.max(lastByGoal[k] || 0, w.ts || 0); });
+  const most = Object.entries(byGoal30).filter(([k]) => G.some(g => g.title === k)).sort((a, b) => b[1] - a[1])[0];
+  const neglected = G.map(g => [g.title, lastByGoal[g.title] || 0]).sort((a, b) => a[1] - b[1])[0];
+  const closest = per.filter(p => p.total && p.done < p.total).sort((a, b) => b.done / b.total - a.done / a.total)[0];
+  const days = new Set(wins.map(w => w.date)); let streak = 0;
+  for (let d = new Date(); ; d.setDate(d.getDate() - 1)) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (days.has(k)) streak++; else if (streak || k !== today) break; if (streak > 3650) break; }
+  let notes = [], notesWeek = 0;
+  try { notes = (_gsReadNotes() || []).filter(n => n && n.cat === 'task' && String(n.text || '').trim()); notesWeek = notes.filter(n => (n.ts || n.updatedAt || 0) >= now - 7 * DAY).length; } catch (_) {}
+  return [
+    ['Active goals', String(G.length)],
+    ['Goals completed', _gsExtra.completed],
+    ['Goals archived', _gsExtra.archived],
+    ['Oldest active goal', oldest ? daysBetween(oldest.startDate, today) + ' days' : 'No start dates'],
+    ['Average goal age', ages.length ? Math.round(ages.reduce((a, b) => a + b, 0) / ages.length) + ' days' : '—'],
+    ['Goals with no target date', String(G.length - targets.length)],
+    ['Next target', upcoming[0] ? fmt(upcoming[0].targetDate) + ' — ' + short(upcoming[0].title) : 'Not set'],
+    ['Days to next target', upcoming[0] ? String(daysBetween(today, upcoming[0].targetDate)) : '—'],
+    ['Overdue goals', String(overdue.length)],
+    ['Most overdue', overdue[0] ? short(overdue[0].title) + ' — ' + daysBetween(overdue[0].targetDate, today) + ' days late' : 'None'],
+    ['Due in next 30 days', String(in30)],
+    ['Total actions', String(total)],
+    ['Actions done', done + ' of ' + total],
+    ['Overall complete', total ? Math.round(done / total * 100) + '%' : '0%'],
+    ['Actions done today', String(doneToday)],
+    ['Actions done this week', String(since(7))],
+    ['Actions done · 30 days', String(since(30))],
+    ['Open My Actions', String(per.reduce((a, p) => a + p.my - p.myDone, 0))],
+    ['Open Roadmap steps', String(per.reduce((a, p) => a + p.rm - p.rmDone, 0))],
+    ['Most active goal · 30d', most ? short(most[0]) + ' (' + most[1] + ')' : '—'],
+    ['Most neglected goal', neglected ? short(neglected[0]) : '—'],
+    ['Closest to finished', closest ? short(closest.g.title) + ' (' + Math.round(closest.done / closest.total * 100) + '%)' : '—'],
+    ['Task notes written', notes.length + (notesWeek ? ' (' + notesWeek + ' this week)' : '')],
+    ['Goals pinned on Citadel', _gsExtra.pinned],
+    ['Goal streak', streak + (streak === 1 ? ' day' : ' days')],
+  ];
+}
+
+if (typeof window !== 'undefined') window.__ciGoalStats = () => _goalStatsList();
 function updateGoalsQuickStats(active = document.getElementById('page-setup')) {
   const row = active?.querySelector('.ci-goals-top-row');
   const add = row?.querySelector('.ci-goals-add-toggle');
@@ -4877,15 +4956,7 @@ function updateGoalsQuickStats(active = document.getElementById('page-setup')) {
     stats.setAttribute('aria-label', 'Goal statistics');
     controls.append(stats);
   }
-  const today = dayKey();
-  const dates = intentions.map(goal => goal.targetDate).filter(value =>
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    !Number.isNaN(new Date(value + 'T12:00:00').getTime()));
-  const upcoming = dates.filter(date => date >= today).sort()[0];
-  const nextDate = upcoming
-    ? new Date(upcoming + 'T12:00:00').toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' })
-    : 'Not set';
-  const values = [['Goals', String(intentions.length)], ['Next target', nextDate], ['Overdue', String(dates.filter(date => date < today).length)]];
+  const values = _goalStatsList();
   const markup = values.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + esc(value) + '</dd></div>').join('');
   if (stats.innerHTML !== markup) stats.innerHTML = markup;
 }

@@ -5029,3 +5029,20 @@ html.master-inline-goals body :is(input[type="text"],input:not([type]),textarea)
 html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"],html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus,
 html.master-inline-goals body #page-setup :is(input[type="text"],textarea),html.master-inline-goals body #page-setup :is(input[type="text"],textarea):focus{border:1px solid #e3e5e8!important;border-radius:8px!important;box-shadow:none!important;outline:none!important;background:#fff!important}
 html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus{border-color:#c9ccd1!important}
+
+/* Scott 20 Dec 2026: Goals page on phones — the nested side paddings (~80px each side) squeezed goal titles to one word per line.
+   On narrow screens trim them so titles get the width, and let an open goal's + TO DO / note / chevron wrap under the title. */
+@media (max-width: 600px){
+  html.master-inline-goals .page-wrap > .page{padding-left:2px!important;padding-right:2px!important}
+  html.master-inline-goals .setup-page{padding-left:4px!important;padding-right:4px!important}
+  html.master-inline-goals .ci-merged-under-goals .pg-frame{padding-left:0!important;padding-right:0!important}
+  html.master-inline-goals #page-myroadmap .pg-screen > div{padding-left:6px!important;padding-right:6px!important}
+  html.master-inline-goals #page-myroadmap div:has(> .wgoal){padding-left:6px!important;padding-right:6px!important}
+  html.master-inline-goals #page-myroadmap .wgoal{padding-left:10px!important;padding-right:10px!important}
+  html.master-inline-goals #page-myroadmap .wgoal > details > summary{flex-wrap:wrap!important;row-gap:8px!important}
+  html.master-inline-goals #page-myroadmap .wgoal > details > summary > span:first-child{flex:1 1 calc(100% - 50px)!important;min-width:0!important}
+  html.master-inline-goals #page-myroadmap .wgoal > details > summary > span:first-child > span:first-child{flex:none!important}
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo{max-width:100%!important;box-sizing:border-box!important}
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3{height:auto!important;min-height:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-right:16px!important;white-space:nowrap!important;margin-right:0!important}
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo > .wtabs{position:static!important;height:auto!important;margin:8px 0 12px!important;gap:8px!important;flex-wrap:wrap!important}
+}
