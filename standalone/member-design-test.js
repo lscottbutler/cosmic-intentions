@@ -11,7 +11,7 @@ window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABIT
 
  /* Scott 27 Nov 2026: MY DAILY RUNTHROUGH — the Perfect Day (all five steps today) + streak and to-dos. */
  /* Scott 27 Nov 2026: Runthrough steps are links — on the Citadel they jump to that card, elsewhere they open the page. */
- window.ciRunthroughGo=k=>{const card={meditation:'[data-card-med]',habits:'[data-card-habits]',goals:'[data-card-goals]',journal:'[data-card-journal]',gratitude:'[data-card-grat]'}[k];const feat={meditation:'meditation',habits:'habits',goals:'action-plan',journal:'journal',gratitude:'gratitude'}[k];
+ window.ciRunthroughGo=k=>{if(k==='goals'){/* Scott 20 Dec 2026: Goals opens the Goals page (?feature=goals), not the Citadel card */if(window.__ciOpenFeature)window.__ciOpenFeature('goals');else location.href='/standalone/member-design-test.html?feature=goals';return;}const card={meditation:'[data-card-med]',habits:'[data-card-habits]',goals:'[data-card-goals]',journal:'[data-card-journal]',gratitude:'[data-card-grat]'}[k];const feat={meditation:'meditation',habits:'habits',goals:'action-plan',journal:'journal',gratitude:'gratitude'}[k];
   try{const f=document.getElementById('ci-review-frame');const c=f&&f.contentDocument&&f.contentDocument.querySelector('#ci-my-focus '+card);if(c&&c.getClientRects().length){window.scrollTo({top:window.scrollY+f.getBoundingClientRect().top+c.getBoundingClientRect().top-12,behavior:'smooth'});return;}}catch(_){}
   if(feat&&window.__ciOpenFeature)window.__ciOpenFeature(feat);};
  /* Scott 8 Dec 2026: THE PERFECT DAY text is editable on Admin → EDIT EACH PAGE → CITADEL (content_blocks 'citadel-perfect-day'). */
@@ -314,7 +314,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    if(adminBox.parentElement!==headerCopy)headerCopy.append(adminBox);
    if(menuButton.parentElement!==headerShortcuts)headerShortcuts.append(menuButton,headerSticker,headerCalendar);
    // Habits: Instructions sits under the date card (right column); streak circle takes its old spot.
-   if(action==='daily-habits'){if(instructionsTrigger.parentElement!==headerShortcuts)headerShortcuts.append(instructionsTrigger);}
+   if(action==='daily-habits'||action==='goals'){if(instructionsTrigger.parentElement!==headerShortcuts)headerShortcuts.append(instructionsTrigger);}   /* Scott 20 Dec 2026: Goals too — Instructions sits right under ← CITADEL */
    else if(instructionsTrigger.parentElement!==headerOrientation)headerOrientation.append(instructionsTrigger);
   }else{
    if(adminBox.parentElement!==headerOrientation)headerOrientation.append(adminBox,menuButton,headerSticker,headerCalendar);
@@ -876,7 +876,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const f5=document.getElementById('big-five-trigger');if(f5&&f5.style.display!=='none')f5.style.display='none';
   let b=document.getElementById('ci-back-citadel');
   if(current==='home'){b?.remove();return;}
-  if(b){const m=document.getElementById('review-menu-trigger');if(m&&m.nextElementSibling!==b)m.after(b);return;}
+  if(b){const m=document.getElementById('review-menu-trigger');if(m&&m.nextElementSibling!==b)m.after(b);if(current==='goals'&&b.nextElementSibling!==instructionsTrigger)b.after(instructionsTrigger);return;}
   b=document.createElement('button');b.type='button';b.id='ci-back-citadel';b.textContent='← CITADEL';
   [['display','block'],['margin','6px auto'],['background','#000'],['color','#fff'],['border','0'],['border-radius','8px'],['padding','9px 12px'],['font','700 12px/1 Arial,sans-serif'],['letter-spacing','.08em'],['cursor','pointer'],['white-space','nowrap'],['min-height','0'],['width','auto'],['order','-2']].forEach(([k,v])=>b.style.setProperty(k,v,'important'));
   b.addEventListener('click',()=>openFeature('home'));

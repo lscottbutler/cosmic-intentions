@@ -944,7 +944,7 @@ export async function pbConfirmAddIntention() {
   if (!inp) return;
   let title = inp.value.trim().slice(0, 150);
   if (!title) { toast('Enter your intention.', 'error'); return; }
-  if (!title.toLowerCase().startsWith('i am')) title = 'I AM ' + title;
+  // Scott 20 Dec 2026: no forced 'I AM' prefix — save the goal exactly as typed.
   intentions.push({
     id: crypto.randomUUID(), title,
     startDate:  startEl?.value  || '',
