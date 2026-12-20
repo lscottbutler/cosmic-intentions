@@ -650,7 +650,9 @@
         notifyParentMode('home');
         selected=null;dockDeck();shell.classList.remove('daily-habits-mode','goals-mode','three-button-nav-mode','lfm-shared-frame-mode');deck.classList.remove('compact-trough-mode','lfm-tool-mode','workspace-trough-hidden','ent-card-trough');toolRotation.hidden=true;setMeditationMode(false);clearExperienceObservers();experienceFrame.src='about:blank';experienceFrame.style.height='600px';shell.style.setProperty('--frame','#292929');shell.style.setProperty('--paper','#f2ede7');applyTroughColors(homeTroughColors.outer,homeTroughColors.inner);cap.textContent="";show(home);
       }
-      function homeMode(){transitionStage(applyHomeMode)}
+      /* Scott 20 Dec 2026: the old player home screen is retired — opened on its own, Home goes to the Citadel instead (demo links stay on the player). */
+      function ciCitadelInstead(){if(window.top!==window||/[?&]demo=1(&|$)/.test(location.search))return false;location.replace('/standalone/member-design-test.html');return true;}
+      function homeMode(){if(ciCitadelInstead())return;transitionStage(applyHomeMode)}
       function visibleContentHeight(root){
         const view=root.ownerDocument.defaultView;
         const scrollTop=view?view.scrollY:0;
@@ -944,7 +946,7 @@
       if('ResizeObserver'in window)new ResizeObserver(reportHeight).observe(shell);
       const initialAction=params.get('start');
       if(initialAction&&items.some(item=>item[0]===initialAction))applySelection(initialAction);
-      else show(home);
+      else if(!ciCitadelInstead())show(home);
       reportHeight();
       window.setTimeout(reportHeight,120);
       window.setTimeout(reportHeight,600);
