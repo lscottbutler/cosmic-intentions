@@ -652,6 +652,8 @@
       }
       /* Scott 20 Dec 2026: the old player home screen is retired — opened on its own, Home goes to the Citadel instead (demo links stay on the player). */
       function ciCitadelInstead(){if(window.top!==window||/[?&]demo=1(&|$)/.test(location.search))return false;location.replace('/standalone/member-design-test.html');return true;}
+      /* Scott 20 Dec 2026: a player page opened on its own (old link/bookmark) shows inside the current app design instead of the old top-of-page layout. */
+      if(window.top===window&&!/[?&]demo=1(&|$)/.test(location.search)&&params.get('start')){location.replace('/standalone/member-design-test.html?feature='+encodeURIComponent(params.get('start')));}
       function homeMode(){if(ciCitadelInstead())return;transitionStage(applyHomeMode)}
       function visibleContentHeight(root){
         const view=root.ownerDocument.defaultView;
