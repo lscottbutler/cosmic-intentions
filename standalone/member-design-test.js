@@ -1318,7 +1318,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
         +'<span aria-hidden="true" style="position:absolute;right:22px;bottom:-14px;font:900 64px/1 Georgia,serif;color:#fff">”</span>'
         +'<div style="font:italic 800 20px/1.4 Arial,sans-serif">'+e(q.quote)+'</div>'
         +(q.author?'<div style="margin-top:8px;font:400 18px/1.3 Arial,sans-serif">— '+e(q.author)+'</div>':'')
-        +'<span aria-hidden="true" style="position:absolute;right:38px;bottom:-14px;width:0;height:0;border-left:22px solid transparent;border-top:16px solid #4a9fdc"></span></div>';}}
+        +'<span aria-hidden="true" style="position:absolute;right:38px;bottom:-14px;width:0;height:0;border-left:22px solid transparent;border-top:16px solid #4a9fdc"></span></div>'
+        /* Scott 1 Jan 2027: SAMPLE 2 — same quote inside the Entrepreneur Library title card (text removed from the art). */
+        +'<div data-qcard style="position:relative;max-width:520px;margin:34px auto 0;aspect-ratio:16/9;background:url(/images/entrepreneur-library/quote-card-blank.webp) center/cover no-repeat;border-radius:6px;overflow:hidden">'
+        +'<div data-qcard-txt style="position:absolute;left:15%;right:15%;top:19%;bottom:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#333;font:700 20px/1.2 \'Arial Narrow\',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase">'
+        +'<div>'+e(q.quote)+'</div>'+(q.author?'<div style="margin-top:6px;font-size:.62em;letter-spacing:.14em;color:#0b8aab">— '+e(q.author)+'</div>':'')+'</div></div>';
+       const fit=()=>{const t=qd.querySelector('[data-qcard-txt]');if(!t||!t.clientHeight)return;let f=22;t.style.fontSize=f+'px';while(f>9&&(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)){f-=1;t.style.fontSize=f+'px';}};
+       fit();setTimeout(fit,300);}}
      else if(qd)qd.style.display='none';}catch(_){}   /* Scott 1 Jan 2027: vision board at the top of the Citadel cards (above TO DO LIST) */
     const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
      const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
