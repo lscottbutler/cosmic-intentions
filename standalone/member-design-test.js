@@ -2,7 +2,11 @@
    No service calls, account writes, analytics or invented save/progress states.
    Session storage contains only the last public feature identifier. */
 /* Scott 24 Nov 2026: card headings use the same letter tiles as the CITADEL title (dark grey / black per letter). */
-window.ciTiles=function(t,px){px=px||20;let i=0;return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
+/* Scott 1 Jan 2027: alternative title style — plain white title on a narrow red blob (MY OPTIONS → BLOB TITLES). */
+window.ciBlobBg="url('data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 455" preserveAspectRatio="none"><path fill="#BE1504" d="M150 8 C240 -4 330 10 420 4 C520 -2 600 6 640 60 C675 110 672 200 668 270 C664 340 650 390 560 412 C470 432 360 460 230 452 C120 446 40 420 14 340 C-6 270 -2 150 26 90 C52 36 90 16 150 8 Z"/></svg>')+"')";
+window.ciTiles=function(t,px){px=px||20;let i=0;let blob=false;try{blob=localStorage.getItem('ci_opt_blobtitles')==='1';}catch(_){}
+ if(blob)return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" data-ci-blob style="display:inline-block;padding:10px 26px 11px;background:'+window.ciBlobBg+' center/100% 100% no-repeat;color:#fff;font:800 '+Math.round(px*.85)+'px/1.15 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:normal">'+String(t).replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>';
+ return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
 /* Scott 8 Dec 2026: the big five card titles use the same round icons as "WHAT DO YOU WANT TO DO?" (copied from #quick-nav). */
 window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABITS:'daily-habits',GOALS:'goals',GRATITUDE:'new-gratitude'}[k];let inner='',ring='#1e5fae';
  if(key){const b=document.querySelector('#quick-nav [data-quick-nav="'+key+'"]');const sv=b&&b.querySelector('svg');if(!sv)return '';inner=sv.innerHTML;ring=(b.getAttribute('style')||'').replace(/.*--ring:\s*([^;]+).*/,'$1')||ring;}
@@ -1209,8 +1213,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     Saved on this device (localStorage ci_opt_*). Perfect Day off hides only THE PERFECT DAY paragraph; Stats off hides PROGRESS REPORT;
     AI off blocks every AI request (shared/api.js). */
  try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_weeklyreview','WEEKLY REVIEW'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
-  const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
+  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_weeklyreview','WEEKLY REVIEW'],['ci_opt_blobtitles','BLOB TITLES'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
+  const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':k==='ci_opt_blobtitles'?LSg(k)==='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
   if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');{const off=current==='home'&&!isOn('ci_opt_perfectday');rd.querySelectorAll('[data-pd-badge]').forEach(x=>{x.style.marginTop=off?'-28px':'';x.style.pointerEvents='none';x.lastElementChild&&(x.lastElementChild.style.pointerEvents='auto');});}
    const us=rd.getElementById('ci-my-usage');if(us)us.style.display=current==='home'?'none':'';/* Scott 8 Dec 2026: PROGRESS REPORT removed from the Citadel */}
@@ -1221,7 +1225,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    if(!ob&&menuBtn){ob=document.createElement('div');ob.id='ci-my-options';
     ob.style.cssText='margin:18px 0 0;display:flex;flex-direction:column;gap:10px;width:170px;font:700 12px/1.2 Arial,sans-serif;color:#171717;letter-spacing:.06em';
     ob.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;const k=b.dataset.opt,on=isOn(k);
-     if(k==='ci_ai_off')LSs(k,on?'1':'0');else LSs(k,on?'0':'1');paintOpts();});
+     if(k==='ci_ai_off')LSs(k,on?'1':'0');else LSs(k,on?'0':'1');paintOpts();if(k==='ci_opt_blobtitles')setTimeout(()=>location.reload(),250);});
     menuBtn.after(ob);}
    if(ob){ob.style.display='flex';paintOpts();}
   }
