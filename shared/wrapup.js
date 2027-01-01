@@ -1,7 +1,7 @@
 import { ringsSummary, ringsWeekSummary, currentTier } from './rings.js';
 import { renderPBIntentionList } from './card-builder.js';
 import { LS, esc, toast, buildContext, getPB, goalBadge, goalCase, intentions, GREY_SHADES, GOAL_COLORS, saveIntentions, dayKey, currentUser } from '../app.js';
-import { setTaskWin } from './wins.js';
+import { setTaskWin, getWins } from './wins.js';
 import { taskNoteKey, taskNoteContext, taskNoteButton, taskNotePanel, taskLinkedEntriesHTML } from './task-notes.js';
 /* ── EVENING WRAP-UP ─────────────────────────────────────
    Phase 1: a STORY recap (daily + weekly), not a dashboard.
@@ -1159,7 +1159,7 @@ if (typeof window !== 'undefined') window.ciOnePlan = idx => {
     ${lab('Next actions')}${open.length ? `<ol style="margin:0;padding-left:22px">${open.map(t=>`<li style="margin:3px 0">${esc(t)}</li>`).join('')}</ol>` : '<div style="color:#777">No open actions yet — add them under TO DO.</div>'}
     ${lab('My biggest obstacle')}${ta('obstacle', 'What is most likely to get in the way…')}
     ${lab('If-then plan')}${ta('ifthen', 'If [obstacle] happens, then I will…')}
-    ${lab('Weekly check-in')}<select data-k="checkin" style="border:1px solid #e3e5e8;border-radius:8px;padding:9px 12px;font:16px 'DM Sans',Arial,sans-serif">${days.map(d=>`<option${d===P.checkin?' selected':''}>${d}</option>`).join('')}</select>
+    ${lab('Weekly check-in')}<select data-k="checkin" style="border:1px solid #e3e5e8;border-radius:8px;padding:9px 12px;font:16px 'DM Sans',Arial,sans-serif">${days.map(d=>`<option${d===P.checkin?' selected':''}>${d}</option>`).join('')}</select> <button type="button" data-recap data-noprint style="margin-left:8px;border:0;background:#111 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px;padding:9px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer">WEEKLY RECAP →</button>
     </div>
     <div data-noprint style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px"><span data-saved style="align-self:center;color:#2e7d32;font:600 13px Arial;opacity:0;transition:opacity .3s">Saved</span><button type="button" data-save style="border:0;background:#111;color:#fff;border-radius:10px;padding:12px 22px;font:700 14px Arial;cursor:pointer">SAVE PLAN</button></div>
   </div><style>@media print{body>*:not(#ci-one-plan){display:none!important}#ci-one-plan{position:static!important;background:#fff!important;padding:0!important}#ci-one-plan [data-noprint]{display:none!important}#ci-one-plan textarea,#ci-one-plan input,#ci-one-plan select{border:0!important;padding:0!important;resize:none}#ci-one-plan [hidden]{display:none!important}}#ci-one-plan [hidden]{display:none!important}</style>`;
@@ -1167,5 +1167,55 @@ if (typeof window !== 'undefined') window.ciOnePlan = idx => {
   let mode = ['clean','both'].includes(P.mode) ? P.mode : 'assisted';   // Scott 1 Jan 2027: BOTH = clean slate on top of the assisted layout
   const setMode = m => { mode = m; ov.querySelector('[data-clean]').hidden = m === 'assisted'; ov.querySelector('[data-assisted]').hidden = m === 'clean'; const bt = ov.querySelector('[data-k=blank]'); if (bt) { bt.rows = m === 'both' ? 8 : 18; bt.style.minHeight = m === 'both' ? '0' : '60vh'; } ov.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === m; b.style.setProperty('background', on ? '#111' : '#fff', 'important'); b.style.setProperty('color', on ? '#fff' : '#111', 'important'); b.style.setProperty('-webkit-text-fill-color', on ? '#fff' : '#111', 'important'); }); };
   const save = () => { const o = { mode }; ov.querySelectorAll('[data-k]').forEach(el => { o[el.dataset.k] = el.value; }); it.roadmapAI = Object.assign({}, it.roadmapAI || {}, { onePlan: o }); saveIntentions(); const s = ov.querySelector('[data-saved]'); s.style.opacity = '1'; setTimeout(() => { s.style.opacity = '0'; }, 1500); };
-  ov.addEventListener('click', e => { const mb = e.target.closest('[data-mode]'); if (mb) { setMode(mb.dataset.mode); save(); return; } if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); } else if (e.target.closest('[data-save]')) save(); else if (e.target.closest('[data-print]')) { save(); window.print(); } });
+  ov.addEventListener('click', e => { if (e.target.closest('[data-recap]')) { save(); ov.remove(); window.ciWeeklyRecap(idx); return; } const mb = e.target.closest('[data-mode]'); if (mb) { setMode(mb.dataset.mode); save(); return; } if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); } else if (e.target.closest('[data-save]')) save(); else if (e.target.closest('[data-print]')) { save(); window.print(); } });
+};
+
+
+/* Scott 1 Jan 2027: WEEKLY RECAP — the weekly check-in expanded: this goal's week, all goals' week, where you are
+   overall, and 3 reflection questions saved per week inside the goal's plan (roadmapAI.onePlan.weeks). */
+if (typeof window !== 'undefined') window.ciWeeklyRecap = async idx => {
+  const it = intentions[idx]; if (!it) return;
+  const DAY = 86400000, now = Date.now(), wkAgo = now - 7 * DAY;
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const mon = new Date(d0); mon.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+  const weekKey = mon.getFullYear() + '-' + String(mon.getMonth() + 1).padStart(2, '0') + '-' + String(mon.getDate()).padStart(2, '0');
+  const P = Object.assign({}, (it.roadmapAI || {}).onePlan || {}); const W = Object.assign({ well: '', blocked: '', focus: '' }, (P.weeks || {})[weekKey] || {});
+  const count = g => { const r = g.roadmapAI || {}; let total = 0, done = 0; const open = [];
+    const walk = n => (n || []).forEach(x => { if (x && x.text) { total++; if (x.done) done++; else open.push(x.text); } walk(x && x.children); }); walk(r.userTasks);
+    if (!r.intention || String(r.intention).trim() === String(g.title || '').trim()) (r.tasks || []).forEach((t, k) => { total++; if ((r.done || {})[k]) done++; else open.push(typeof t === 'string' ? t : (t && (t.text || t.title)) || ''); });
+    return { total, done, open }; };
+  const wins = (getWins() || []).filter(w => String(w.src || '').startsWith('task-') && (w.ts || 0) >= wkAgo);
+  const mine = wins.filter(w => w.goal === it.title);
+  const c = count(it);
+  const isD = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const daysTo = isD(it.targetDate) ? Math.round((new Date(it.targetDate + 'T12:00:00') - d0) / DAY) : null;
+  const when = daysTo == null ? 'No target date set' : daysTo >= 0 ? daysTo + ' days to target' : Math.abs(daysTo) + ' days past target';
+  const all = intentions.map(g => ({ t: g.title || '', n: wins.filter(w => w.goal === g.title).length, c: count(g) }));
+  const lab = t => `<div style="font:800 12px/1.2 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 8px;color:#171717">${t}</div>`;
+  const stat = (l, v) => `<div style="background:#f3f4f6;border-radius:10px;padding:10px 12px"><div style="font:600 12px Arial;color:#555">${l}</div><div style="font:700 20px/1.2 'DM Sans',Arial;margin-top:2px;color:#171717">${v}</div></div>`;
+  const ta = (k, ph) => `<textarea data-w="${k}" rows="3" placeholder="${ph}" style="width:100%;box-sizing:border-box;border:1px solid #e3e5e8 !important;border-radius:8px !important;padding:10px 12px;font:16px/1.45 'DM Sans',Arial,sans-serif;resize:vertical">${esc(W[k] || '')}</textarea>`;
+  document.getElementById('ci-one-plan')?.remove();
+  const ov = document.createElement('div'); ov.id = 'ci-one-plan';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);overflow:auto;padding:24px 12px;box-sizing:border-box';
+  ov.innerHTML = `<div style="max-width:760px;margin:0 auto;background:#fff;border-radius:14px;padding:26px 26px 22px;box-sizing:border-box;color:#171717;font:16px/1.45 'DM Sans',Arial,sans-serif">
+    <div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><button type="button" data-back style="border:1px solid #111;background:#fff;border-radius:999px;padding:8px 14px;font:700 12px Arial;cursor:pointer">← PLAN</button><div style="font:800 13px/1 Arial,sans-serif;letter-spacing:.14em">WEEKLY RECAP</div><button type="button" data-close aria-label="Close" style="border:0;background:#111;color:#fff;border-radius:999px;width:34px;height:34px;font:700 16px Arial;cursor:pointer">✕</button></div>
+    <div style="color:#555;font-size:14px;margin-top:10px">Week of ${mon.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}${P.checkin ? ' · Check-in day: ' + esc(P.checkin) : ''}</div>
+    <h2 style="margin:8px 0 0;font:600 22px/1.25 'DM Sans',Arial,sans-serif">${esc(goalCase(it.title || ''))}</h2>
+    ${lab('This goal this week')}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">${stat('Done this week', mine.length)}${stat('Overall', (c.total ? Math.round(c.done / c.total * 100) : 0) + '%')}${stat('Actions done', c.done + ' of ' + c.total)}${stat('Target', when)}</div>
+    ${mine.length ? `<div style="margin-top:10px"><b>You finished:</b><ul style="margin:6px 0 0;padding-left:20px">${mine.map(w => `<li>${esc(w.text)}</li>`).join('')}</ul></div>` : '<div style="margin-top:10px;color:#777">Nothing checked off for this goal in the last 7 days.</div>'}
+    ${c.open.length ? `<div style="margin-top:10px"><b>Up next:</b><ol style="margin:6px 0 0;padding-left:22px">${c.open.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+    ${(P.m1 || P.m2 || P.m3) ? `<div style="margin-top:10px"><b>Milestones:</b> ${[P.m1, P.m2, P.m3].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+    ${P.ifthen ? `<div style="margin-top:10px;background:#fff7e0;border-radius:8px;padding:10px 12px"><b>Your if-then plan:</b> ${esc(P.ifthen)}</div>` : ''}
+    ${lab('All goals this week')}
+    <div style="font-size:15px">${all.map(g => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee"><span style="min-width:0">${esc(goalCase(g.t))}</span><b style="flex:none">${g.n} done · ${g.c.total ? Math.round(g.c.done / g.c.total * 100) : 0}%</b></div>`).join('')}<div style="display:flex;justify-content:space-between;padding:8px 0 0"><b>Total actions this week</b><b>${wins.length}</b></div></div>
+    ${lab('Where you are overall')}<div data-overall style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;color:#777">Loading…</div>
+    ${lab('What went well this week')}${ta('well', 'Wins, big or small…')}
+    ${lab('What got in the way')}${ta('blocked', 'Obstacles, distractions, surprises…')}
+    ${lab('My focus for next week')}${ta('focus', 'The one or two things that matter most…')}
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><span data-saved style="align-self:center;color:#2e7d32;font:600 13px Arial;opacity:0;transition:opacity .3s">Saved</span><button type="button" data-save style="border:0;background:#111;color:#fff;border-radius:10px;padding:12px 22px;font:700 14px Arial;cursor:pointer">SAVE CHECK-IN</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const save = () => { const o = {}; ov.querySelectorAll('[data-w]').forEach(el => { o[el.dataset.w] = el.value; }); const cur = Object.assign({}, (it.roadmapAI || {}).onePlan || {}); cur.weeks = Object.assign({}, cur.weeks || {}, { [weekKey]: o }); it.roadmapAI = Object.assign({}, it.roadmapAI || {}, { onePlan: cur }); saveIntentions(); const s2 = ov.querySelector('[data-saved]'); s2.style.opacity = '1'; setTimeout(() => { s2.style.opacity = '0'; }, 1500); };
+  ov.addEventListener('click', e => { if (e.target.closest('[data-back]')) { ov.remove(); window.ciOnePlan(idx); } else if (e.target === ov || e.target.closest('[data-close]')) ov.remove(); else if (e.target.closest('[data-save]')) save(); });
+  try { const st = await (window.ciMyStats ? window.ciMyStats() : null); const box = ov.querySelector('[data-overall]'); if (box) box.innerHTML = st && st.items && st.items.length ? st.items.map(([l, v]) => stat(esc(String(l)), esc(String(v ?? '—')))).join('') : 'Not available yet.'; } catch (_) { const box = ov.querySelector('[data-overall]'); if (box) box.textContent = 'Not available yet.'; }
 };
