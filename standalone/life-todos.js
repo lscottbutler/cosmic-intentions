@@ -31,6 +31,7 @@
     try { const r = await fetch(SUPA + path, { method: opts.method || 'GET', headers: { apikey: ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined }); if (!r.ok) return null; return r.json(); } catch (e) { return null; }
   };
   window.ciSupaBase = SUPA;
+  window.ciSupaToken = token;
   async function api(method, query, body) {
     const t = await token(); if (!t) return null;
     try {

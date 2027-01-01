@@ -1249,8 +1249,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    else{
     /* Goals come straight from the account (EDIT MY GOALS order); images saved on this device fill any gaps. */
     if(!window.__ciVBAt||Date.now()-window.__ciVBAt>60000){window.__ciVBAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/intentions?select=id,title,image_url,position&order=position.asc').then(async rows=>{if(!Array.isArray(rows))return;
-      const out=await Promise.all(rows.map(async(r,i)=>{let img=r.image_url||'';const m=img.startsWith('storage://vision-images/')?img.slice(24):'';if(m){const sg=await window.ciSupaFetch('/storage/v1/object/sign/vision-images/'+m.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:{expiresIn:21600}});img=sg&&(sg.signedURL||sg.signedUrl)?window.ciSupaBase+'/storage/v1'+(sg.signedURL||sg.signedUrl):'';}else if(img.startsWith('data:'))img='';return{i,title:r.title||'',img};}));
-      window.__ciVBData=out;}).catch(()=>{});}
+      const out=await Promise.all(rows.map(async(r,i)=>{let img=r.image_url||'';const m=img.startsWith('storage://vision-images/')?img.slice(24):'';if(m){const sg=await window.ciSupaFetch('/storage/v1/object/sign/vision-images/'+m.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:{expiresIn:21600}});img=sg&&(sg.signedURL||sg.signedUrl)?window.ciSupaBase+'/storage/v1'+(sg.signedURL||sg.signedUrl):'';}else if(img.startsWith('data:'))img='';return{i,id:r.id,title:r.title||'',img};}));
+      window.__ciVBData=out;
+      /* Scott 1 Jan 2027: goals with no image get one picked automatically (same picture search as Visualize) and saved to the account — one at a time, once per goal per device. */
+      if(!window.__ciVBFilling){window.__ciVBFilling=true;(async()=>{let changed=false;for(const g of out){if(g.img||!g.title)continue;const k='ci_vb_tried_'+g.id;try{if(localStorage.getItem(k))continue;localStorage.setItem(k,'1');}catch(_){}
+        try{const t=await window.ciSupaToken();if(!t)break;const r=await fetch('/api/image-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({statement:g.title})});if(!r.ok)continue;const j=await r.json();if(!j||!j.url)continue;
+         await window.ciSupaFetch('/rest/v1/intentions?id=eq.'+encodeURIComponent(g.id),{method:'PATCH',body:{image_url:j.url}});
+         g.img=j.url;changed=true;}catch(_){}}
+       window.__ciVBFilling=false;if(changed){window.__ciVBData=out.slice();}})();}}).catch(()=>{});}
     let local=null;for(const w of [rd.defaultView,headerNoteFrame&&headerNoteFrame.contentWindow,frame&&frame.contentWindow]){try{if(w&&typeof w.ciVisionBoardData==='function'){const d=w.ciVisionBoardData();if(d&&d.length){local=d;break;}}}catch(_){}}
     let data=window.__ciVBData||local;if(window.__ciVBData&&local){const byT=new Map(local.map(x=>[x.title,x.img]));data=window.__ciVBData.map(x=>x.img?x:{...x,img:byT.get(x.title)||''});}
     if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.append(vb);}
