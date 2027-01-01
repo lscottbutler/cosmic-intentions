@@ -1356,6 +1356,40 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      [...card.children].forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
     btn.__apply(closed);});}}catch(_){}
+ /* Scott 1 Jan 2027: THE PATH — card titles sway left → centre → right → centre down the Citadel, joined by a soft dotted
+    winding trail through the black chevron circles (the waypoints); cards drift in gently from their side as you scroll. */
+ try{const fr=document.getElementById('ci-review-frame'),rd=fr&&fr.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){const on=current==='home';const rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   let svg=box.querySelector(':scope > svg[data-ci-trail]');
+   if(!on){if(svg)svg.style.display='none';}
+   else{
+    if(getComputedStyle(box).position==='static')box.style.position='relative';
+    if(!svg){svg=rd.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('data-ci-trail','');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0;overflow:visible';box.prepend(svg);}
+    svg.style.display='';
+    if(!window.__ciTrailScroll){window.__ciTrailScroll=1;window.addEventListener('scroll',()=>{try{const f=document.getElementById('ci-review-frame'),b=f.contentDocument.getElementById('ci-my-focus');const ft=f.getBoundingClientRect().top;b.querySelectorAll('[data-ci-arm]:not([data-ci-shown])').forEach(c=>{if(ft+c.getBoundingClientRect().top<window.innerHeight*0.92){c.dataset.ciShown='1';c.style.opacity='1';c.style.transform='none';}});}catch(_){}},{passive:true});}
+    const AL=['flex-start','center','flex-end','center'];let k=0;const pts=[];const bR=box.getBoundingClientRect();
+    [...box.children].forEach(card=>{if(card===svg)return;
+     if(getComputedStyle(card).position==='static')card.style.position='relative';if(!card.style.zIndex)card.style.zIndex='1';
+     const bg=getComputedStyle(card).backgroundColor;if(bg==='rgb(255, 255, 255)')card.style.backgroundColor='transparent';
+     if(card.style.display==='none'||!card.offsetHeight)return;
+     const btn=card.querySelector('[data-ci-fold]');if(!btn)return;const t=btn.nextElementSibling;if(!t)return;
+     let row=btn.parentElement;
+     if(!row.hasAttribute('data-ci-trail-row')){const w=rd.createElement('div');w.setAttribute('data-ci-trail-row','');w.style.cssText='display:flex;align-items:center;flex:1 1 auto;min-width:0;transition:justify-content .3s';btn.before(w);w.append(btn,t);row=w;}
+     const al=AL[k%4];card.dataset.ciTrail=al;if(row.style.justifyContent!==al)row.style.justifyContent=al;
+     if(row.parentElement===card)row.style.width='100%';
+     const r=btn.getBoundingClientRect();pts.push([r.left+r.width/2-bR.left,r.top+r.height/2-bR.top]);k++;
+     /* gentle drift-in from the title's side */
+     if(!rm&&!card.dataset.ciShown){const top=fr.getBoundingClientRect().top+card.getBoundingClientRect().top;
+      if(!card.dataset.ciArm){card.dataset.ciArm='1';if(top<window.innerHeight*0.92){card.dataset.ciShown='1';}else{const dx=al==='flex-start'?-28:al==='flex-end'?28:0;card.style.opacity='0';card.style.transform='translate('+dx+'px,18px)';card.style.transition='opacity .9s ease, transform .9s cubic-bezier(.22,.8,.3,1)';}}
+      else if(top<window.innerHeight*0.92){card.dataset.ciShown='1';card.style.opacity='1';card.style.transform='none';}}
+    });
+    const key=pts.map(p=>p.map(Math.round).join(',')).join(' ')+'|'+Math.round(bR.width);
+    if(svg.__k!==key&&pts.length>1){svg.__k=key;const H=Math.ceil(box.scrollHeight);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+Math.round(bR.width)+' '+H);svg.style.height=H+'px';
+     /* smooth Catmull-Rom curve through the waypoints */
+     let d='M'+pts[0][0]+' '+pts[0][1];for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+      const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=' C'+c1.join(' ')+' '+c2.join(' ')+' '+p2.join(' ');}
+     svg.innerHTML='<defs><linearGradient id="ciTrailG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b872"/><stop offset=".5" stop-color="#9fb8c9"/><stop offset="1" stop-color="#b9a3c9"/></linearGradient></defs><path d="'+d+'" fill="none" stroke="url(#ciTrailG)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11" opacity=".7"/>';}}
+  }}catch(_){}
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;
