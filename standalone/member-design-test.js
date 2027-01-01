@@ -1246,11 +1246,11 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
    /* Scott 1 Jan 2027: TRY — upside-down trough as the title: the trough's band is on top and holds the title. */
-   c.innerHTML='<div data-trough-title style="position:relative;margin:0 0 14px;aspect-ratio:1280/330;overflow:hidden;border-radius:4px;background:#003664">'
-    +'<img src="/images/troughs-web/dots-1280.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:16/9;transform:rotate(180deg);transform-origin:50% 50%;display:block">'
-    +'<div style="position:absolute;left:0;right:0;top:0;height:'+(89/330*100).toFixed(2)+'%;background:#003664;display:flex;align-items:center;justify-content:center;padding:0 12px;box-sizing:border-box">'
+   /* Scott 1 Jan 2027: the whole card sits inside the trough frame — navy band on top holds the title, navy sides + bottom, light-blue inner line, list inside. */
+   c.style.cssText='margin:0 0 18px;padding:0 12px 14px;background:#003664;border:0;border-radius:4px;box-sizing:border-box;color:#171717';
+   c.innerHTML='<div data-trough-title style="display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 6px;box-sizing:border-box">'
     +'<span data-ci-tiles="MY PERSONAL TO DO LIST" style="color:#fff;font:600 min(17px,3.5vw)/1 Roboto,Arial,sans-serif;letter-spacing:min(.22em,.6vw);text-transform:uppercase;white-space:nowrap">MY PERSONAL TO DO LIST</span></div>'
-    +'<div style="position:absolute;left:0;right:0;bottom:0;height:3.5%;background:#003664"></div></div><div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+    +'<div data-trough-inner style="background:#fff;border:4px solid #12a0dc;padding:14px 16px 10px;box-sizing:border-box"><div data-lt-host></div></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
  /* Scott 1 Jan 2027: under MY PERSONAL TO DO LIST — MY GOAL TO DOS chevron, one chevron per goal with that goal's to-dos (read-only here; tap one to open the goal). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,tbox=rd&&rd.getElementById('ci-my-focus'),todoC=tbox&&tbox.querySelector('[data-card-todo]');
   /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
