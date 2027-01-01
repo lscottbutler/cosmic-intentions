@@ -1252,6 +1252,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   let gcard=tbox&&tbox.querySelector('[data-card-goaltodo]');
   if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('MY GOAL TO DO LIST')+'<div data-goal-todos style="margin-top:12px"></div>';}
   if(todoC&&gcard&&todoC.nextElementSibling!==gcard)todoC.after(gcard);
+  /* Scott 2 Jan 2027: QUICK REVIEW — top-right of MY GOAL TO DO LIST; opens every goal's to-dos, tap again to close them. */
+  if(gcard&&!gcard.querySelector('[data-gt-quick]')){gcard.style.position='relative';const qb=rd.createElement('button');qb.type='button';qb.setAttribute('data-gt-quick','');qb.textContent='QUICK REVIEW';
+   qb.style.cssText='position:absolute;top:18px;right:20px;border:0;border-radius:999px;background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff;padding:8px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;z-index:2';
+   qb.onclick=e=>{e.preventDefault();const h=gcard.querySelector('[data-goal-todos]');const ds=h?[...h.querySelectorAll('details[data-gt-g]')]:[];const anyClosed=ds.some(d=>!d.open);
+    /* unfold the card first if it was folded */
+    const fb=gcard.querySelector('[data-ci-fold]');if(anyClosed&&fb&&fb.getAttribute('aria-expanded')==='false')fb.click();
+    ds.forEach(d=>{d.open=anyClosed;});qb.setAttribute('aria-pressed',String(anyClosed));};
+   gcard.append(qb);}
   if(gcard)gcard.style.display=current==='home'?'':'none';
   const host=gcard&&gcard.querySelector('[data-goal-todos]');
   if(host&&typeof window.ciSupaFetch==='function'){
