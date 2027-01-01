@@ -1403,6 +1403,22 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
       const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=' C'+c1.join(' ')+' '+c2.join(' ')+' '+p2.join(' ');}
      svg.innerHTML='<defs><linearGradient id="ciTrailG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b872"/><stop offset=".5" stop-color="#9fb8c9"/><stop offset="1" stop-color="#b9a3c9"/></linearGradient></defs><path d="'+d+'" fill="none" stroke="url(#ciTrailG)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11" opacity=".7"/>';}}
   }}catch(_){}
+ /* SAMPLE (branch sample-quick-buttons, Scott 1 Jan 2027): Meditation / Gratitude / Habits / Goals leave the path and become
+    black buttons under MY OPTIONS. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),ob=document.getElementById('ci-my-options');
+  const home=current==='home';
+  if(box){[['[data-card-med]'],['#ci-focus-grat'],['[data-card-habits]'],['[data-card-goals]']].forEach(([sel])=>{let el=box.querySelector(sel);if(!el)return;while(el.parentElement&&el.parentElement!==box)el=el.parentElement;if(home)el.style.setProperty('display','none','important');else el.style.removeProperty('display');});
+   const goals=[...box.children].find(c=>c.querySelector('[data-ci-tiles="GOALS"]'));if(goals){if(home)goals.style.setProperty('display','none','important');else goals.style.removeProperty('display');}}
+  let qb=document.getElementById('ci-quick-btns');
+  if(!home){if(qb)qb.style.display='none';}
+  else if(ob){if(!qb){qb=document.createElement('div');qb.id='ci-quick-btns';qb.style.cssText='margin:22px 0 0;display:flex;flex-direction:column;gap:10px;width:100%;max-width:170px';
+    const lab=document.createElement('div');lab.textContent='GO TO';lab.style.cssText='font:900 12px/1.2 Arial,sans-serif;letter-spacing:.18em;color:#171717;margin:0 0 2px';qb.append(lab);
+    [['MEDITATE','meditation'],['GRATITUDE','new-gratitude'],['HABITS','daily-habits'],['GOALS','goals']].forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.textContent=t;
+     b.style.cssText='display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;border:0;border-radius:999px;background:#000;color:#fff;-webkit-text-fill-color:#fff;padding:12px 16px;margin:0 0 10px;font:900 10.5px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer';
+     const ar=document.createElement('span');ar.textContent='→';ar.style.cssText='font-size:14px';b.append(ar);b.onclick=()=>{try{window.__ciOpenFeature(f);}catch(_){}};qb.append(b);});
+    ob.after(qb);}
+   qb.style.display='';if(ob.nextElementSibling!==qb)ob.after(qb);{const dx=Math.round(ob.getBoundingClientRect().left-qb.getBoundingClientRect().left+(parseFloat(qb.style.marginLeft)||0));qb.style.marginLeft=dx+'px';qb.style.maxWidth='none';qb.style.width=ob.getBoundingClientRect().width+'px';}}
+ }catch(_){}
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;
