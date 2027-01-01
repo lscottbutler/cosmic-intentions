@@ -371,7 +371,7 @@ export async function generateRoadmapAI(idx) {
     if (userActions.length) payload.userActions = userActions;
     const result = await ciApiJson('roadmap-ai', payload);
 
-    intent.roadmapAI = { ...result, userTasks: keepUserTasks };
+    intent.roadmapAI = { ...result, userTasks: keepUserTasks, ...(intent.roadmapAI?.onePlan ? { onePlan: intent.roadmapAI.onePlan } : {}) };   // Scott 1 Jan 2027: keep the 1-page plan when the roadmap regenerates
     await saveIntentions();
     if (panel) panel.innerHTML = renderRoadmapAI(result, idx);
     toast('Roadmap generated ✓', 'success');
