@@ -1241,11 +1241,35 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  /* Scott 8 Dec 2026: MY TO DO LIST card (everyday to-dos, not tied to a goal) right above MY DAILY RUNTHROUGH. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
-   c.innerHTML=window.ciTiles('TO DO LIST')+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+   c.innerHTML=window.ciTiles('MY PERSONAL TO DO LIST')+'<div data-lt-host></div><div data-goal-todos style="margin-top:16px"></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+ /* Scott 1 Jan 2027: under MY PERSONAL TO DO LIST — MY GOAL TO DOS chevron, one chevron per goal with that goal's to-dos (read-only here; tap one to open the goal). */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,host=rd&&rd.querySelector('[data-card-todo] [data-goal-todos]');
+  if(host&&typeof window.ciSupaFetch==='function'){
+   const now=Date.now();
+   if(!window.__ciGTBusy&&(!window.__ciGTAt||now-window.__ciGTAt>60000)){window.__ciGTBusy=1;window.__ciGTAt=now;
+    window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
+   const data=window.__ciGTData;
+   if(data){const key=JSON.stringify(data);
+    if(host.dataset.k!==key){host.dataset.k=key;
+     const open=window.__ciGTOpen||(window.__ciGTOpen={});
+     const esc=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+     const tasks=g=>{let r=g.roadmap_ai;if(typeof r==='string'){try{r=JSON.parse(r);}catch(_){r=null;}}r=r||{};const out=[];
+      const walk=(n,dep)=>(n||[]).forEach(x=>{if(x&&x.text){out.push({t:x.text,d:!!x.done,dep});walk(x.children,dep+1);}});walk(r.userTasks,0);
+      if(!r.intention||String(r.intention).trim()===String(g.title||'').trim())(r.tasks||[]).forEach((t,k)=>{const tx=typeof t==='string'?t:(t&&(t.text||t.title))||'';if(tx)out.push({t:tx,d:!!(r.done||{})[k],dep:0});});return out;};
+     const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s" data-chev><polyline points="6 9 12 15 18 9"/></svg>';
+     const sum='display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;';
+     let total=0,done=0;
+     const goals=data.map((g,i)=>{const ts=tasks(g);total+=ts.length;const dn=ts.filter(x=>x.d).length;done+=dn;
+      const rows=ts.length?ts.map(x=>'<button type="button" data-gt-open="'+i+'" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:none;padding:10px 0 10px '+(x.dep*22)+'px;cursor:pointer;font:16px/1.35 Arial,sans-serif;color:'+(x.d?'#999':'#171717')+'"><span style="flex:0 0 22px;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid '+(x.d?'#2e7d32':'#171717')+';background:'+(x.d?'#2e7d32':'transparent')+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">'+(x.d?'✓':'')+'</span><span style="'+(x.d?'text-decoration:line-through':'')+'">'+esc(x.t)+'</span></button>').join(''):'<div style="color:#888;padding:8px 0 12px">No to-dos yet for this goal.</div>';
+      return '<details data-gt-g="'+esc(g.id)+'"'+(open['g'+g.id]?' open':'')+' style="border-top:1px solid #eee"><summary style="'+sum+'font:700 15px/1.3 Arial,sans-serif">'+chev+'<span style="flex:1">'+esc(g.title)+'</span><span style="color:#777;font-weight:600;font-size:13px">'+dn+'/'+ts.length+'</span></summary><div style="padding:0 0 8px 24px">'+rows+'</div></details>';}).join('');
+     host.innerHTML='<style>[data-goal-todos] summary::-webkit-details-marker{display:none}[data-goal-todos] details[open]>summary [data-chev]{transform:rotate(180deg)}</style><details data-gt-all'+(open.all?' open':'')+' style="border-top:2px solid #171717"><summary style="'+sum+'font:800 15px/1.3 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase">'+chev+'<span style="flex:1">MY GOAL TO DOS</span><span style="color:#777;font-size:13px;letter-spacing:0">'+done+'/'+total+'</span></summary><div style="padding-left:12px">'+(goals||'<div style="color:#888;padding:8px 0">No goals yet.</div>')+'</div></details>';
+     host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
+     host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
+    }}}}catch(_){}
  /* Scott 1 Jan 2027: MY VISION BOARD — collage of the goal images at the bottom of the Citadel (MY OPTIONS → VISION BOARD). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
-   if(!on){if(vb)vb.style.display='none';}
+   if(!on){if(vb){vb.style.display='none';const qd=vb.nextElementSibling;if(qd&&qd.hasAttribute('data-vb-quote'))qd.style.display='none';}}
    else{
     /* Goals come straight from the account (EDIT MY GOALS order); images saved on this device fill any gaps. */
     if(!window.__ciVBAt||Date.now()-window.__ciVBAt>60000){window.__ciVBAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/intentions?select=id,title,image_url,position&order=position.asc').then(async rows=>{if(!Array.isArray(rows))return;
@@ -1260,7 +1284,15 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     let local=null;for(const w of [rd.defaultView,headerNoteFrame&&headerNoteFrame.contentWindow,frame&&frame.contentWindow]){try{if(w&&typeof w.ciVisionBoardData==='function'){const d=w.ciVisionBoardData();if(d&&d.length){local=d;break;}}}catch(_){}}
     let data=window.__ciVBData||local;if(window.__ciVBData&&local){const byT=new Map(local.map(x=>[x.title,x.img]));data=window.__ciVBData.map(x=>x.img?x:{...x,img:byT.get(x.title)||''});}
     if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.prepend(vb);}
-    vb.style.display='';if(box.firstElementChild!==vb)box.prepend(vb);   /* Scott 1 Jan 2027: vision board at the top of the Citadel cards (above TO DO LIST) */
+    vb.style.display='';if(box.firstElementChild!==vb)box.prepend(vb);
+    /* Scott 1 Jan 2027: one quote from the Admin QUOTE LIBRARY (100 quotes) under the vision board — a new one each day. */
+    try{if(!window.__ciQLAt||Date.now()-window.__ciQLAt>600000){window.__ciQLAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/content_blocks?select=body&slug=eq.quote-library').then(rows=>{try{const a=JSON.parse((rows&&rows[0]&&rows[0].body)||'[]');if(Array.isArray(a))window.__ciQL=a.filter(q=>q&&q.quote);}catch(_){}}).catch(()=>{});}
+     const ql=window.__ciQL||[];let qd=vb.nextElementSibling&&vb.nextElementSibling.hasAttribute('data-vb-quote')?vb.nextElementSibling:null;
+     if(ql.length){const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/86400000),q=ql[day%ql.length],qk=q.quote+'|'+(q.author||'');
+      if(!qd){qd=rd.createElement('div');qd.setAttribute('data-vb-quote','');qd.style.cssText='margin:-6px 0 18px;padding:20px 24px;background:#fff;border-radius:12px;box-sizing:border-box;text-align:center;color:#171717';vb.after(qd);}
+      qd.style.display='';if(qd.__k!==qk){qd.__k=qk;const e=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+       qd.innerHTML='<div style="font:italic 500 20px/1.45 Georgia,\'Times New Roman\',serif">“'+e(q.quote)+'”</div>'+(q.author?'<div style="margin-top:10px;font:700 12px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#666">— '+e(q.author)+'</div>':'');}}
+     else if(qd)qd.style.display='none';}catch(_){}   /* Scott 1 Jan 2027: vision board at the top of the Citadel cards (above TO DO LIST) */
     const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
      const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
      const rot=[-4,3,-2,4,-3,2,-5,3,-1,4];
