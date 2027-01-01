@@ -133,6 +133,11 @@ export function taskNoteSave(source) {
   // The same task appears in My Actions, Both, and the all-tasks list. Refresh
   // its other editors without overwriting a note that is still being typed.
   if (!existing) editor.querySelector('textarea').value = '';
+  // Scott 1 Jan 2027: after adding a note, close the writing box (the saved note shows on the card).
+  if (!existing && source.tagName === 'BUTTON') {
+    const panel = editor.closest('.task-note-panel');
+    if (panel) { panel.classList.remove('is-open'); panel.inert = true; panel.setAttribute('aria-hidden', 'true'); status.textContent = ''; }
+  }
   document.querySelectorAll('.task-note-editor[data-note-id]').forEach(other => {
     if (other === editor || other.dataset.noteId !== editor.dataset.noteId || other.dataset.taskKey !== key || other.dataset.dirty === 'true') return;
     other.querySelector('textarea').value = text;
