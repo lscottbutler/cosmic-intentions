@@ -845,7 +845,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const idx=Math.max(0,goals.indexOf(title));
   // EDIT: the goal-wording editors live on My Thoughts (#thoughtGoalEditors).
   // Scott 22 Nov 2026: a goal's TO DO opens its Goal Page (to-dos with notes + journal shown).
-  const feature={edit:'thoughts',viz:'visualization',todo:'goal-workspace',open:'action-plan'}[act];if(!feature)return;
+  const feature={edit:'thoughts',viz:'visualization',todo:'goal-workspace',open:'action-plan',recap:'action-plan'}[act];if(!feature)return;
   // Scroll the outer page to an element that sits inside nested frames.
   const outerScroll=el=>{try{let y=el.getBoundingClientRect().top,win=el.ownerDocument.defaultView;while(win&&win!==window){const fe=win.frameElement;if(!fe)break;y+=fe.getBoundingClientRect().top;win=fe.ownerDocument.defaultView;}window.scrollBy({top:y-120,behavior:'auto'});}catch(_){}};
   // The shell resets scroll while a page settles, so repeat the jump a few times.
@@ -857,7 +857,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    try{
     // Match by the goal's words, not its position: lists in different frames can be ordered differently.
     const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim(),want=norm(title);
-    if(act==='open'&&pg==='page-myroadmap'&&typeof w.ciOpenGoalPage==='function'&&w.document.querySelector('#page-myroadmap .wgoal')){await new Promise(r=>setTimeout(r,400));const hit=[...w.document.querySelectorAll('#page-myroadmap .wgoal[data-goal-idx]')].find(g=>norm(g.querySelector('summary')?.textContent).includes(want.slice(0,60)));w.ciOpenGoalPage(hit?+hit.dataset.goalIdx:idx);const bar=w.document.getElementById('ciGoalPageBar');if(bar)outerScrollTwice(bar);return;}
+    if((act==='open'||act==='recap')&&pg==='page-myroadmap'&&typeof w.ciOpenGoalPage==='function'&&w.document.querySelector('#page-myroadmap .wgoal')){await new Promise(r=>setTimeout(r,400));const hit=[...w.document.querySelectorAll('#page-myroadmap .wgoal[data-goal-idx]')].find(g=>norm(g.querySelector('summary')?.textContent).includes(want.slice(0,60)));const gi=hit?+hit.dataset.goalIdx:idx;w.ciOpenGoalPage(gi);const bar=w.document.getElementById('ciGoalPageBar');if(bar)outerScrollTwice(bar);if(act==='recap'&&typeof w.ciWeeklyRecap==='function')setTimeout(()=>w.ciWeeklyRecap(gi),600);return;}
     if(act==='edit'&&pg==='page-notes'){const ta=[...w.document.querySelectorAll('[id^="thought-goal-"]')].find(x=>norm(x.value)===want)||w.document.getElementById('thought-goal-'+idx);if(ta){await new Promise(r=>setTimeout(r,400));outerScrollTwice(ta);ta.focus({preventScroll:true});const box=ta.parentElement;box.style.outline='4px solid #1e90ff';setTimeout(()=>box.style.outline='',3000);return;}}
     if(act==='viz'&&pg==='page-vizlibrary'&&typeof w.vizLibToggle==='function'&&w.document.querySelector('[id^="vizLibPanel-"]')){await new Promise(r=>setTimeout(r,400));const pp=[...w.document.querySelectorAll('[id^="vizLibPanel-"]')].find(x=>norm(x.previousElementSibling?.textContent).includes(want.slice(0,60)));const vi=pp?+pp.id.replace('vizLibPanel-',''):idx;const p=w.document.getElementById('vizLibPanel-'+vi);if(p.style.display==='none')w.vizLibToggle(vi);outerScrollTwice(p.previousElementSibling||p);return;}
     if(act==='todo'&&pg==='page-goalworkspace'){const key=title.slice(0,40).toLowerCase();const g=[...w.document.querySelectorAll('#page-goalworkspace section[data-workspace-goal]')].find(d=>(d.querySelector(':scope > h3')?.textContent||'').toLowerCase().includes(key));if(g){await new Promise(r=>setTimeout(r,400));const ch=g.querySelector('.todo-goal-chevron');if(ch&&ch.getAttribute('aria-expanded')!=='true')ch.click();outerScrollTwice(g);return;}}
@@ -1209,7 +1209,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     Saved on this device (localStorage ci_opt_*). Perfect Day off hides only THE PERFECT DAY paragraph; Stats off hides PROGRESS REPORT;
     AI off blocks every AI request (shared/api.js). */
  try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
+  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_weeklyreview','WEEKLY REVIEW'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
   const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
   if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');{const off=current==='home'&&!isOn('ci_opt_perfectday');rd.querySelectorAll('[data-pd-badge]').forEach(x=>{x.style.marginTop=off?'-28px':'';x.style.pointerEvents='none';x.lastElementChild&&(x.lastElementChild.style.pointerEvents='auto');});}
@@ -1268,6 +1268,25 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
+ /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
+  let wr=box&&box.querySelector('[data-card-weekly]');let off=null;try{off=localStorage.getItem('ci_opt_weeklyreview');}catch(_){}
+  if(box&&todo){
+   if(current!=='home'||off==='0'){if(wr)wr.style.display='none';}
+   else{const data=window.__ciGTData;
+    if(!wr){wr=rd.createElement('div');wr.dataset.cardWeekly='';wr.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';}
+    if(todo.nextElementSibling!==wr)todo.after(wr);wr.style.display='';
+    let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
+    const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));const since=mon.getTime();
+    const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=since);
+    const key=JSON.stringify([since,wk.length,(data||[]).map(g=>g.title)]);
+    if(wr.__k!==key){wr.__k=key;
+     const esc=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+     const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']];
+     const rows=(data||[]).map((g,i)=>{const n=wk.filter(x=>x.goal===g.title).length,c=GC[i%11];
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee"><span style="flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 14px/1 Arial,sans-serif">'+(i+1)+'</span><span style="flex:1;font:700 15px/1.3 Arial,sans-serif">'+esc(g.title)+'</span><span style="color:#777;font:600 13px Arial,sans-serif;white-space:nowrap">'+n+' done</span><button type="button" data-wr-go="'+i+'" style="border:0;border-radius:999px;background:#000;color:#fff!important;-webkit-text-fill-color:#fff;padding:7px 12px;font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">RECAP →</button></div>';}).join('');
+     wr.innerHTML=window.ciTiles('WEEKLY REVIEW')+'<div style="margin:10px 0 12px;font:15px/1.45 Arial,sans-serif;color:#444">Week of '+mon.toLocaleDateString(undefined,{month:'long',day:'numeric'})+' · <b style="color:#171717">'+wk.length+'</b> goal to-do'+(wk.length===1?'':'s')+' done this week. Pick a goal to look back and set next week\'s focus.</div>'+(rows||'<div style="color:#888">Loading goals…</div>');
+     wr.querySelectorAll('[data-wr-go]').forEach(b=>b.onclick=()=>{const g=(data||[])[+b.dataset.wrGo];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('recap',g.title,data.map(x=>x.title));});}}}}catch(_){}
  /* Scott 1 Jan 2027: MY VISION BOARD — collage of the goal images at the bottom of the Citadel (MY OPTIONS → VISION BOARD). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
