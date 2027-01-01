@@ -1209,7 +1209,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     Saved on this device (localStorage ci_opt_*). Perfect Day off hides only THE PERFECT DAY paragraph; Stats off hides PROGRESS REPORT;
     AI off blocks every AI request (shared/api.js). */
  try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
+  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
   const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
   if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');{const off=current==='home'&&!isOn('ci_opt_perfectday');rd.querySelectorAll('[data-pd-badge]').forEach(x=>{x.style.marginTop=off?'-28px':'';x.style.pointerEvents='none';x.lastElementChild&&(x.lastElementChild.style.pointerEvents='auto');});}
@@ -1242,6 +1242,23 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
    c.innerHTML=window.ciTiles('TO DO LIST')+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+ /* Scott 1 Jan 2027: MY VISION BOARD — collage of the goal images at the bottom of the Citadel (MY OPTIONS → VISION BOARD). */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
+   if(!on){if(vb)vb.style.display='none';}
+   else{let data=null;for(const w of [rd.defaultView,headerNoteFrame&&headerNoteFrame.contentWindow,frame&&frame.contentWindow]){try{if(w&&typeof w.ciVisionBoardData==='function'){const d=w.ciVisionBoardData();if(d&&d.length){data=d;break;}}}catch(_){}}
+    if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.append(vb);}
+    vb.style.display='';if(box.lastElementChild!==vb)box.append(vb);
+    const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
+     const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+     const rot=[-4,3,-2,4,-3,2,-5,3,-1,4];
+     const items=(data||[]).map((g,n)=>{const big=n<2,w=big?'46%':'31%',r=rot[n%rot.length],ml=n%3?'-3%':'0';
+      const inner=g.img?'<img src="'+esc(g.img)+'" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:#eee">':'<div style="display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:2px dashed #c9ccd1;border-radius:2px;color:#777;font:700 12px/1.3 Arial,sans-serif;text-align:center;padding:8px;box-sizing:border-box">+ ADD AN IMAGE</div>';
+      return '<button type="button" data-vb-goal="'+g.i+'" data-vb-title="'+esc(g.title)+'" title="'+esc(g.title)+'" style="position:relative;flex:0 0 '+w+';margin:0 0 -10px '+ml+';padding:8px 8px 10px;background:#fff;border:0;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.22);transform:rotate('+r+'deg);cursor:pointer;z-index:'+(20-n)+';transition:transform .2s,box-shadow .2s">'+inner+'<span data-vb-cap hidden style="position:absolute;left:8px;right:8px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font:600 12px/1.3 Arial,sans-serif;padding:6px 8px;border-radius:2px;text-align:left">'+esc(g.title)+'<br><span style="opacity:.75;font-weight:400">Tap again to open</span></span></button>';}).join('');
+     vb.innerHTML=window.ciTiles('MY VISION BOARD')+(items?'<div data-vb-board style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 0;padding:14px 4px 10px">'+items+'</div>':'<p style="margin:14px 0 0;font:15px/1.5 Arial,sans-serif;color:#555">Add an image to each goal and it shows up here.</p>');
+     vb.onclick=e=>{const b=e.target.closest('[data-vb-goal]');if(!b)return;const cap=b.querySelector('[data-vb-cap]');
+      if(cap.hidden){vb.querySelectorAll('[data-vb-cap]').forEach(c=>c.hidden=true);vb.querySelectorAll('[data-vb-goal]').forEach(x=>{x.style.zIndex=x.__z||x.style.zIndex;});b.__z=b.__z||b.style.zIndex;b.style.zIndex=99;cap.hidden=false;return;}
+      const titles=(data||[]).map(x=>x.title);if(typeof window.ciGoalAction==='function')window.ciGoalAction('open',b.dataset.vbTitle,titles);else if(window.__ciOpenFeature)window.__ciOpenFeature('goals');};}}}}catch(_){}
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;

@@ -2517,6 +2517,9 @@ function sanitizeImageSrc(src) {
     .toLowerCase();
 }
 
+// Scott 1 Jan 2027: goal images for the Citadel DIGITAL VISION BOARD (in EDIT MY GOALS order).
+if (typeof window !== 'undefined') window.ciVisionBoardData = () => (intentions || []).map((g, i) => ({ i, title: g.title || '', img: g.imageUrl && !String(g.imageUrl).startsWith('data:') ? g.imageUrl : (g.imageUrl || '') }));
+
 function getArsenalImageUrls() {
   const urls = (intentions || []).map(i => i.imageUrl).filter(Boolean);
   return urls.length ? urls : null;
