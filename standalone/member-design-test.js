@@ -2,7 +2,7 @@
    No service calls, account writes, analytics or invented save/progress states.
    Session storage contains only the last public feature identifier. */
 /* Scott 24 Nov 2026: card headings use the same letter tiles as the CITADEL title (dark grey / black per letter). */
-window.ciTiles=function(t,px){px=px||20;let i=0;return '<span style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
+window.ciTiles=function(t,px){px=px||20;let i=0;return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
 /* Scott 8 Dec 2026: the big five card titles use the same round icons as "WHAT DO YOU WANT TO DO?" (copied from #quick-nav). */
 window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABITS:'daily-habits',GOALS:'goals',GRATITUDE:'new-gratitude'}[k];let inner='',ring='#1e5fae';
  if(key){const b=document.querySelector('#quick-nav [data-quick-nav="'+key+'"]');const sv=b&&b.querySelector('svg');if(!sv)return '';inner=sv.innerHTML;ring=(b.getAttribute('style')||'').replace(/.*--ring:\s*([^;]+).*/,'$1')||ring;}
@@ -1341,6 +1341,21 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      vb.onclick=e=>{const b=e.target.closest('[data-vb-goal]');if(!b)return;const cap=b.querySelector('[data-vb-cap]');
       if(cap.hidden){vb.querySelectorAll('[data-vb-cap]').forEach(c=>c.hidden=true);vb.querySelectorAll('[data-vb-goal]').forEach(x=>{x.style.zIndex=x.__z||x.style.zIndex;});b.__z=b.__z||b.style.zIndex;b.style.zIndex=99;cap.hidden=false;return;}
       const titles=(data||[]).map(x=>x.title);if(typeof window.ciGoalAction==='function')window.ciGoalAction('open',b.dataset.vbTitle,titles);else if(window.__ciOpenFeature)window.__ciOpenFeature('goals');};}}}}catch(_){}
+ /* Scott 1 Jan 2027: every Citadel card title gets a chevron on its left — tap to fold the card; remembered on this device. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box&&current==='home'){if(!rd.getElementById('ci-fold-css')){const st=rd.createElement('style');st.id='ci-fold-css';st.textContent='[data-ci-fold]{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 8px 0 -4px;padding:0;border:0;background:none;cursor:pointer;color:#171717;vertical-align:middle;flex:0 0 auto}[data-ci-fold] svg{transition:transform .2s}[data-ci-fold][aria-expanded="false"] svg{transform:rotate(-90deg)}';rd.head.appendChild(st);}
+   [...box.children].forEach(card=>{const t=[...card.querySelectorAll('[data-ci-tiles]')].find(x=>!x.closest('summary')&&!x.closest('[data-card-todo] [data-goal-todos]'));if(!t)return;
+    const name=t.getAttribute('data-ci-tiles');let btn=t.previousElementSibling&&t.previousElementSibling.hasAttribute('data-ci-fold')?t.previousElementSibling:null;
+    const k='ci_fold_'+name.replace(/\W+/g,'_');let closed=false;try{closed=localStorage.getItem(k)==='1';}catch(_){}
+    if(!btn){btn=rd.createElement('button');btn.type='button';btn.setAttribute('data-ci-fold','');btn.setAttribute('aria-label','Show or hide '+name);
+     btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+     btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();let c=false;try{c=localStorage.getItem(k)==='1';localStorage.setItem(k,c?'0':'1');}catch(_){}btn.__apply&&btn.__apply(!c);});
+     t.before(btn);
+}
+    btn.__apply=c=>{btn.setAttribute('aria-expanded',String(!c));let top=t;while(top.parentElement&&top.parentElement!==card)top=top.parentElement;
+     [...card.children].forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
+     let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
+    btn.__apply(closed);});}}catch(_){}
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;
