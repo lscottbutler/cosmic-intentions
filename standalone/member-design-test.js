@@ -1387,6 +1387,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      if(!row.hasAttribute('data-ci-trail-row')){const w=rd.createElement('div');w.setAttribute('data-ci-trail-row','');w.style.cssText='display:flex;align-items:center;flex:1 1 auto;min-width:0;transition:justify-content .3s';btn.before(w);w.append(btn,t);row=w;}
      const al=AL[k%4];card.dataset.ciTrail=al;if(row.style.justifyContent!==al)row.style.justifyContent=al;
      if(row.parentElement===card)row.style.width='100%';
+     /* titles that live inside a button/link (MEDITATION, GOALS, GRATITUDE…) — stretch that button so the title can sway too */
+     const pe=row.parentElement;if(pe&&pe!==card&&(pe.tagName==='BUTTON'||pe.tagName==='A')){row.style.width='100%';pe.style.display='flex';pe.style.textAlign='inherit';
+      if(getComputedStyle(pe.parentElement).display.includes('flex'))pe.style.flex='1 1 auto';else pe.style.width='100%';}
      const r=btn.getBoundingClientRect();pts.push([r.left+r.width/2-bR.left,r.top+r.height/2-bR.top]);k++;
      /* gentle drift-in from the title's side */
      if(!rm&&!card.dataset.ciShown){const top=fr.getBoundingClientRect().top+card.getBoundingClientRect().top;
