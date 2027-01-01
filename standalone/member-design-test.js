@@ -1259,8 +1259,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
        window.__ciVBFilling=false;if(changed){window.__ciVBData=out.slice();}})();}}).catch(()=>{});}
     let local=null;for(const w of [rd.defaultView,headerNoteFrame&&headerNoteFrame.contentWindow,frame&&frame.contentWindow]){try{if(w&&typeof w.ciVisionBoardData==='function'){const d=w.ciVisionBoardData();if(d&&d.length){local=d;break;}}}catch(_){}}
     let data=window.__ciVBData||local;if(window.__ciVBData&&local){const byT=new Map(local.map(x=>[x.title,x.img]));data=window.__ciVBData.map(x=>x.img?x:{...x,img:byT.get(x.title)||''});}
-    if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.append(vb);}
-    vb.style.display='';if(box.lastElementChild!==vb)box.append(vb);
+    if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.prepend(vb);}
+    vb.style.display='';if(box.firstElementChild!==vb)box.prepend(vb);   /* Scott 1 Jan 2027: vision board at the top of the Citadel cards (above TO DO LIST) */
     const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
      const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
      const rot=[-4,3,-2,4,-3,2,-5,3,-1,4];
