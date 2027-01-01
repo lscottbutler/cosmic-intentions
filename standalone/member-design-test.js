@@ -1322,8 +1322,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
         /* Scott 1 Jan 2027: quote inside the Entrepreneur Library title card (text removed from the art) — replaced the blue bubble. */
         +'<div data-qcard style="position:relative;max-width:520px;margin:34px auto 0;aspect-ratio:16/9;background:url(/images/entrepreneur-library/quote-card-blank.webp) center/cover no-repeat;border-radius:6px;overflow:hidden">'
         +'<div data-qcard-txt style="position:absolute;left:15%;right:15%;top:19%;bottom:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#333;font:700 20px/1.2 \'Arial Narrow\',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase">'
-        +'<div>'+e(q.quote)+'</div>'+(q.author?'<div style="margin-top:6px;font-size:.62em;letter-spacing:.14em;color:#0b8aab">— '+e(q.author)+'</div>':'')+'</div></div>';
-       const fit=()=>{const t=qd.querySelector('[data-qcard-txt]');if(!t||!t.clientHeight)return;let f=22;t.style.fontSize=f+'px';while(f>9&&(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)){f-=1;t.style.fontSize=f+'px';}};
+        +'<div>'+e(q.quote)+'</div>'+(q.author?'<div style="margin-top:6px;font-size:.62em;letter-spacing:.14em;color:#0b8aab">— '+e(q.author)+'</div>':'')+'</div></div>'
+        /* Scott 1 Jan 2027: SAMPLE 3 — same quote on the red blob. */
+        +'<div data-qblob style="position:relative;max-width:480px;margin:34px auto 0;aspect-ratio:670/455">'
+        +'<svg viewBox="0 0 670 455" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path fill="#BE1504" d="M150 8 C240 -4 330 10 420 4 C520 -2 600 6 640 60 C675 110 672 200 668 270 C664 340 650 390 560 412 C470 432 360 460 230 452 C120 446 40 420 14 340 C-6 270 -2 150 26 90 C52 36 90 16 150 8 Z"/></svg>'
+        +'<div data-qblob-txt style="position:absolute;left:13%;right:13%;top:16%;bottom:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font:800 22px/1.3 Arial,sans-serif">'
+        +'<div>'+e(q.quote)+'</div>'+(q.author?'<div style="margin-top:10px;font:600 .62em/1.2 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.9">— '+e(q.author)+'</div>':'')+'</div></div>';
+       const fit=()=>{qd.querySelectorAll('[data-qcard-txt],[data-qblob-txt]').forEach(t=>{if(!t.clientHeight)return;let f=t.hasAttribute('data-qblob-txt')?26:22;t.style.fontSize=f+'px';while(f>9&&(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)){f-=1;t.style.fontSize=f+'px';}});};
        fit();setTimeout(fit,300);}}
      else if(qd)qd.style.display='none';}catch(_){}   /* Scott 1 Jan 2027: vision board at the top of the Citadel cards (above TO DO LIST) */
     const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
