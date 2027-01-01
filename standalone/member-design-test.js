@@ -1343,12 +1343,12 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
       const titles=(data||[]).map(x=>x.title);if(typeof window.ciGoalAction==='function')window.ciGoalAction('open',b.dataset.vbTitle,titles);else if(window.__ciOpenFeature)window.__ciOpenFeature('goals');};}}}}catch(_){}
  /* Scott 1 Jan 2027: every Citadel card title gets a chevron on its left — tap to fold the card; remembered on this device. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
-  if(box&&current==='home'){if(!rd.getElementById('ci-fold-css')){const st=rd.createElement('style');st.id='ci-fold-css';st.textContent='[data-ci-fold]{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 8px 0 -4px;padding:0;border:0;background:none;cursor:pointer;color:#171717;vertical-align:middle;flex:0 0 auto}[data-ci-fold] svg{transition:transform .2s}[data-ci-fold][aria-expanded="false"] svg{transform:rotate(-90deg)}';rd.head.appendChild(st);}
+  if(box&&current==='home'){if(!rd.getElementById('ci-fold-css')){const st=rd.createElement('style');st.id='ci-fold-css';st.textContent='[data-ci-fold]{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 10px 0 0;padding:0;border:0;border-radius:50%;background:#000!important;cursor:pointer;color:#fff!important;position:relative;top:-4px;vertical-align:middle;flex:0 0 auto}[data-ci-fold] svg{transition:transform .2s}[data-ci-fold][aria-expanded="false"] svg{transform:rotate(-90deg)}';rd.head.appendChild(st);}
    [...box.children].forEach(card=>{const t=[...card.querySelectorAll('[data-ci-tiles]')].find(x=>!x.closest('summary')&&!x.closest('[data-card-todo] [data-goal-todos]'));if(!t)return;
     const name=t.getAttribute('data-ci-tiles');let btn=t.previousElementSibling&&t.previousElementSibling.hasAttribute('data-ci-fold')?t.previousElementSibling:null;
     const k='ci_fold_'+name.replace(/\W+/g,'_');let closed=false;try{closed=localStorage.getItem(k)==='1';}catch(_){}
     if(!btn){btn=rd.createElement('button');btn.type='button';btn.setAttribute('data-ci-fold','');btn.setAttribute('aria-label','Show or hide '+name);
-     btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+     btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
      btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();let c=false;try{c=localStorage.getItem(k)==='1';localStorage.setItem(k,c?'0':'1');}catch(_){}btn.__apply&&btn.__apply(!c);});
      t.before(btn);
 }
