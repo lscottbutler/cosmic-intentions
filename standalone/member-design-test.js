@@ -1246,7 +1246,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
    if(!on){if(vb)vb.style.display='none';}
-   else{let data=null;for(const w of [rd.defaultView,headerNoteFrame&&headerNoteFrame.contentWindow,frame&&frame.contentWindow]){try{if(w&&typeof w.ciVisionBoardData==='function'){const d=w.ciVisionBoardData();if(d&&d.length){data=d;break;}}}catch(_){}}
+   else{
+    /* Goals come straight from the account (EDIT MY GOALS order); images saved on this device fill any gaps. */
+    if(!window.__ciVBAt||Date.now()-window.__ciVBAt>60000){window.__ciVBAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/intentions?select=id,title,image_url,position&order=position.asc').then(async rows=>{if(!Array.isArray(rows))return;
+      const out=await Promise.all(rows.map(async(r,i)=>{let img=r.image_url||'';const m=img.startsWith('storage://vision-images/')?img.slice(24):'';if(m){const sg=await window.ciSupaFetch('/storage/v1/object/sign/vision-images/'+m.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:{expiresIn:21600}});img=sg&&(sg.signedURL||sg.signedUrl)?window.ciSupaBase+'/storage/v1'+(sg.signedURL||sg.signedUrl):'';}else if(img.startsWith('data:'))img='';return{i,title:r.title||'',img};}));
+      window.__ciVBData=out;}).catch(()=>{});}
+    let local=null;for(const w of [rd.defaultView,headerNoteFrame&&headerNoteFrame.contentWindow,frame&&frame.contentWindow]){try{if(w&&typeof w.ciVisionBoardData==='function'){const d=w.ciVisionBoardData();if(d&&d.length){local=d;break;}}}catch(_){}}
+    let data=window.__ciVBData||local;if(window.__ciVBData&&local){const byT=new Map(local.map(x=>[x.title,x.img]));data=window.__ciVBData.map(x=>x.img?x:{...x,img:byT.get(x.title)||''});}
     if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.append(vb);}
     vb.style.display='';if(box.lastElementChild!==vb)box.append(vb);
     const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
