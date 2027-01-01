@@ -1371,6 +1371,26 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      [...card.children].forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
     btn.__apply(closed);});}}catch(_){}
+ /* Scott 1 Jan 2027: every Citadel card sits inside a trough frame — coloured band on top holds the plain title,
+    same colour down the sides and along the bottom, light-blue inner line, content on white. Each card its own band colour. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){const home=current==='home';
+   if(!rd.getElementById('ci-trough-css')){const st=rd.createElement('style');st.id='ci-trough-css';st.textContent='[data-ci-band] [data-ci-fold]{background:#fff!important;top:0!important;width:min(26px,6vw);height:min(26px,6vw);margin-right:10px}[data-ci-band] [data-ci-fold] polyline{stroke:var(--band,#003664)}[data-ci-band] [data-ci-fold] svg{width:70%;height:70%}[data-ci-plain]{color:#fff!important;font:600 min(17px,3.5vw)/1.2 Roboto,Arial,sans-serif!important;letter-spacing:min(.22em,.6vw)!important;text-transform:uppercase;white-space:nowrap;display:inline-block!important;background:none!important}';rd.head.appendChild(st);}
+   const COL=['#0e5e6f','#1f5c3a','#5a2a5e','#8a3b12','#1c4f6e','#6b1f2a','#3d4a1c','#2b2b5c','#7a5a12','#1e5a5a'];let n=0;
+   [...box.children].forEach(card=>{if(card.hasAttribute('data-card-todo')){n++;return;}
+    const t=[...card.querySelectorAll('[data-ci-tiles]')].find(x=>!x.closest('summary'));
+    if(!t){return;}
+    const col=COL[n++%COL.length];
+    if(!home){return;}
+    /* plain title text */
+    if(!t.hasAttribute('data-ci-plain')){t.setAttribute('data-ci-plain','');t.textContent=t.getAttribute('data-ci-tiles');t.removeAttribute('style');}
+    if(t.parentElement===card){const w=rd.createElement('div');const fb=t.previousElementSibling&&t.previousElementSibling.hasAttribute('data-ci-fold')?t.previousElementSibling:null;t.before(w);if(fb)w.append(fb);w.append(t);}
+    let top=t;while(top.parentElement&&top.parentElement!==card)top=top.parentElement;
+    if(card.dataset.ciFramed!==col){card.dataset.ciFramed=col;
+     card.style.setProperty('--band',col);card.style.background='#fff';card.style.border='12px solid '+col;card.style.borderTop='0';card.style.borderRadius='4px';card.style.padding='0 20px 14px';card.style.boxShadow='inset 0 0 0 4px #12a0dc';}
+    if(!top.hasAttribute('data-ci-band')||top.style.background!==col){top.setAttribute('data-ci-band','');
+     Object.assign(top.style,{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',background:col,margin:'0 -20px 14px',padding:'10px 14px',minHeight:'54px',boxSizing:'border-box',borderBottom:'4px solid #12a0dc',width:'calc(100% + 40px)',borderRadius:'0',textAlign:'center'});}
+   });}}catch(_){}
  /* Scott 1 Jan 2027: THE PATH (swaying titles + winding trail + drift-in) removed the same day — titles back to left-aligned letter tiles. */
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
