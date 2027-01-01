@@ -1289,9 +1289,15 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     try{if(!window.__ciQLAt||Date.now()-window.__ciQLAt>600000){window.__ciQLAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/content_blocks?select=body&slug=eq.quote-library').then(rows=>{try{const a=JSON.parse((rows&&rows[0]&&rows[0].body)||'[]');if(Array.isArray(a))window.__ciQL=a.filter(q=>q&&q.quote);}catch(_){}}).catch(()=>{});}
      const ql=window.__ciQL||[];let qd=vb.nextElementSibling&&vb.nextElementSibling.hasAttribute('data-vb-quote')?vb.nextElementSibling:null;
      if(ql.length){const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/86400000),q=ql[day%ql.length],qk=q.quote+'|'+(q.author||'');
-      if(!qd){qd=rd.createElement('div');qd.setAttribute('data-vb-quote','');qd.style.cssText='margin:-6px 0 18px;padding:20px 24px;background:#fff;border-radius:12px;box-sizing:border-box;text-align:center;color:#171717';vb.after(qd);}
+      if(!qd){qd=rd.createElement('div');qd.setAttribute('data-vb-quote','');qd.style.cssText='margin:-6px 0 18px;padding:22px 20px 18px;background:#fff;border-radius:12px;box-sizing:border-box;color:#171717';vb.after(qd);}
       qd.style.display='';if(qd.__k!==qk){qd.__k=qk;const e=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-       qd.innerHTML='<div style="font:italic 500 20px/1.45 Georgia,\'Times New Roman\',serif">“'+e(q.quote)+'”</div>'+(q.author?'<div style="margin-top:10px;font:700 12px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#666">— '+e(q.author)+'</div>':'');}}
+       /* Scott 1 Jan 2027: quote sits in the CI 05 sky-blue speech bubble. */
+       qd.innerHTML='<div style="position:relative;max-width:560px;margin:0 auto 14px;background:#4a9fdc;border-radius:22px;padding:46px 44px 40px;text-align:left;color:#fff;box-sizing:border-box">'
+        +'<span aria-hidden="true" style="position:absolute;left:20px;top:6px;font:900 64px/1 Georgia,serif;color:#fff">“</span>'
+        +'<span aria-hidden="true" style="position:absolute;right:22px;bottom:-14px;font:900 64px/1 Georgia,serif;color:#fff">”</span>'
+        +'<div style="font:italic 800 20px/1.4 Arial,sans-serif">'+e(q.quote)+'</div>'
+        +(q.author?'<div style="margin-top:8px;font:400 18px/1.3 Arial,sans-serif">— '+e(q.author)+'</div>':'')
+        +'<span aria-hidden="true" style="position:absolute;right:38px;bottom:-14px;width:0;height:0;border-left:22px solid transparent;border-top:16px solid #4a9fdc"></span></div>';}}
      else if(qd)qd.style.display='none';}catch(_){}   /* Scott 1 Jan 2027: vision board at the top of the Citadel cards (above TO DO LIST) */
     const key=JSON.stringify(data||[]);if(vb.__k!==key){vb.__k=key;
      const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
