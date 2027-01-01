@@ -4,7 +4,7 @@
 /* Scott 24 Nov 2026: card headings use the same letter tiles as the CITADEL title (dark grey / black per letter). */
 /* Scott 1 Jan 2027: alternative title style — plain white title on a narrow red blob (MY OPTIONS → BLOB TITLES). */
 window.ciBlobBg="url('data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 455" preserveAspectRatio="none"><path fill="#BE1504" d="M150 8 C240 -4 330 10 420 4 C520 -2 600 6 640 60 C675 110 672 200 668 270 C664 340 650 390 560 412 C470 432 360 460 230 452 C120 446 40 420 14 340 C-6 270 -2 150 26 90 C52 36 90 16 150 8 Z"/></svg>')+"')";
-window.ciTiles=function(t,px){px=px||20;let i=0;let blob=false;try{blob=localStorage.getItem('ci_opt_blobtitles')==='1';}catch(_){}
+window.ciTiles=function(t,px){px=px||20;let i=0;let blob=false;try{localStorage.removeItem('ci_opt_blobtitles');}catch(_){}
  if(blob)return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" data-ci-blob style="display:inline-block;padding:10px 26px 11px;background:'+window.ciBlobBg+' center/100% 100% no-repeat;color:#fff;font:800 '+Math.round(px*.85)+'px/1.15 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:normal">'+String(t).replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>';
  return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
 /* Scott 8 Dec 2026: the big five card titles use the same round icons as "WHAT DO YOU WANT TO DO?" (copied from #quick-nav). */
@@ -1213,7 +1213,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     Saved on this device (localStorage ci_opt_*). Perfect Day off hides only THE PERFECT DAY paragraph; Stats off hides PROGRESS REPORT;
     AI off blocks every AI request (shared/api.js). */
  try{const LSg=k=>{try{return localStorage.getItem(k)}catch(_){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_weeklyreview','WEEKLY REVIEW'],['ci_opt_blobtitles','BLOB TITLES'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
+  const OPTS=[['ci_opt_perfectday','PERFECT DAY'],['ci_opt_visionboard','VISION BOARD'],['ci_opt_weeklyreview','WEEKLY REVIEW'],['ci_opt_stats','STATS']];try{localStorage.removeItem('ci_ai_off')}catch(_){}/* Scott 8 Dec 2026: AI switch removed from MY OPTIONS — clear any old OFF so AI isn't stuck off */
   const isOn=k=>k==='ci_ai_off'?LSg(k)!=='1':k==='ci_opt_blobtitles'?LSg(k)==='1':LSg(k)!=='0';
   const rd=document.getElementById('ci-review-frame')?.contentDocument;
   if(rd){rd.querySelectorAll('[data-pd-text]').forEach(x=>x.style.display=(current==='home'&&!isOn('ci_opt_perfectday'))?'none':'');{const off=current==='home'&&!isOn('ci_opt_perfectday');rd.querySelectorAll('[data-pd-badge]').forEach(x=>{x.style.marginTop=off?'-28px':'';x.style.pointerEvents='none';x.lastElementChild&&(x.lastElementChild.style.pointerEvents='auto');});}
@@ -1366,43 +1366,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      [...card.children].forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
     btn.__apply(closed);});}}catch(_){}
- /* Scott 1 Jan 2027: THE PATH — card titles sway left → centre → right → centre down the Citadel, joined by a soft dotted
-    winding trail through the black chevron circles (the waypoints); cards drift in gently from their side as you scroll. */
- try{const fr=document.getElementById('ci-review-frame'),rd=fr&&fr.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
-  if(box){const on=current==='home';const rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   let svg=box.querySelector(':scope > svg[data-ci-trail]');
-   if(!on){if(svg)svg.style.display='none';}
-   else{
-    if(getComputedStyle(box).position==='static')box.style.position='relative';
-    if(!svg){svg=rd.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('data-ci-trail','');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0;overflow:visible';box.prepend(svg);}
-    svg.style.display='';
-    if(!window.__ciTrailScroll){window.__ciTrailScroll=1;window.addEventListener('scroll',()=>{try{const f=document.getElementById('ci-review-frame'),b=f.contentDocument.getElementById('ci-my-focus');const ft=f.getBoundingClientRect().top;b.querySelectorAll('[data-ci-arm]:not([data-ci-shown])').forEach(c=>{if(ft+c.getBoundingClientRect().top<window.innerHeight*0.92){c.dataset.ciShown='1';c.style.opacity='1';c.style.transform='none';}});}catch(_){}},{passive:true});}
-    const AL=['flex-start','center','flex-end','center'];let k=0;const pts=[];const bR=box.getBoundingClientRect();
-    [...box.children].forEach(card=>{if(card===svg)return;
-     if(getComputedStyle(card).position==='static')card.style.position='relative';if(!card.style.zIndex)card.style.zIndex='1';
-     const bg=getComputedStyle(card).backgroundColor;if(bg==='rgb(255, 255, 255)')card.style.backgroundColor='transparent';
-     if(card.style.display==='none'||!card.offsetHeight)return;
-     const btn=card.querySelector('[data-ci-fold]');if(!btn)return;const t=btn.nextElementSibling;if(!t)return;
-     let row=btn.parentElement;
-     if(!row.hasAttribute('data-ci-trail-row')){const w=rd.createElement('div');w.setAttribute('data-ci-trail-row','');w.style.cssText='display:flex;align-items:center;flex:1 1 auto;min-width:0;transition:justify-content .3s';btn.before(w);w.append(btn,t);row=w;}
-     const al=AL[k%4];card.dataset.ciTrail=al;if(row.style.justifyContent!==al)row.style.justifyContent=al;
-     if(row.parentElement===card)row.style.width='100%';
-     /* titles that live inside a button/link (MEDITATION, GOALS, GRATITUDE…) — stretch that button so the title can sway too */
-     const pe=row.parentElement;if(pe&&pe!==card&&(pe.tagName==='BUTTON'||pe.tagName==='A')){row.style.width='100%';pe.style.display='flex';pe.style.textAlign='inherit';
-      if(getComputedStyle(pe.parentElement).display.includes('flex'))pe.style.flex='1 1 auto';else pe.style.width='100%';}
-     const r=btn.getBoundingClientRect();pts.push([r.left+r.width/2-bR.left,r.top+r.height/2-bR.top]);k++;
-     /* gentle drift-in from the title's side */
-     if(!rm&&!card.dataset.ciShown){const top=fr.getBoundingClientRect().top+card.getBoundingClientRect().top;
-      if(!card.dataset.ciArm){card.dataset.ciArm='1';if(top<window.innerHeight*0.92){card.dataset.ciShown='1';}else{const dx=al==='flex-start'?-28:al==='flex-end'?28:0;card.style.opacity='0';card.style.transform='translate('+dx+'px,18px)';card.style.transition='opacity .9s ease, transform .9s cubic-bezier(.22,.8,.3,1)';}}
-      else if(top<window.innerHeight*0.92){card.dataset.ciShown='1';card.style.opacity='1';card.style.transform='none';}}
-    });
-    const key=pts.map(p=>p.map(Math.round).join(',')).join(' ')+'|'+Math.round(bR.width);
-    if(svg.__k!==key&&pts.length>1){svg.__k=key;const H=Math.ceil(box.scrollHeight);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+Math.round(bR.width)+' '+H);svg.style.height=H+'px';
-     /* smooth Catmull-Rom curve through the waypoints */
-     let d='M'+pts[0][0]+' '+pts[0][1];for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
-      const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=' C'+c1.join(' ')+' '+c2.join(' ')+' '+p2.join(' ');}
-     svg.innerHTML='<defs><linearGradient id="ciTrailG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b872"/><stop offset=".5" stop-color="#9fb8c9"/><stop offset="1" stop-color="#b9a3c9"/></linearGradient></defs><path d="'+d+'" fill="none" stroke="url(#ciTrailG)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11" opacity=".7"/>';}}
-  }}catch(_){}
+ /* Scott 1 Jan 2027: THE PATH (swaying titles + winding trail + drift-in) removed the same day — titles back to left-aligned letter tiles. */
  ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;
