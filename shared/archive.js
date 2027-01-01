@@ -107,8 +107,8 @@ export async function renderArchivePage() {
       <div style="flex:1 1 280px;min-width:0"><div style="font-weight:700">${g.completed ? '<span style="display:inline-block;background:#2e7d32;color:#fff;border-radius:4px;padding:2px 6px;font:800 10px/1.4 Arial,sans-serif;letter-spacing:.06em;margin-right:6px;vertical-align:2px">✓ COMPLETED</span>' : ''}${esc(g.title || '(untitled goal)')}</div>
         <div style="font-size:12px;color:#777">${g.notes?.length ? g.notes.length + ' note' + (g.notes.length === 1 ? '' : 's') + '/journal entr' + (g.notes.length === 1 ? 'y' : 'ies') + ' archived with it · ' : ''}Archived ${esc(new Date(g.archivedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</div></div>
       <span style="display:flex;gap:8px">
-        <button type="button" onclick="ciRestoreArchivedGoal(${i})" style="${btn};background:#000;color:#fff">RESTORE</button>
-        <button type="button" data-del="${i}" onclick="ciDeleteArchivedGoal(${i}, this)" style="${btn};background:#8b1a1a;color:#fff">DELETE FOREVER</button>
+        <button type="button" onclick="ciRestoreArchivedGoal(${i})" style="${btn};background:#000 !important;color:#fff !important;-webkit-text-fill-color:#fff !important">RESTORE</button>
+        <button type="button" data-del="${i}" onclick="ciDeleteArchivedGoal(${i}, this)" style="${btn};background:#8b1a1a !important;color:#fff !important;-webkit-text-fill-color:#fff !important">DELETE FOREVER</button>
       </span>
     </div>`).join('');
 }
