@@ -1292,7 +1292,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
       if(!qd){qd=rd.createElement('div');qd.setAttribute('data-vb-quote','');qd.style.cssText='margin:-6px 0 18px;padding:22px 20px 18px;background:#fff;border-radius:12px;box-sizing:border-box;color:#171717';vb.after(qd);}
       qd.style.display='';if(qd.__k!==qk){qd.__k=qk;const e=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
        /* Scott 1 Jan 2027: quote sits in the CI 05 sky-blue speech bubble. */
-       qd.innerHTML='<div style="position:relative;max-width:560px;margin:0 auto 14px;background:#4a9fdc;border-radius:22px;padding:46px 44px 40px;text-align:left;color:#fff;box-sizing:border-box">'
+       qd.innerHTML='<div style="position:relative;max-width:390px;margin:0 auto 14px;background:#4a9fdc;border-radius:22px;padding:46px 44px 40px;text-align:left;color:#fff;box-sizing:border-box">'
         +'<span aria-hidden="true" style="position:absolute;left:20px;top:6px;font:900 64px/1 Georgia,serif;color:#fff">“</span>'
         +'<span aria-hidden="true" style="position:absolute;right:22px;bottom:-14px;font:900 64px/1 Georgia,serif;color:#fff">”</span>'
         +'<div style="font:italic 800 20px/1.4 Arial,sans-serif">'+e(q.quote)+'</div>'
