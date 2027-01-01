@@ -1241,9 +1241,15 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  /* Scott 8 Dec 2026: MY TO DO LIST card (everyday to-dos, not tied to a goal) right above MY DAILY RUNTHROUGH. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
-   c.innerHTML=window.ciTiles('MY PERSONAL TO DO LIST')+'<div data-lt-host></div><div data-goal-todos style="margin-top:16px"></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+   c.innerHTML=window.ciTiles('MY PERSONAL TO DO LIST')+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
  /* Scott 1 Jan 2027: under MY PERSONAL TO DO LIST — MY GOAL TO DOS chevron, one chevron per goal with that goal's to-dos (read-only here; tap one to open the goal). */
- try{const rd=document.getElementById('ci-review-frame')?.contentDocument,host=rd&&rd.querySelector('[data-card-todo] [data-goal-todos]');
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,tbox=rd&&rd.getElementById('ci-my-focus'),todoC=tbox&&tbox.querySelector('[data-card-todo]');
+  /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
+  let gcard=tbox&&tbox.querySelector('[data-card-goaltodo]');
+  if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('MY GOAL TO DO LIST')+'<div data-goal-todos style="margin-top:12px"></div>';}
+  if(todoC&&gcard&&todoC.nextElementSibling!==gcard)todoC.after(gcard);
+  if(gcard)gcard.style.display=current==='home'?'':'none';
+  const host=gcard&&gcard.querySelector('[data-goal-todos]');
   if(host&&typeof window.ciSupaFetch==='function'){
    const now=Date.now();
    if(!window.__ciGTBusy&&(!window.__ciGTAt||now-window.__ciGTAt>60000)){window.__ciGTBusy=1;window.__ciGTAt=now;
@@ -1264,7 +1270,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
       const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']][i%11];
       const badge='<span style="flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:'+GC[0]+';color:'+GC[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 14px/1 Arial,sans-serif">'+(i+1)+'</span>';
       return '<details data-gt-g="'+esc(g.id)+'"'+(open['g'+g.id]?' open':'')+' style="border-top:1px solid #eee"><summary style="'+sum+'font:700 15px/1.3 Arial,sans-serif">'+chev+badge+'<span style="flex:1">'+esc(g.title)+'</span><span style="color:#777;font-weight:600;font-size:13px">'+dn+'/'+ts.length+'</span></summary><div style="padding:0 0 8px 24px">'+rows+'</div></details>';}).join('');
-     host.innerHTML='<style>[data-goal-todos] summary::-webkit-details-marker{display:none}[data-goal-todos] details[open]>summary [data-chev]{transform:rotate(180deg)}</style><details data-gt-all'+(open.all?' open':'')+' style="border-top:2px solid #171717"><summary style="'+sum+'font:800 15px/1.3 Arial,sans-serif">'+chev+'<span style="flex:1">'+window.ciTiles('MY GOAL TO DOS')+'</span><span style="color:#777;font-size:13px;letter-spacing:0">'+done+'/'+total+'</span></summary><div style="padding-left:12px">'+(goals||'<div style="color:#888;padding:8px 0">No goals yet.</div>')+'</div></details>';
+     host.innerHTML='<style>[data-goal-todos] summary::-webkit-details-marker{display:none}[data-goal-todos] details[open]>summary [data-chev]{transform:rotate(180deg)}</style>'+(goals||'<div style="color:#888;padding:8px 0">No goals yet.</div>');
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
@@ -1275,7 +1281,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    if(current!=='home'||off==='0'){if(wr)wr.style.display='none';}
    else{const data=window.__ciGTData;
     if(!wr){wr=rd.createElement('div');wr.dataset.cardWeekly='';wr.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';}
-    if(todo.nextElementSibling!==wr)todo.after(wr);wr.style.display='';
+    {const anc=box.querySelector('[data-card-goaltodo]')||todo;if(anc.nextElementSibling!==wr)anc.after(wr);}wr.style.display='';
     let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
     const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));const since=mon.getTime();
     const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=since);
