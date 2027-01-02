@@ -1603,6 +1603,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    const heading=doc.createElement('h2');heading.id='citadel-action-heading';heading.textContent='WHAT DO YOU WANT TO DO?';
    homeDeck.prepend(heading);
   }
+  /* Scott 2 Jan 2027: Citadel "What do you want to do?" — one hamburger menu button above the heading; the icon row below is removed */
+  if(homeDeck&&!doc.getElementById('citadel-deck-burger')){
+   const st=doc.createElement('style');st.textContent='.shell.home-mode .deck>.nav{display:none!important}#citadel-deck-burger{order:-2;display:block;grid-column:1/-1;justify-self:center;align-self:center;flex:0 0 100%;max-width:52px;margin:0 auto 10px;width:52px;height:52px;border-radius:50%;border:4px solid #0b2a5b;background:#fff;color:#0b2a5b;padding:0;cursor:pointer;box-sizing:border-box}#citadel-deck-burger svg{width:24px;height:24px;display:block;margin:auto}';doc.head.append(st);
+   const bb=doc.createElement('button');bb.type='button';bb.id='citadel-deck-burger';bb.setAttribute('aria-label','Open site menu');bb.title='Menu';
+   bb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+   bb.addEventListener('click',()=>document.getElementById('review-menu-trigger')?.click());
+   homeDeck.prepend(bb);
+  }
   // Scott 2026-10-29: Notes removed from the Citadel "What do you want to do?" row.
   if(homeDeck&&!doc.getElementById('citadel-hide-notes')){
    const style=doc.createElement('style');style.id='citadel-hide-notes';
