@@ -1315,6 +1315,17 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
+ /* Scott 2 Jan 2027: the trough artworks (with their I AM line, exactly as made) rotate at the bottom of the Citadel — a new one every 8 seconds. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){let tr=box.querySelector(':scope > [data-card-troughs]');
+   if(current!=='home'){if(tr)tr.style.display='none';}
+   else{const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
+    if(!tr){tr=rd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='margin:0 0 18px;padding:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#222';
+     const sz=(rd.defaultView.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
+     const mk=n=>{const im=rd.createElement('img');im.alt='';im.decoding='async';im.loading='lazy';im.src='/images/troughs-web/'+n+'-'+sz+'.webp';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease';return im;};
+     let cur=mk(T[i]);cur.style.opacity='1';tr.append(cur);
+     tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'){return;}const r=tr.getBoundingClientRect();if(r.bottom<-200)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.loading='eager';nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
+    tr.style.display='';if(box.lastElementChild!==tr)box.append(tr);}}}catch(_){}
  /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
   let wr=box&&box.querySelector('[data-card-weekly]');let off=null;try{off=localStorage.getItem('ci_opt_weeklyreview');}catch(_){}
