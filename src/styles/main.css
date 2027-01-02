@@ -5066,3 +5066,49 @@ html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus{b
 .ci-carousel-quote .ci-q-text{-webkit-line-clamp:2!important;line-height:1.25!important}
 .ci-carousel-quote .ci-q-author{font-size:1.45cqw!important;line-height:1.2!important;letter-spacing:.16em!important}
 .ci-carousel-quote .ci-q-text{font-size:1.45cqw!important;line-height:1.3!important}
+
+/* Scott 2 Jan 2027: Goals page header — number circle pinned to the upper-left corner, buttons in the right 30% column */
+.rm-goal-titlecol > :first-child { align-self: flex-start !important; margin-top: 0 !important; }
+.rm-goal-actions { align-self: flex-start; }
+.rm-goal-actions > * { margin-right: 0 !important; margin-left: 8px !important; }
+@media (max-width: 520px) {
+  .rm-goal-titlecol { flex: 1 1 auto !important; max-width: none !important; }
+  .rm-goal-actions { flex: 0 0 112px !important; max-width: 112px !important; }
+}
+html #page-myroadmap .wgoal > details > summary, html.master-inline-goals #page-myroadmap .wgoal > details > summary { flex-wrap: nowrap !important; }
+@media (max-width: 520px) { .rm-goal-titlecol { flex: 1 1 0 !important; } }
+/* Scott 2 Jan 2027: smaller goal text that fills the 70% column; pills stacked in the right column */
+#page-myroadmap .rm-goal-titlecol > span:last-child, #page-myroadmap .rm-goal-titlecol > span:last-child * { font-size: 15px !important; line-height: 1.45 !important; }
+#page-myroadmap .rm-goal-actions { flex-direction: column !important; align-items: flex-end !important; gap: 6px !important; }
+#page-myroadmap .rm-goal-actions > .rm-note-pick { width: 104px; text-align: center; justify-content: center; }
+#page-myroadmap .rm-goal-titlecol { align-self: flex-start !important; }
+#page-myroadmap .rm-goal-actions > .rm-plan-btn { order: -1; } /* Scott 2 Jan 2027: 1-PAGE PLAN, + TO DO, + NOTE top-down */
+
+/* Scott 2 Jan 2027: TO DO header — MY ACTIONS and ROADMAP side by side on the right, black, each with a switch (green = showing, red = not); the black + (show both) circle removed */
+#page-myroadmap .wtabs .wtab-combine { display: none !important; }
+#page-myroadmap .wtabs { flex-direction: row !important; align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important; }
+#page-myroadmap .wtabs .wtab { background: #111 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; text-decoration: none !important; border-radius: 8px !important; display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 8px 10px !important; white-space: nowrap !important; }
+#page-myroadmap .wtabs .wtab * { text-decoration: none !important; }
+#page-myroadmap .wtabs .wtab::after { content: ""; flex: 0 0 30px; width: 30px; height: 17px; border-radius: 9px; background: radial-gradient(circle at 8.5px 50%, #fff 6px, transparent 6.5px), #d53636; }
+#page-myroadmap .wtabs .wtab.wtab-active::after { background: radial-gradient(circle at 21.5px 50%, #fff 6px, transparent 6.5px), #2e9c45; }
+html.master-inline-goals #page-myroadmap .roadmap-goal-todo > .wtabs, #page-myroadmap .roadmap-goal-todo > .wtabs { position: absolute !important; top: 0 !important; right: 12px !important; height: 55px !important; margin: 0 !important; }
+html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 300px !important; white-space: nowrap !important; }
+#page-myroadmap .wtabs .wtab { text-transform: none !important; letter-spacing: .02em !important; font-size: 14px !important; }
+@media (max-width: 520px) {
+  #page-myroadmap .wtabs .wtab { font-size: 10.5px !important; padding: 5px 6px !important; gap: 4px !important; letter-spacing: 0 !important; }
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { font-size: 17px !important; }
+  #page-myroadmap .wtabs .wtab::after { flex-basis: 24px; width: 24px; height: 14px; background: radial-gradient(circle at 7px 50%, #fff 5px, transparent 5.5px), #d53636; }
+  #page-myroadmap .wtabs .wtab.wtab-active::after { background: radial-gradient(circle at 17px 50%, #fff 5px, transparent 5.5px), #2e9c45; }
+  #page-myroadmap .wtabs { gap: 5px !important; right: 8px !important; }
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 200px !important; }
+}
+/* Scott 2 Jan 2027: goal header chevron sits at the top of the button column (above MY PLAN); no black outline round the header */
+#page-myroadmap .rm-goal-actions > .rm-caret2 { order: -2 !important; margin: 0 0 2px !important; }
+#page-myroadmap .wgoal > details > summary, #page-myroadmap .wgoal > details > summary:focus, #page-myroadmap .wgoal > details > summary:focus-visible { outline: none !important; border: 0 !important; box-shadow: none !important; }
+/* Scott 2 Jan 2027: note EDIT under a to-do is a black button */
+#page-myroadmap .ci-tn-entry button[onclick*="ciTaskNoteEdit"], .ci-tn-entry button[onclick*="ciTaskNoteEdit"] { background: #111 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 0 !important; border-radius: 999px !important; padding: 6px 12px !important; font: 800 10px/1 Arial, sans-serif !important; letter-spacing: .06em !important; }
+#page-myroadmap .ci-tn-entry button[onclick*="ciTaskNoteEdit"], .ci-tn-entry button[onclick*="ciTaskNoteEdit"] { align-self: flex-end !important; margin-bottom: 8px !important; } /* Scott 2 Jan 2027: EDIT sits at the bottom of the note */
+/* Scott 2 Jan 2027: EDIT MY GOALS — "Completed  Yes | No" (No = still working, shown selected; Yes completes + archives) */
+#page-setup #thoughtGoalEditors .pb-goal-edit-actions .pb-yn { min-width: 0 !important; width: auto !important; padding: 8px 16px !important; border-radius: 999px !important; font: 800 12px/1 Arial, sans-serif !important; letter-spacing: .06em !important; cursor: pointer; border: 2px solid #111 !important; background: #fff !important; color: #111 !important; -webkit-text-fill-color: #111 !important; }
+#page-setup #thoughtGoalEditors .pb-goal-edit-actions .pb-yn-no { background: #d53636 !important; border-color: #d53636 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; cursor: default; }
+#page-setup #thoughtGoalEditors .pb-goal-edit-actions .pb-yn-yes:hover { background: #2e7d32 !important; border-color: #2e7d32 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }

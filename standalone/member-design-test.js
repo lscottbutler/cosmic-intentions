@@ -6,7 +6,7 @@
 window.ciBlobBg="url('data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 455" preserveAspectRatio="none"><path fill="#BE1504" d="M150 8 C240 -4 330 10 420 4 C520 -2 600 6 640 60 C675 110 672 200 668 270 C664 340 650 390 560 412 C470 432 360 460 230 452 C120 446 40 420 14 340 C-6 270 -2 150 26 90 C52 36 90 16 150 8 Z"/></svg>')+"')";
 window.ciTiles=function(t,px){px=px||20;let i=0;let blob=false;try{localStorage.removeItem('ci_opt_blobtitles');}catch(_){}
  if(blob)return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" data-ci-blob style="display:inline-block;padding:10px 26px 11px;background:'+window.ciBlobBg+' center/100% 100% no-repeat;color:#fff;font:800 '+Math.round(px*.85)+'px/1.15 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:normal">'+String(t).replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>';
- return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
+ return '<span data-ci-tiles="'+String(t).replace(/"/g,'')+'" style="display:inline-flex;flex-wrap:wrap;gap:'+Math.round(px*.4)+'px;align-items:center;font:600 '+px+'px/1.2 \'Arial Narrow\',Arial,sans-serif;text-transform:uppercase">'+String(t).split(' ').map(w=>w==='/'?'<span aria-hidden="true" style="display:inline-block;width:'+Math.round(px*.55)+'px"></span>'/* Scott 2 Jan 2027: "/" in a title = an empty gap, no tile */:'<span style="display:inline-flex;gap:2px">'+[...w].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;background:'+(i++%2?'#171717':'#4a4a4a')+';color:#fff;border-radius:2px;padding:0 3px;line-height:1.2">'+c.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))+'</span>').join('')+'</span>').join('')+'</span>';};
 /* Scott 8 Dec 2026: the big five card titles use the same round icons as "WHAT DO YOU WANT TO DO?" (copied from #quick-nav). */
 window.ciShape=function(k,px){px=px||40;const key={MEDITATION:'meditation',HABITS:'daily-habits',GOALS:'goals',GRATITUDE:'new-gratitude'}[k];let inner='',ring='#1e5fae';
  if(key){const b=document.querySelector('#quick-nav [data-quick-nav="'+key+'"]');const sv=b&&b.querySelector('svg');if(!sv)return '';inner=sv.innerHTML;ring=(b.getAttribute('style')||'').replace(/.*--ring:\s*([^;]+).*/,'$1')||ring;}
@@ -764,7 +764,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('[data-ci-review-box]')?.remove();}catch(_){}
   if(!hd?.body)return;
   /* Scott 2 Jan 2027: top-card boxes in colour — ADMIN MESSAGE dark orange, REVIEW dark red, white text (member pages). */
-  /* Scott 2 Jan 2027: admin + review boxes less round — 6px on all four corners */{let st=hd.getElementById('ci-topbox-colors');if(!st){st=hd.createElement('style');st.id='ci-topbox-colors';st.textContent='html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel){background:#b84a0e!important;border-color:#b84a0e!important;color:#fff!important;border-radius:6px!important}html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel) *{color:#fff!important;-webkit-text-fill-color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box]{background:#8b1a1a!important;border-color:#8b1a1a!important;color:#fff!important;border-radius:6px!important}html:not(.ci-admin-view) [data-ci-review-box] *{color:#fff!important;-webkit-text-fill-color:#fff!important}';hd.head.appendChild(st);}
+  /* Scott 2 Jan 2027: admin welcome box = no background, black text (was orange); review box 6px corners */{let st=hd.getElementById('ci-topbox-colors');if(!st){st=hd.createElement('style');st.id='ci-topbox-colors';st.textContent='html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel){background:transparent!important;border-color:transparent!important;color:#171717!important;border-radius:6px!important}html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel) *{color:#171717!important;-webkit-text-fill-color:#171717!important}html:not(.ci-admin-view) [data-ci-review-box]{background:#8b1a1a!important;border-color:#8b1a1a!important;color:#fff!important;border-radius:6px!important}html:not(.ci-admin-view) [data-ci-review-box] *{color:#fff!important;-webkit-text-fill-color:#fff!important}';hd.head.appendChild(st);}
    hd.documentElement.classList.toggle('ci-admin-view',current==='admin');}
   const old=hd.querySelector('[data-ci-review-box]');
   // Which page the header is showing (sent by the header with ci-personal-e-ready).
@@ -941,6 +941,34 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    grp.append(mk('+ QUICK ADD',()=>plus.click()),mk('EDIT & REORDER',()=>{const sec=d.querySelector('#page-setup #thoughtGoalSection');if(!sec)return;sec.classList.add('is-open');sec.querySelector('h2')?.setAttribute('aria-expanded','true');let y=sec.getBoundingClientRect().top,win=w;while(win&&win!==window){const fe=win.frameElement;if(!fe)break;y+=fe.getBoundingClientRect().top;win=fe.ownerDocument.defaultView;}window.scrollBy({top:y-20,behavior:'smooth'});}));
    head.append(grp);
   }
+  /* Scott 2 Jan 2027: MY GOALS, EDIT MY GOALS and ARCHIVE are three matching black banners, each with a chevron on the left. */
+  try{
+   const chev=()=>'<span data-ci-bchev aria-hidden="true" style="flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;transition:transform .2s"><svg viewBox="0 0 12 12" width="12" height="12" style="display:block"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none!important;stroke:#000!important"/></svg></span>';
+   if(!d.getElementById('ci-goal-banners-css2')){d.getElementById('ci-goal-banners-css')?.remove();const st=d.createElement('style');st.id='ci-goal-banners-css2';st.textContent=`
+html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){display:block!important}
+#page-setup #thoughtGoalSection{background:transparent!important;border:0!important;padding:0!important;margin:22px 0 14px!important}
+#page-setup #thoughtGoalSection.is-open{background:#ececec!important;border-radius:12px!important;padding:0 20px 18px!important}
+#page-setup #thoughtGoalSection > h2,#ciArchive > [data-ci-arch-head]{background:#1f1f1f!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:10px!important;padding:15px 18px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;font:600 21px/1.2 'DM Sans',Arial,sans-serif!important;letter-spacing:1px!important;cursor:pointer;min-height:58px;box-sizing:border-box}
+#page-setup #thoughtGoalSection.is-open > h2{margin:0 -20px 14px!important}
+#page-setup #thoughtGoalSection .tg-chev{display:none!important}
+#page-setup #thoughtGoalSection.is-open > h2 [data-ci-bchev],#ciArchive.ci-open [data-ci-bchev]{transform:rotate(90deg)}
+#ciArchive{background:transparent!important;padding:0!important;margin:0 0 14px!important}
+#ciArchive:not(.ci-open) > #archiveList{display:none!important}
+#ciArchive.ci-open > #archiveList{background:#fff;border-radius:0 0 12px 12px;padding:14px 18px}
+#pbsec2-body[style*="display: none"] + #ci-merged-roadmap-slot,#pbsec2-body[style*="display:none"] + #ci-merged-roadmap-slot{display:none!important}`;d.head.append(st);}
+   /* MY GOALS */
+   if(head&&head.tagName==='BUTTON'){const sp=head.querySelector(':scope > span');if(sp&&!sp.querySelector('[data-ci-bchev]'))sp.insertAdjacentHTML('afterbegin',chev());
+    const body=d.getElementById('pbsec2-body'),cv=head.querySelector('[data-ci-bchev]');if(cv&&body)cv.style.transform=body.style.display==='none'?'':'rotate(90deg)';}
+   /* EDIT MY GOALS */
+   const sec=d.querySelector('#page-setup #thoughtGoalSection'),h2=sec&&sec.querySelector(':scope > h2');
+   if(h2&&!h2.querySelector('[data-ci-bchev]')){h2.insertAdjacentHTML('afterbegin',chev());[...h2.childNodes].forEach(n=>{if(n.nodeType===3&&/EDIT MY GOALS/i.test(n.nodeValue))n.nodeValue='Edit My Goals';});}
+   /* ARCHIVE — its own banner under EDIT MY GOALS */
+   const ar=d.getElementById('ciArchive');
+   if(ar&&sec){if(sec.nextElementSibling!==ar)sec.after(ar);
+    /* same left edge and width as the My Goals bar */
+    if(head&&head.offsetWidth){const hr=head.getBoundingClientRect();[sec,ar].forEach(el=>{const pr=el.parentElement.getBoundingClientRect(),pl=parseFloat(d.defaultView.getComputedStyle(el.parentElement).paddingLeft)||0,ml=Math.round(hr.left-pr.left-pl)+'px',wd=Math.round(hr.width)+'px';if(el.style.getPropertyValue('width')!==wd||el.style.getPropertyValue('margin-left')!==ml){el.style.setProperty('margin-left',ml,'important');el.style.setProperty('width',wd,'important');el.style.setProperty('box-sizing','border-box','important');}});}
+    if(!ar.querySelector('[data-ci-arch-head]')){const old=ar.firstElementChild;if(old&&old.id!=='archiveList')old.remove();const hh=d.createElement('div');hh.setAttribute('data-ci-arch-head','');hh.setAttribute('role','button');hh.tabIndex=0;hh.innerHTML=chev()+'<span>Archive</span>';hh.addEventListener('click',()=>ar.classList.toggle('ci-open'));ar.prepend(hh);}}
+  }catch(_){}
   const cards=[...d.querySelectorAll('#page-setup details[id^="pb-goal-"]')];if(!cards.length)return;
   const goals=[];cards.forEach(c=>{const n=+c.id.replace('pb-goal-','');goals[n]=(c.querySelector('.pb-goal-title')?.textContent||'').trim();});
   cards.forEach(c=>{
@@ -1221,6 +1249,60 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(!rd?.body)return;
   const PAGES=['super-viz','visualization','meditation','new-gratitude','gratitude'];/* Scott 14 Dec 2026: not on Habits */
   let el=rd.getElementById('ci-stats-card');
+  /* Scott 2 Jan 2027: on Visualize the DAILY RUNTHROUGH card is replaced by sections — 1st: MY GOALS (numbered, coloured circles; tap = visualize that goal). */
+  {rd.getElementById('ci-viz-sections')?.remove();/* Scott 2 Jan 2027: sections now sit in the page itself, above the player, across its full width */
+   let vg=document.getElementById('ci-viz-sections');
+   if(current!=='super-viz'&&current!=='visualization'){vg?.remove();}
+   else{el?.remove();el=null;const cols=document.querySelector('.member-player-columns');if(!cols)return;
+    if(!vg){vg=document.createElement('section');vg.id='ci-viz-sections';vg.style.cssText='margin:16px 0 18px;box-sizing:border-box;color:#171717;font:400 15px/1.5 Arial,sans-serif';}
+    if(cols.previousElementSibling!==vg)cols.before(vg);
+    {const cr=cols.getBoundingClientRect(),pr=vg.parentElement.getBoundingClientRect(),pl=parseFloat(getComputedStyle(vg.parentElement).paddingLeft)||0,ml=Math.round(cr.left-pr.left-pl)+'px',wd=Math.round(cr.width)+'px';if(vg.style.width!==wd||vg.style.marginLeft!==ml){vg.style.marginLeft=ml;vg.style.width=wd;}}
+    if(!vg.__wired){vg.__wired=1;
+     /* Scott 2 Jan 2027: ↻ MATCH TO GOAL — AI rewrites that goal's affirmations + beliefs to fit its current title (other mindset parts kept) */
+     vg.addEventListener('click',async e=>{const rb=e.target.closest('[data-vg-remake]');if(!rb)return;e.stopPropagation();const d=window.__ciVizData||[];const g=d.find(x=>String(x.id)===rb.dataset.vgRemake);if(!g||window.__ciMindBusy)return;
+      const hw=headerNoteFrame.contentWindow;if(!hw||typeof hw.ciApiJson!=='function'){alert('Please sign in, then try again.');return;}
+      window.__ciMindBusy=g.id;vg.__h='';
+      try{const system='You are a warm, positive personal-development coach. Respond ONLY with valid JSON, no other text: {"affirmations":["..."],"beliefs":["..."]}';
+       const user='Write 6 affirmations and 5 beliefs for this exact goal: "'+g.title+'". First person, present tense, positive, specific to this goal only (nothing about other topics). One short sentence each.';
+       const r=await hw.ciApiJson('claude',{system,user,maxTokens:700});const j=JSON.parse(String(r&&r.text||'').replace(/```json|```/g,'').trim());
+       if(!Array.isArray(j.affirmations)||!Array.isArray(j.beliefs))throw new Error('bad');
+       let m=g.mindset;if(typeof m==='string'){try{m=JSON.parse(m);}catch(_){m={};}}m=Object.assign({},m||{},{affirmations:j.affirmations.slice(0,8),beliefs:j.beliefs.slice(0,8)});
+       const ok=await window.ciSupaFetch('/rest/v1/intentions?id=eq.'+encodeURIComponent(g.id),{method:'PATCH',body:{mindset:m}});
+       g.mindset=m;if(ok===null)alert('Written, but could not save. Are you signed in?');
+      }catch(_){alert('Could not write new ones right now — please try again.');}
+      window.__ciMindBusy=null;vg.__h='';});
+     /* Scott 2 Jan 2027: tapping a goal loads it into the SUPER VIZ player below (its vision-board images on), no page change */
+     vg.addEventListener('click',e=>{if(e.target.closest('[data-vg-remake]'))return;const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciVizData||[];const i=d.findIndex(x=>x.title===g.dataset.vgGoal);
+      let info=null;try{info=headerNoteFrame.contentWindow.ciGoalDvbImages?.(i);}catch(_){}
+      let imgs=(info&&info.images)||[];if(!imgs.length&&d[i]&&/^https:\/\//.test(d[i].image_url||''))imgs=[d[i].image_url];/* fallback: the goal's saved picture */
+      try{localStorage.setItem('ci_dvb_images',JSON.stringify(imgs));localStorage.setItem('ci_dvb_title',g.dataset.vgGoal);sessionStorage.setItem('ci-super-viz-board',imgs.length?'on':'off');}catch(_){}
+      window.__ciVizSel=g.dataset.vgGoal;vg.__h='';
+      /* the player reads the goal's board when it loads — reload it, then bring the player into view */
+      const rf=document.getElementById('ci-review-frame');
+      rf.addEventListener('load',()=>{setTimeout(()=>{try{const st=rf.contentDocument.getElementById('stage');const y=rf.getBoundingClientRect().top+scrollY+(st?st.getBoundingClientRect().top:0)-20;scrollTo({top:y,behavior:'smooth'});}catch(_){}},1500);},{once:true});
+      try{rf.contentWindow.location.reload();}catch(_){}
+      window.__ciVizSelImgs=imgs.length;});}
+    if((!window.__ciVizData||Date.now()-(window.__ciVizAt||0)>60000)&&!window.__ciVizBusy&&typeof window.ciSupaFetch==='function'){window.__ciVizBusy=1;window.ciSupaFetch('/rest/v1/intentions?select=id,title,position,mindset,words,image_url&order=position.asc').then(d=>{if(Array.isArray(d)){window.__ciVizData=d;window.__ciVizAt=Date.now();}}).catch(()=>{}).finally(()=>{window.__ciVizBusy=0;});}
+    const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']];
+    const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const data=window.__ciVizData;
+    const rows=!data?'<div style="color:#777">Loading…</div>':!data.length?'<div style="color:#777">No goals yet.</div>':data.map((g,i)=>{const c=GC[i%GC.length];const sel=window.__ciVizSel===g.title;return '<button type="button" data-vg-goal="'+esc(g.title)+'" title="Play this goal in the visualization player below" aria-pressed="'+sel+'" style="display:flex;align-items:center;gap:16px;width:100%;background:'+(sel?'#fff':'none')+';border:0;border-radius:10px;padding:12px '+(sel?'10px':'0')+';margin:0;text-align:left;cursor:pointer;color:#171717;font:700 17px/1.4 Arial,sans-serif"><span style="flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 17px/1 Arial,sans-serif">'+(i+1)+'</span><span>'+esc(g.title)+(sel?'<span style="display:block;font:800 11px/1.3 Arial,sans-serif;letter-spacing:.08em;color:#2e7d32;margin-top:4px">▶ IN THE PLAYER BELOW'+(window.__ciVizSelImgs?'':' · NO GOAL IMAGES YET')+'</span>':'')+'</span></button>';}).join('');
+    /* 2nd + 3rd: MY AFFIRMATIONS and MY BELIEFS — from each goal (mindset / words) plus the general ones, grouped under each goal's number circle */
+    const pj=x=>{if(x&&typeof x==='string'){try{return JSON.parse(x);}catch(_){return null;}}return x;};
+    let pb={};try{pb=JSON.parse(localStorage.getItem('ci_pegboard')||'{}')||{};}catch(_){}
+    const listFor=(g,k)=>{const out=[];const add=t=>{t=String(t||'').trim();if(t&&!out.includes(t))out.push(t);};const m=pj(g.mindset)||{},w=pj(g.words)||{};
+     if(Array.isArray(m[k]))m[k].forEach(x=>add(typeof x==='string'?x:(x&&(x.title||x.body))));if(typeof w[k]==='string')w[k].split('\n').forEach(add);return out;};
+    const sect=(title,k,empty)=>{if(!data)return '';const groups=data.map((g,i)=>({g,i,items:listFor(g,k)})).filter(x=>x.items.length);
+     const gen=String(pb['pb-'+k]||'').split('\n').map(t=>t.trim()).filter(Boolean);
+     let inner=groups.map(({g,i,items})=>{const c=GC[i%GC.length];const busy=window.__ciMindBusy===g.id;return '<div style="margin:14px 0 0"><div style="display:flex;align-items:center;gap:10px;font:700 13px/1.35 Arial,sans-serif;color:#555"><span style="flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 12px/1 Arial,sans-serif">'+(i+1)+'</span><span style="flex:1">'+esc(g.title)+'</span><button type="button" data-vg-remake="'+esc(String(g.id))+'" '+(busy?'disabled':'')+' title="Write new affirmations and beliefs that fit this goal" style="flex:none;background:#111;color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:999px;padding:6px 11px;font:800 10.5px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer;white-space:nowrap">'+(busy?'WRITING…':'↻ MATCH TO GOAL')+'</button></div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+items.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';}).join('');
+     if(gen.length)inner+='<div style="margin:14px 0 0"><div style="font:700 13px/1.35 Arial,sans-serif;color:#555">All my goals</div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+gen.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';
+     if(!inner)inner='<div style="color:#777;margin-top:10px">'+empty+'</div>';
+     return '<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles(title)+inner+'</div>';};
+    const h='<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles('MY GOALS')+'<div style="margin-top:10px">'+rows+'</div></div>'
+     +sect('MY AFFIRMATIONS','affirmations','No affirmations yet — add them to a goal on its Visualize page.')
+     +sect('MY BELIEFS','beliefs','No beliefs yet — add them to a goal on its Visualize page.');
+    if(vg.__h!==h){vg.innerHTML=h;vg.__h=h;}
+    return;}}
   if(!PAGES.includes(current)){el?.remove();return;}
   const shell=rd.querySelector('.shell');if(!shell)return;
   if(!el){el=rd.createElement('section');el.id='ci-stats-card';el.style.cssText='margin:16px 16px 18px;padding:18px 20px;background:#fff;border:2px solid #303030;border-radius:12px;color:#171717;font:400 15px/1.5 Arial,sans-serif;box-sizing:border-box';
@@ -1277,12 +1359,12 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  /* Scott 8 Dec 2026: MY TO DO LIST card (everyday to-dos, not tied to a goal) right above MY DAILY RUNTHROUGH. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
-   c.innerHTML=window.ciTiles('MY PERSONAL TO DO LIST')+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+   c.innerHTML=window.ciTiles('TO DO / PERSONAL')/* Scott 2 Jan 2027: was MY PERSONAL TO DO LIST */+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
  /* Scott 1 Jan 2027: under MY PERSONAL TO DO LIST — MY GOAL TO DOS chevron, one chevron per goal with that goal's to-dos (read-only here; tap one to open the goal). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,tbox=rd&&rd.getElementById('ci-my-focus'),todoC=tbox&&tbox.querySelector('[data-card-todo]');
   /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
   let gcard=tbox&&tbox.querySelector('[data-card-goaltodo]');
-  if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('MY GOAL TO DO LIST')+'<div data-goal-todos style="margin-top:12px"></div>';}
+  if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('TO DO / GOALS')/* Scott 2 Jan 2027: was MY GOAL TO DO LIST */+'<div data-goal-todos style="margin-top:12px"></div>';}
   /* Scott 2 Jan 2027: the hand releasing the bird sits between MY PERSONAL TO DO LIST and MY GOAL TO DO LIST. */
   let hb=tbox&&tbox.querySelector(':scope > [data-ci-handbird]');
   if(todoC&&!hb){hb=rd.createElement('div');hb.setAttribute('data-ci-handbird','');hb.setAttribute('aria-hidden','true');hb.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';hb.innerHTML='<img src="/images/home-row/home-hand-bird.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
@@ -1365,10 +1447,18 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
 /* Scott 2 Jan 2027: not bold, all lower case */
 #ci-side-panel,#ci-side-panel *{text-transform:none!important;font-weight:400!important;font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important}
 #ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}
+/* Scott 2 Jan 2027: panel uses the title-tile colours — dark grey #171717, medium grey #4a4a4a, and the card-border grey #ececec */
+#ci-side-panel{background:#4a4a4a!important;border:5px solid #ececec!important;box-sizing:border-box;width:180px!important}
+#ci-side-panel [data-ci-daybox]{background:#4a4a4a!important}
+#ci-side-panel [data-ci-daybox] span[style*="#4a4a4a"]{background:#ececec!important;color:#171717!important;-webkit-text-fill-color:#171717!important}
+#ci-side-panel [data-opt]{border-top:1px solid rgba(255,255,255,.14)!important}
+#ci-side-panel [data-opts-list]>div:first-child{background:#ececec!important;color:#171717!important;-webkit-text-fill-color:#171717!important}
+#ci-side-panel [data-opt]{background:#4a4a4a!important}
+#ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt],#ci-side-panel [data-my-stats-btn] [data-opt]{background:#4a4a4a!important}
 /* Scott 2 Jan 2027: My options header bold + centred */
 #ci-side-panel [data-opts-list]>div:first-child,#ci-side-panel [data-opts-list]>div:first-child *{font-weight:700!important;text-align:center!important}`;document.head.appendChild(st);}
    if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
-   if(mb.nextElementSibling!==sp)mb.after(sp);sp.style.display='';
+   {/* Scott 2 Jan 2027: the hidden overview button is kept right after the menu by its own observer — sit after it, or the two swap every second (restarting the lungs' breathing) */const ref=(mb.nextElementSibling&&mb.nextElementSibling.id==='ci-info-trigger')?mb.nextElementSibling:mb;if(ref.nextElementSibling!==sp)ref.after(sp);}sp.style.display='';
    if(dc&&dc.parentElement!==sp)sp.prepend(dc);
    if(ob.parentElement!==sp)sp.append(ob);else if(dc&&sp.firstElementChild!==dc)sp.prepend(dc);
    /* Scott 2 Jan 2027: sentence case — first letter capped, the rest lower case (goal names stay as typed) */
@@ -1379,15 +1469,17 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   let wp=document.querySelector('[data-ci-wkpanel]');
   if(row){if(!wp){wp=document.createElement('div');wp.setAttribute('data-ci-wkpanel','');wp.setAttribute('data-ci-keep','');wp.style.cssText='overflow:hidden;transition:max-height .45s ease,opacity .35s ease';
     wp.addEventListener('click',e=>{const b=e.target.closest('[data-wk-go]');if(!b)return;const d=window.__ciGTData||[],g=d[+b.dataset.wkGo];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('recap',g.title,d.map(x=>x.title));});}
-   /* Scott 2 Jan 2027: WEEKLY REVIEW + MY STATS open in two green columns in the empty space left of the sidebar (under the top picture) */
+   /* Scott 2 Jan 2027: WEEKLY REVIEW + MY STATS open in two grey (#4a4a4a, was green) columns in the empty space left of the sidebar (under the top picture) */
    let lc=document.getElementById('ci-left-cols');const tcol=document.querySelector('.orientation > div:first-child');
    if(!lc&&tcol){lc=document.createElement('div');lc.id='ci-left-cols';lc.innerHTML='<div data-lc-wk><div data-lc-h>Weekly review</div></div><div data-lc-st><div data-lc-h>My stats</div><div data-lc-stbody></div></div>';
-    const st=document.createElement('style');st.textContent='#ci-left-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 0;align-items:start;text-align:left}#ci-left-cols>div{background:#2e7d32;color:#fff;border-radius:6px;padding:12px 14px 8px;font:13px/1.35 Arial,sans-serif;box-sizing:border-box;min-width:0}#ci-left-cols [data-lc-h]{font:700 15px/1.2 Arial,sans-serif;margin:0 0 2px}#ci-left-cols *{color:#fff!important;-webkit-text-fill-color:#fff}#ci-left-cols [data-wk-go]{font-size:13px!important}#ci-left-cols [data-lc-stbody] div{border-color:rgba(255,255,255,.25)!important}#ci-left-cols [data-lc-stbody]{column-count:2;column-gap:22px}#ci-left-cols [data-lc-stbody] div{break-inside:avoid}@media (max-width:650px){#ci-left-cols [data-lc-stbody]{column-count:1}}#ci-side-panel [data-my-stats]{display:none!important}@media (max-width:650px){#ci-left-cols{grid-template-columns:1fr}}';document.head.append(st);}
+    const st=document.createElement('style');st.textContent='#ci-left-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 0;align-items:start;text-align:left}#ci-left-cols>div{background:#4a4a4a;color:#fff;border-radius:6px;padding:12px 14px 8px;font:13px/1.35 Arial,sans-serif;box-sizing:border-box;min-width:0}#ci-left-cols [data-lc-h]{font:700 15px/1.2 Arial,sans-serif;margin:0 0 2px}#ci-left-cols *{color:#fff!important;-webkit-text-fill-color:#fff}#ci-left-cols [data-wk-go]{font-size:13px!important}#ci-left-cols [data-lc-stbody] div{border-color:rgba(255,255,255,.25)!important}#ci-left-cols [data-lc-stbody]{column-count:2;column-gap:22px}#ci-left-cols [data-lc-stbody] div{break-inside:avoid}@media (max-width:650px){#ci-left-cols [data-lc-stbody]{column-count:1}}#ci-side-panel [data-my-stats]{display:none!important}@media (max-width:650px){#ci-left-cols{grid-template-columns:1fr}}';document.head.append(st);}
    if(lc&&tcol){const an=tcol.querySelector(':scope > #header-admin-note');if(an){if(an.nextElementSibling!==lc)an.after(lc);}else if(lc.parentElement!==tcol)tcol.append(lc);}
    const wcol=lc&&lc.querySelector('[data-lc-wk]');if(wcol&&wp.parentElement!==wcol)wcol.append(wp);
+   /* Scott 2 Jan 2027 19:53: no grey weekly box — the Weekly review switch takes the user to the WEEKLY REVIEW section (opened) instead */
+   if(!sp.__wkJump){sp.__wkJump=1;sp.addEventListener('click',e=>{if(!e.target.closest('[data-opt="ci_opt_weeklyreview"]'))return;setTimeout(()=>{try{if(localStorage.getItem('ci_opt_weeklyreview')==='0')return;const fr=document.getElementById('ci-review-frame'),card=fr&&fr.contentDocument.querySelector('[data-card-weekly]');if(!card)return;const f=card.querySelector('[data-ci-fold]');if(f&&f.getAttribute('aria-expanded')==='false')f.click();setTimeout(()=>{const y=fr.getBoundingClientRect().top+scrollY+card.getBoundingClientRect().top-20;scrollTo({top:y,behavior:'smooth'});},350);}catch(_){}},1200);});}
    let on=true;try{on=localStorage.getItem('ci_opt_weeklyreview')!=='0';}catch(_){}
    let son=true;try{son=localStorage.getItem('ci_opt_stats')!=='0';}catch(_){}
-   if(lc){lc.style.display=current==='home'&&(on||son)?'grid':'none';wcol.style.display=on?'':'none';const sc2=lc.querySelector('[data-lc-st]');sc2.style.display=son?'':'none';/* Scott 2 Jan 2027: only one open → it takes the full width */lc.style.gridTemplateColumns=(on&&son&&innerWidth>650)?'1fr 2fr':'1fr';/* Scott 2 Jan 2027: weekly = 1 column, stats = 2 columns wide (stats listed in 2 columns) */
+   if(lc){lc.style.display=current==='home'&&son?'grid':'none';wcol.style.display='none';const sc2=lc.querySelector('[data-lc-st]');sc2.style.display=son?'':'none';/* Scott 2 Jan 2027: only one open → it takes the full width */lc.style.gridTemplateColumns='1fr';/* Scott 2 Jan 2027 16:05: stacked — Weekly review on top, My stats under it (its numbers in 2 columns) *//* Scott 2 Jan 2027: weekly = 1 column, stats = 2 columns wide (stats listed in 2 columns) */
     const ms=document.querySelector('#ci-my-options [data-my-stats]'),sb=lc.querySelector('[data-lc-stbody]');const sh=ms&&ms.innerHTML.trim()?ms.innerHTML:'<div style="padding:8px 0;border:0">Sign in to see your stats.</div>';if(sb.__h!==sh){sb.innerHTML=sh;sb.__h=sh;}}
    wp.style.maxHeight='none';wp.style.opacity='1';
    let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
@@ -1467,12 +1559,6 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(stats&&!lv){lv=rd.createElement('div');lv.setAttribute('data-ci-lavender','');lv.setAttribute('aria-hidden','true');lv.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';lv.innerHTML='<img src="/images/home-row/home-flowers.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
   if(lv)lv.style.display=current==='home'?'flex':'none';
   if(stats&&lv&&stats.previousElementSibling!==lv)stats.before(lv);}catch(_){}
- /* Scott 2 Jan 2027: brush stripes (horizontal) right above MEDITATION, same buffer as the hand-bird. Test art. */
- try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),med=box&&box.querySelector(':scope > [data-card-med]');
-  let bs=box&&box.querySelector(':scope > [data-ci-stripes]');
-  if(med&&!bs){bs=rd.createElement('div');bs.setAttribute('data-ci-stripes','');bs.setAttribute('aria-hidden','true');bs.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';bs.innerHTML='<img src="/images/home-row/home-stripes-h.webp" alt="" loading="lazy" decoding="async" style="width:min(520px,90%);height:auto;display:block">';}
-  if(bs)bs.style.display=current==='home'&&med&&med.style.display!=='none'?'flex':'none';
-  if(med&&bs&&med.previousElementSibling!==bs)med.before(bs);}catch(_){}
  /* Scott 2 Jan 2027: raccoon between GOALS and JOURNAL, same buffer as the hand-bird. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),gc=box&&box.querySelector(':scope > [data-card-goals]');
   let rc=box&&box.querySelector(':scope > [data-ci-raccoon]');
@@ -1557,7 +1643,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    /* Scott 2 Jan 2027: divider pictures show only next to an OPEN section — all closed = no pictures */
    if(!rd.getElementById('ci-img-hide-css')){const st=rd.createElement('style');st.id='ci-img-hide-css';st.textContent='[data-ci-img-hide]{display:none!important}';rd.head.appendChild(st);}
    const isOpen=el=>{const f=el&&el.querySelector(':scope [data-ci-fold]');return !!(f&&f.getAttribute('aria-expanded')!=='false');};
-   const isImg=el=>el&&el.matches('[data-ci-handbird],[data-ci-ship],[data-ci-lavender],[data-ci-stripes],[data-ci-raccoon]');
+   const isImg=el=>el&&el.matches('[data-ci-handbird],[data-ci-ship],[data-ci-lavender],[data-ci-raccoon]');
    const card=(el,dir)=>{let x=el;do{x=dir<0?x.previousElementSibling:x.nextElementSibling;}while(x&&(isImg(x)||x.offsetParent===null&&!x.hasAttribute('data-ci-img-hide')&&!x.querySelector(':scope [data-ci-fold]')));return x;};
    window.__ciImgSync=()=>[...box.children].filter(isImg).forEach(im=>{const show=isOpen(card(im,-1))||isOpen(card(im,1));if(show)im.removeAttribute('data-ci-img-hide');else im.setAttribute('data-ci-img-hide','');});window.__ciImgSync();
    }}catch(_){}
@@ -2181,3 +2267,5 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
  const lv=()=>{try{const t=document.getElementById('feature-title');if(!t||!t.offsetParent)return;const r=t.getBoundingClientRect();const top=Math.max(4,Math.round(r.top+scrollY+r.height/2-17));if(bar.style.top!==top+'px')bar.style.top=top+'px';
   /* Scott 2 Jan 2027: centred above the date box (sidebar panel) */const sp=document.getElementById('ci-side-panel');if(innerWidth>650&&sp&&sp.offsetParent){const pr=sp.getBoundingClientRect();const L=Math.round(pr.left+scrollX+pr.width/2-bar.offsetWidth/2)+'px';if(bar.style.left!==L){bar.style.left=L;bar.style.right='auto';}}else{bar.style.left='';bar.style.right='';}}catch(_){}};
  lv();setInterval(lv,500);addEventListener('resize',lv);}catch(_){}})();
+// Scott 2 Jan 2027: "What do you want to do?" — only the MENU button stays; the other shortcut circles are removed (still in the page so the card-title icons keep working).
+(()=>{try{const st=document.createElement('style');st.id='ci-qn-menu-only';st.textContent='#quick-nav [data-quick-nav]:not([data-quick-nav="menu"]){display:none!important}#quick-nav .qn-row{display:flex!important;justify-content:center!important}';document.head.append(st);}catch(_){}})();

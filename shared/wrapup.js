@@ -200,18 +200,29 @@ export function wrapupTaskGoalToggle(idx) {
 
 // Per-goal view ("my" | "both" | "roadmap") for the tabs and + button above the goal box. Survives re-renders.
 const _activeTab = new Map();
+/* Scott 2 Jan 2027: My Actions and Roadmap are independent switches — either, both or neither can be on.
+   State: 'my' | 'roadmap' | 'both' | 'none'. 'both' shows the two normal lists one under the other. */
 export function wrapTab(idx, which) {
   _activeTab.set(idx, which);
+  const myOn = which === 'my' || which === 'both', rmOn = which === 'roadmap' || which === 'both';
+  const show = { my: myOn, roadmap: rmOn, both: false };
   ['my', 'both', 'roadmap'].forEach(t => {
     const p = document.getElementById(`wtab-panel-${t}-${idx}`);
     const b = document.getElementById(`wtab-${t}-${idx}`);
-    if (p) p.style.display = (t === which) ? 'block' : 'none';
+    if (p) p.style.display = show[t] ? 'block' : 'none';
     if (b) {
-      b.classList.toggle('wtab-active', t === which);
-      b.setAttribute('aria-pressed', String(t === which));
+      b.classList.toggle('wtab-active', show[t]);
+      b.setAttribute('aria-pressed', String(show[t]));
     }
   });
 }
+export function wrapToggleTab(idx, t) {
+  const cur = _activeTab.get(idx) || 'my';
+  let my = cur === 'my' || cur === 'both', rm = cur === 'roadmap' || cur === 'both';
+  if (t === 'my') my = !my; else rm = !rm;
+  wrapTab(idx, my && rm ? 'both' : my ? 'my' : rm ? 'roadmap' : 'none');
+}
+if (typeof window !== 'undefined') window.wrapToggleTab = wrapToggleTab;
 
 /* Reorder a My-Actions task within its sibling list (up/down = prioritize your
    daily to-dos). Path is dot-joined indices, e.g. "1" or "1.2" for a sub-step. */
@@ -587,11 +598,17 @@ function _roadmapCards(it, idx, showLinkedEntries = false, priorityOnly = false)
       // P / pen / ⋯ / NOTE / JOURNAL only exist on My Actions (the user's real to-dos).
       const added = !!(rai.adopted || {})[i] || (it.roadmapAI?.userTasks || []).some(u => u && u.text === String(t).slice(0, 160));
       const tx = typeof t === 'string' ? t : (t && (t.text || t.title || t.task)) || '';
-      return `<div class="wcard wcard-suggest" style="display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:14px 14px 14px 18px;background:#fff;border:1px solid #e3e3e3;border-left:8px solid ${ROADMAP_COLOR};border-radius:12px;${added ? 'opacity:.6;' : ''}">
+      return `<div class="wcard wcard-suggest" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 10px;padding:14px 14px 14px 18px;background:#fff;border:1px solid #e3e3e3;border-left:8px solid ${ROADMAP_COLOR};border-radius:12px;${added ? 'opacity:.6;' : ''}">
         <span style="flex:1;min-width:0;font-size:17px;line-height:1.4;color:#171717">${esc(tx)}</span>
         ${added
           ? `<span style="flex-shrink:0;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em;color:${ROADMAP_COLOR}">✓ ON MY TO DO LIST</span>`
           : `<button type="button" onclick="wrapAdoptRoadmap(${idx},${i})" style="flex-shrink:0;background:${ROADMAP_COLOR};color:#fff;border:0;border-radius:6px;padding:9px 12px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD TO MY TO DO LIST</button>`}
+        ${(() => { /* Scott 2 Jan 2027: ASK AI under each roadmap suggestion — type a question or "research this", AI answers right here (saved with the goal). */
+          const ask = ((rai.asks || {})[i]) || null;
+          const ans = ask && Array.isArray(ask.a) && ask.a.length
+            ? `<div class="rm-ask-answer" style="flex-basis:100%;margin-top:4px;background:#f4f8f4;border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.45;color:#171717"><div style="font:800 11px/1.2 Arial,sans-serif;letter-spacing:.06em;color:#555;margin-bottom:6px">YOU ASKED: ${esc(ask.q || '')}</div><ul style="margin:0;padding-left:18px">${ask.a.map((x, k) => { const on = (it.roadmapAI?.userTasks || []).some(u => u && u.text === String(x).slice(0, 160)); return `<li style="margin:0 0 10px">${esc(x)}<div style="margin-top:5px">${on ? `<span style="font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;color:${ROADMAP_COLOR}">✓ ON MY TO DO LIST</span>` : `<button type="button" onclick="wrapAdoptAsk(${idx},${i},${k})" style="background:${ROADMAP_COLOR};color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:6px;padding:6px 10px;font:800 11px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD TO MY TO DO LIST</button>`}</div></li>`; }).join('')}</ul></div>` : '';
+          return `<form class="rm-ask" onsubmit="event.preventDefault();wrapRoadmapAsk(${idx},${i},this)" style="flex-basis:100%;display:flex;gap:8px;margin-top:2px"><input name="q" type="text" maxlength="300" placeholder="Ask a question or research this…" aria-label="Ask AI about this step" style="flex:1;min-width:0;border:1px solid #d4d4d4;border-radius:6px;padding:9px 10px;font-size:15px"><button type="submit" style="flex-shrink:0;background:#111;color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:6px;padding:9px 12px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">ASK AI</button></form>${ans}`;
+        })()}
       </div>`;
     });
 }
@@ -611,6 +628,41 @@ export function wrapAdoptRoadmap(idx, i) {
   if (typeof toast === 'function') toast('Added to your to-do list.', 'success');
 }
 if (typeof window !== 'undefined') window.wrapAdoptRoadmap = wrapAdoptRoadmap;
+
+/* Scott 2 Jan 2027: ASK AI on a roadmap suggestion — answers a question or researches the step, saved on the goal (roadmapAI.asks[i]). */
+export async function wrapRoadmapAsk(idx, i, form) {
+  const it = intentions[idx]; if (!it || !it.roadmapAI) return;
+  const r = it.roadmapAI; const t = (r.tasks || [])[i];
+  const step = String(typeof t === 'string' ? t : (t && (t.text || t.title || t.task)) || '').trim();
+  const q = String(form?.q?.value || '').trim() || 'Research this step and give me the specifics.';
+  const btn = form?.querySelector('button'); if (btn) { btn.disabled = true; btn.textContent = 'THINKING…'; }
+  try {
+    const _isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const data = _isLocal
+      ? { steps: [`(Local preview answer) ${q}`, `This is about: ${step.slice(0, 80)}`, 'The live site answers with real AI.'] }
+      : await window.ciApiJson('roadmap-drilldown', { goal: it.title || '', action: q, breadcrumb: [it.title || '', step], userNotes: [] });
+    const a = ((data && data.steps) || []).map(x => String(x)).filter(Boolean).slice(0, 8);
+    if (!a.length) throw new Error('empty');
+    r.asks = { ...(r.asks || {}), [i]: { q, a, ts: Date.now() } };
+    await saveIntentions(); renderWrapup();
+  } catch (e) {
+    if (typeof toast === 'function') toast(_aiErrMsg(e) || 'Couldn’t get an answer — try again.', 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'ASK AI'; }
+  }
+}
+if (typeof window !== 'undefined') window.wrapRoadmapAsk = wrapRoadmapAsk;
+
+/* Scott 2 Jan 2027: each ASK AI answer line can go straight onto the goal's to-do list (My Actions). */
+export function wrapAdoptAsk(idx, i, k) {
+  const it = intentions[idx]; const r = it && it.roadmapAI; if (!r) return;
+  const text = String((((r.asks || {})[i] || {}).a || [])[k] || '').trim().slice(0, 160); if (!text) return;
+  if (!Array.isArray(r.userTasks)) r.userTasks = [];
+  if (r.userTasks.length >= 25) { toast('Max 25 of your own actions per goal.', 'error'); return; }
+  if (!r.userTasks.some(u => u && u.text === text)) r.userTasks.push({ id: Date.now(), text, done: false });
+  saveIntentions(); renderWrapup();
+  if (typeof toast === 'function') toast('Added to your to-do list.', 'success');
+}
+if (typeof window !== 'undefined') window.wrapAdoptAsk = wrapAdoptAsk;
 
 function _todayChecklist() {
   // Show EVERY real goal — even ones with no roadmap yet (e.g. a goal just
@@ -650,7 +702,8 @@ function _todayChecklist() {
     //   3) the goal's daily tracker (proven / AI) actions.
 
     // 1) Add-your-own-action box — scoped to this goal.
-    const addBox = `<div style="display:flex;gap:6px;margin:2px 0 10px;">
+    /* Scott 2 Jan 2027: the add box stays hidden until + TO DO is pressed (press again to hide) */
+    const addBox = `<div class="rm-addbox" data-add-idx="${idx}" style="display:${(window.__ciAddOpen || new Set()).has(idx) ? 'flex' : 'none'};gap:6px;margin:2px 0 10px;">
       <input id="wrapGoalInput-${idx}" type="text" maxlength="160" placeholder="Add your own action…" onkeydown="if(event.key==='Enter')wrapGoalAddAction(${idx})"
         style="flex:1;min-width:0;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:12px;color:var(--text);">
       <button onclick="wrapGoalAddAction(${idx})"
@@ -693,30 +746,31 @@ function _todayChecklist() {
     const resourcesBlock = `<button type="button" onclick="(window.top.ciOpenStudy||function(){})(${JSON.stringify(String(it.title||'')).replace(/"/g,'&quot;')})" style="display:block;width:100%;margin-top:10px;background:#1C2230;color:#fff;border:0;border-radius:8px;padding:12px;font:800 14px/1.2 Arial,sans-serif;letter-spacing:.08em;cursor:pointer">📚 MY STUDY — videos &amp; articles for this goal</button>`;
 
     const activeTab = _activeTab.get(idx) || 'my';   // which tab shows by default
+    /* Scott 2 Jan 2027: goal header = number circle top-left, goal text across 70% (smaller), buttons in the right 30% column: + TO DO, 1-PAGE PLAN, + NOTE as black pills */
     rows += `<div class="wgoal" data-goal-idx="${idx}">
 
       <details class="rm-drop" ${_openGoals.has(idx) ? 'open' : ''} ontoggle="wrapupGoalToggle(${idx},this.open)" style="margin:0;">
-      <summary style="position:relative;z-index:2;background:${shade.bg};color:${shade.text};border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-family:var(--vault-mono);font-size:11pt;font-weight:400;letter-spacing:0.5px;">
-        <span style="display:inline-flex;align-items:center;gap:8px;flex:1;min-width:0;">${goalBadge(letter, gc.bg, gc.text, 24)}<span style="min-width:0;">${esc(goalCase(it.title))}</span></span><button type="button" class="rm-note-pick rm-todo-add" title="Add a to-do to this goal" aria-label="Add a to-do" onclick="event.preventDefault();event.stopPropagation();wrapTodoFocus(this)" style="flex-shrink:0;border:0;background:transparent;cursor:pointer;margin-right:12px;padding:0;color:#000;font:900 15px/1 Arial,sans-serif;letter-spacing:.04em;white-space:nowrap">+ TO DO</button><button type="button" class="rm-note-pick rm-plan-btn" title="1-page plan for this goal" aria-label="1-page plan" onclick="event.preventDefault();event.stopPropagation();ciOnePlan(${idx})" style="flex-shrink:0;border:0;background:#111 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px;cursor:pointer;margin-right:12px;padding:6px 10px;font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;white-space:nowrap">1-PAGE PLAN</button><button type="button" class="rm-note-pick" title="Add a note to one of this goal's to-dos" aria-label="Add a note" onclick="event.preventDefault();event.stopPropagation();wrapNotePick(this,${idx})" style="flex-shrink:0;border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:2px;margin-right:10px;padding:0;color:#e84040;font:900 22px/1 Arial,sans-serif">+<svg width="31" height="31" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="#e84040"/><path d="M15 3v4h4" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M8.5 11h8M8.5 14h8M8.5 17h6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="rm-caret2" style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#000;color:#fff;font-size:10px;line-height:1;"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="display:block;margin-left:1px"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none!important;stroke:#fff!important"/></svg></span>
+      <summary style="position:relative;z-index:2;background:${shade.bg};color:${shade.text};border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:0;cursor:pointer;font-family:var(--vault-mono);font-size:11pt;font-weight:400;letter-spacing:0.5px;">
+        <span class="rm-goal-titlecol" style="display:flex;align-items:flex-start;gap:10px;flex:0 0 70%;max-width:70%;min-width:0;">${goalBadge(letter, gc.bg, gc.text, 24)}<span style="min-width:0;flex:1;">${esc(goalCase(it.title))}</span></span><span class="rm-goal-actions" style="flex:0 0 30%;max-width:30%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 0;min-width:0"><button type="button" class="rm-note-pick rm-todo-add" title="Add a to-do to this goal" aria-label="Add a to-do" onclick="event.preventDefault();event.stopPropagation();wrapTodoFocus(this)" style="flex-shrink:0;border:0;background:#111 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px;cursor:pointer;margin-right:12px;padding:6px 10px;font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;white-space:nowrap">+ TO DO</button><button type="button" class="rm-note-pick rm-plan-btn" title="1-page plan for this goal" aria-label="1-page plan" onclick="event.preventDefault();event.stopPropagation();ciOnePlan(${idx})" style="flex-shrink:0;border:0;background:#111 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px;cursor:pointer;margin-right:12px;padding:6px 10px;font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;white-space:nowrap">MY PLAN</button><button type="button" class="rm-note-pick" title="Add a note to one of this goal's to-dos" aria-label="Add a note" onclick="event.preventDefault();event.stopPropagation();wrapNotePick(this,${idx})" style="flex-shrink:0;border:0;background:#111 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px;cursor:pointer;margin-right:12px;padding:6px 10px;font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;white-space:nowrap">+ NOTE</button><span class="rm-caret2" style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#000;color:#fff;font-size:10px;line-height:1;"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="display:block;margin-left:1px"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none!important;stroke:#fff!important"/></svg></span></span>
       </summary>
       <div class="roadmap-goal-body" style="padding:10px 2px 4px;">
         <section class="roadmap-goal-section roadmap-goal-todo" data-goal-section="todo">
-          <h3>TO DO</h3>
+          <h3>To Do</h3>
       <div class="wtabs">
-        <button id="wtab-my-${idx}" class="wtab${activeTab === 'my' ? ' wtab-active' : ''}" style="background:${MY_ACTIONS_COLOR};color:#fff;" aria-pressed="${activeTab === 'my'}" onclick="wrapTab(${idx},'my')">MY ACTIONS${uTasks.length ? ` ${uTasks.length}` : ''}</button>
+        <button id="wtab-my-${idx}" class="wtab${(activeTab === 'my' || activeTab === 'both') ? ' wtab-active' : ''}" style="background:${MY_ACTIONS_COLOR};color:#fff;" aria-pressed="${activeTab === 'my' || activeTab === 'both'}" onclick="wrapToggleTab(${idx},'my')">My Actions${uTasks.length ? ` ${uTasks.length}` : ''}</button>
         <button id="wtab-both-${idx}" class="wtab-combine${activeTab === 'both' ? ' wtab-active' : ''}" onclick="wrapTab(${idx},'both')" title="Show My Actions and Roadmap together" aria-label="Show My Actions and Roadmap together" aria-pressed="${activeTab === 'both'}">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button id="wtab-roadmap-${idx}" class="wtab${activeTab === 'roadmap' ? ' wtab-active' : ''}" style="background:${ROADMAP_COLOR};color:#fff;" aria-pressed="${activeTab === 'roadmap'}" onclick="wrapTab(${idx},'roadmap')">ROADMAP${hasAi ? ` ${_aiRowArr.length}` : ''}</button>
+        <button id="wtab-roadmap-${idx}" class="wtab${(activeTab === 'roadmap' || activeTab === 'both') ? ' wtab-active' : ''}" style="background:${ROADMAP_COLOR};color:#fff;" aria-pressed="${activeTab === 'roadmap' || activeTab === 'both'}" onclick="wrapToggleTab(${idx},'roadmap')">Roadmap${hasAi ? ` ${_aiRowArr.length}` : ''}</button>
       </div>
-        <div id="wtab-panel-my-${idx}" style="display:${activeTab === 'my' ? 'block' : 'none'};">${userHtml}${addBox}<button id="wrapRegenBtn-${idx}" onclick="wrapRegenRoadmap(${idx})" style="width:100%;margin-top:2px;background:rgba(139,166,169,0.14);border:1px solid #8ba6a9;border-radius:6px;padding:10px 12px;font-family:var(--vault-mono);font-size:10px;font-weight:800;letter-spacing:0.5px;color:#8ba6a9;cursor:pointer;">✦ REGENERATE ROADMAP FROM MY ACTIONS</button></div>
-        <div id="wtab-panel-both-${idx}" style="display:${activeTab === 'both' ? 'block' : 'none'};">
+        <div id="wtab-panel-my-${idx}" style="display:${(activeTab === 'my' || activeTab === 'both') ? 'block' : 'none'};">${userHtml}${addBox}</div>
+        <div id="wtab-panel-both-${idx}" style="display:none;">
           <div style="font-family:var(--vault-mono);font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fff;background:${MY_ACTIONS_COLOR};border-radius:5px;padding:5px 10px;margin:2px 0 10px;">◆ MY ACTIONS</div>
           ${userHtml || '<div style="font-size:12px;color:#9a9a9a;padding:2px 2px 10px;">No custom actions yet — add some on the My Actions tab.</div>'}
           <div style="font-family:var(--vault-mono);font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fff;background:${ROADMAP_COLOR};border:1px solid ${ROADMAP_COLOR};border-radius:5px;padding:5px 10px;margin:16px 0 10px;">◇ ROADMAP</div>
           ${roadmapBox}
         </div>
-        <div id="wtab-panel-roadmap-${idx}" style="display:${activeTab === 'roadmap' ? 'block' : 'none'};">${roadmapBox}${resourcesBlock}</div>
+        <div id="wtab-panel-roadmap-${idx}" style="display:${(activeTab === 'roadmap' || activeTab === 'both') ? 'block' : 'none'};">${roadmapBox}${/* Scott 2 Jan 2027: REGENERATE lives with the Roadmap — only shows when Roadmap is on */""}<button id="wrapRegenBtn-${idx}" onclick="wrapRegenRoadmap(${idx})" style="width:100%;margin-top:2px;background:rgba(139,166,169,0.14);border:1px solid #8ba6a9;border-radius:6px;padding:10px 12px;font-family:var(--vault-mono);font-size:10px;font-weight:800;letter-spacing:0.5px;color:#8ba6a9;cursor:pointer;">✦ REGENERATE ROADMAP FROM MY ACTIONS</button>${resourcesBlock}</div>
         </section>
         ${typeof window.roadmapGoalEntriesHTML === 'function' ? window.roadmapGoalEntriesHTML(it.id) : ''}
       </div>
@@ -1117,13 +1171,16 @@ if (typeof window !== 'undefined') window.wrapNotePick = (btn, idx) => {
 if (typeof window !== 'undefined') window.wrapTodoFocus = btn => {
   const goal = btn.closest('.wgoal'); if (!goal) return;
   const all = [...document.querySelectorAll('.wgoal')], idx = all.indexOf(goal);
+  const gi = +goal.dataset.goalIdx; const S = (window.__ciAddOpen = window.__ciAddOpen || new Set());
+  if (S.has(gi)) { S.delete(gi); goal.querySelectorAll('.rm-addbox').forEach(b => { b.style.display = 'none'; }); return; }
+  S.add(gi); goal.querySelectorAll('.rm-addbox').forEach(b => { b.style.display = 'flex'; });
   const find = g => g && [...g.querySelectorAll('input[placeholder^="Add your own action"]')].find(i => i.getClientRects().length);
   const go = inp => { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => inp.focus(), 250); };
   const inp = find(goal); if (inp) return go(inp);
   /* Scott 8 Dec 2026: + TO DO was dead while the ROADMAP list showed — switch the goal to MY ACTIONS (where the add box lives), then focus it. */
   const ma = goal.querySelector('[id^="wtab-my-"]');
   if (!ma) return; ma.click();
-  let n = 0; const t = setInterval(() => { const g = document.querySelectorAll('.wgoal')[idx] || goal; const i = find(g); if (i) { clearInterval(t); go(i); } else if (++n > 20) clearInterval(t); }, 100);
+  let n = 0; const t = setInterval(() => { const g = document.querySelectorAll('.wgoal')[idx] || goal; g.querySelectorAll('.rm-addbox').forEach(b => { b.style.display = 'flex'; }); const i = find(g); if (i) { clearInterval(t); go(i); } else if (++n > 20) clearInterval(t); }, 100);
 };
 
 
@@ -1145,14 +1202,14 @@ if (typeof window !== 'undefined') window.ciOnePlan = idx => {
   const lab = t => `<div style="font:800 12px/1.2 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:18px 0 6px;color:#171717">${t}</div>`;
   const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   ov.innerHTML = `<div class="ci-one-plan-page" style="max-width:760px;margin:0 auto;background:#fff;border-radius:14px;padding:26px 26px 22px;box-sizing:border-box;color:#171717;font:16px/1.45 'DM Sans',Arial,sans-serif">
-    <div style="display:flex;align-items:center;gap:12px;justify-content:space-between"><div style="font:800 13px/1 Arial,sans-serif;letter-spacing:.14em">1-PAGE PLAN</div>
+    <div style="display:flex;align-items:center;gap:12px;justify-content:space-between"><div style="font:800 13px/1 Arial,sans-serif;letter-spacing:.14em">MY PLAN</div>
       <div data-noprint style="display:flex;gap:8px"><button type="button" data-print style="border:1px solid #111;background:#fff;border-radius:999px;padding:8px 14px;font:700 12px Arial;cursor:pointer">PRINT</button><button type="button" data-close aria-label="Close" style="border:0;background:#111;color:#fff;border-radius:999px;width:34px;height:34px;font:700 16px Arial;cursor:pointer">✕</button></div></div>
-    <div data-noprint role="tablist" style="display:flex;gap:8px;margin:14px 0 2px">${[['assisted','ASSISTED'],['clean','CLEAN SLATE'],['both','BOTH']].map(([m,l])=>`<button type="button" data-mode="${m}" style="border:2px solid #111;border-radius:999px;padding:7px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;background:${P.mode===m?'#111':'#fff'} !important;color:${P.mode===m?'#fff':'#111'} !important;-webkit-text-fill-color:${P.mode===m?'#fff':'#111'} !important">${l}</button>`).join('')}</div>
+    <div data-noprint style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 2px"><div role="tablist" style="display:flex;gap:8px;flex-wrap:wrap">${[['clean','CLEAN SLATE'],['assisted','ASSISTED'],['both','BOTH']]/* Scott 2 Jan 2027: order CLEAN SLATE, ASSISTED, BOTH */.map(([m,l])=>`<button type="button" data-mode="${m}" style="border:2px solid #111;border-radius:999px;padding:7px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;background:${P.mode===m?'#111':'#fff'} !important;color:${P.mode===m?'#fff':'#111'} !important;-webkit-text-fill-color:${P.mode===m?'#fff':'#111'} !important">${l}</button>`).join('')}</div><span style="margin-left:auto;display:inline-flex;align-items:center;gap:10px"><span data-saved style="color:#2e7d32;font:600 13px Arial;opacity:0;transition:opacity .3s">Saved</span><button type="button" data-save style="border:0;background:#2e7d32;color:#fff;-webkit-text-fill-color:#fff;border-radius:999px;padding:9px 18px;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">SAVE PLAN</button></span><!-- Scott 2 Jan 2027: SAVE up top so it is not forgotten --></div>
+    <!-- Scott 2 Jan 2027: the goal + dates sit at the top in every mode (CLEAN SLATE too) -->
+    <h2 data-head style="margin:16px 0 4px;font:600 24px/1.25 'DM Sans',Arial,sans-serif">${esc(goalCase(it.title || ''))}</h2>
+    <div data-head style="color:#555;font-size:14px">Started: ${fmt(it.startDate)} &nbsp;·&nbsp; Target: ${fmt(it.targetDate)}</div>
     <div data-clean ${P.mode==='assisted'?'hidden':''}><textarea data-k="blank" rows="${P.mode==='both'?8:18}" placeholder="Start with a clean slate — write your plan any way you like…" style="width:100%;box-sizing:border-box;margin-top:14px;border:1px solid #e3e5e8 !important;border-radius:8px !important;padding:14px;font:16px/1.55 'DM Sans',Arial,sans-serif;resize:vertical;min-height:${P.mode==='both'?'0':'60vh'}">${esc(P.blank || '')}</textarea></div>
     <div data-assisted ${P.mode==='clean'?'hidden':''}>
-    <h2 data-head  style="margin:16px 0 4px;font:600 24px/1.25 'DM Sans',Arial,sans-serif">${esc(goalCase(it.title || ''))}</h2>
-
-    <div data-head ${P.mode==='clean'?'hidden':''} style="color:#555;font-size:14px">Started: ${fmt(it.startDate)} &nbsp;·&nbsp; Target: ${fmt(it.targetDate)}</div>
     ${lab('Why this matters to me')}${ta('why', 'The reason this goal is worth it…')}
     ${lab('What success looks like')}${ta('success', 'When this is done, I will see / have / feel…')}
     ${lab('3 milestones')}<div style="display:grid;gap:8px">${['m1','m2','m3'].map((k,n)=>`<input data-k="${k}" value="${esc(P[k]||'')}" placeholder="Milestone ${n+1}" style="width:100%;box-sizing:border-box;border:1px solid #e3e5e8 !important;border-radius:8px !important;padding:10px 12px;font:16px 'DM Sans',Arial,sans-serif">`).join('')}</div>
@@ -1161,7 +1218,6 @@ if (typeof window !== 'undefined') window.ciOnePlan = idx => {
     ${lab('If-then plan')}${ta('ifthen', 'If [obstacle] happens, then I will…')}
     ${lab('Weekly check-in')}<select data-k="checkin" style="border:1px solid #e3e5e8;border-radius:8px;padding:9px 12px;font:16px 'DM Sans',Arial,sans-serif">${days.map(d=>`<option${d===P.checkin?' selected':''}>${d}</option>`).join('')}</select> <button type="button" data-recap data-noprint style="margin-left:8px;border:0;background:#111 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px;padding:9px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer">WEEKLY RECAP →</button>
     </div>
-    <div data-noprint style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px"><span data-saved style="align-self:center;color:#2e7d32;font:600 13px Arial;opacity:0;transition:opacity .3s">Saved</span><button type="button" data-save style="border:0;background:#111;color:#fff;border-radius:10px;padding:12px 22px;font:700 14px Arial;cursor:pointer">SAVE PLAN</button></div>
   </div><style>@media print{body>*:not(#ci-one-plan){display:none!important}#ci-one-plan{position:static!important;background:#fff!important;padding:0!important}#ci-one-plan [data-noprint]{display:none!important}#ci-one-plan textarea,#ci-one-plan input,#ci-one-plan select{border:0!important;padding:0!important;resize:none}#ci-one-plan [hidden]{display:none!important}}#ci-one-plan [hidden]{display:none!important}</style>`;
   document.body.appendChild(ov);
   let mode = ['clean','both'].includes(P.mode) ? P.mode : 'assisted';   // Scott 1 Jan 2027: BOTH = clean slate on top of the assisted layout
