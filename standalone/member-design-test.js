@@ -1437,6 +1437,12 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(stats&&!lv){lv=rd.createElement('div');lv.setAttribute('data-ci-lavender','');lv.setAttribute('aria-hidden','true');lv.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';lv.innerHTML='<img src="/images/home-row/home-flowers.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
   if(lv)lv.style.display=current==='home'?'flex':'none';
   if(stats&&lv&&stats.previousElementSibling!==lv)stats.before(lv);}catch(_){}
+ /* Scott 2 Jan 2027: brush stripes (horizontal) right above MEDITATION, same buffer as the hand-bird. Test art. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),med=box&&box.querySelector(':scope > [data-card-med]');
+  let bs=box&&box.querySelector(':scope > [data-ci-stripes]');
+  if(med&&!bs){bs=rd.createElement('div');bs.setAttribute('data-ci-stripes','');bs.setAttribute('aria-hidden','true');bs.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';bs.innerHTML='<img src="/images/home-row/home-stripes-h.webp" alt="" loading="lazy" decoding="async" style="width:min(520px,90%);height:auto;display:block">';}
+  if(bs)bs.style.display=current==='home'&&med&&med.style.display!=='none'?'flex':'none';
+  if(med&&bs&&med.previousElementSibling!==bs)med.before(bs);}catch(_){}
  /* Scott 1 Jan 2027: MY VISION BOARD — collage of the goal images at the bottom of the Citadel (MY OPTIONS → VISION BOARD). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
