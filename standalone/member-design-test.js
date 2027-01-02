@@ -1339,13 +1339,16 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
 #ci-side-panel [data-ci-daybox] [data-ci-duebtn]{border-radius:6px!important}
 #ci-side-panel #ci-my-options{margin:0!important;width:auto!important;gap:0!important;text-align:left!important;color:#fff!important}
 #ci-side-panel [data-opts-list]{gap:0!important}
-#ci-side-panel [data-opts-list]>div:first-child{background:#2b2b2b;color:#fff!important;-webkit-text-fill-color:#fff;margin:0!important;padding:9px 14px;font:900 10.5px/1.2 Arial,sans-serif!important;letter-spacing:.16em!important;text-align:left}
+#ci-side-panel [data-opts-list]>div:first-child{background:#2b2b2b;color:#fff!important;-webkit-text-fill-color:#fff;margin:0!important;padding:9px 14px;font:400 12px/1.2 Arial,sans-serif!important;letter-spacing:.02em!important;text-align:left}
 #ci-side-panel [data-opts-list]>div{text-align:left!important}
 #ci-side-panel [data-opt]{border-radius:0!important;max-width:none!important;width:100%!important;padding:12px 12px 12px 14px!important;background:#111!important}
 #ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt]{background:#2b2b2b!important}
 #ci-side-panel [data-my-stats-btn]{margin:0!important}
 #ci-side-panel [data-my-stats-btn] [data-opt]{background:#2b2b2b!important}
-#ci-side-panel [data-my-stats]{background:#fff;color:#171717}`;document.head.appendChild(st);}
+#ci-side-panel [data-my-stats]{background:#fff;color:#171717}
+/* Scott 2 Jan 2027: not bold, all lower case */
+#ci-side-panel,#ci-side-panel *{text-transform:lowercase!important;font-weight:400!important;font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important}
+#ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}`;document.head.appendChild(st);}
    if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
    if(mb.nextElementSibling!==sp)mb.after(sp);sp.style.display='';
    if(dc&&dc.parentElement!==sp)sp.prepend(dc);
