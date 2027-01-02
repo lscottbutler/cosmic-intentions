@@ -1297,7 +1297,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(host&&typeof window.ciSupaFetch==='function'){
    const now=Date.now();
    if(!window.__ciGTBusy&&(!window.__ciGTAt||now-window.__ciGTAt>60000)){window.__ciGTBusy=1;window.__ciGTAt=now;
-    window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
+    window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position,target_date&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
    const data=window.__ciGTData;
    if(data){const key=JSON.stringify(data);
     if(host.dataset.k!==key){host.dataset.k=key;
@@ -1348,11 +1348,17 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     {let dc=hd.querySelector('[data-ci-daybox]');if(!dc){dc=hd.createElement('div');dc.setAttribute('data-ci-daybox','');dc.style.cssText='margin:14px 0 2px;color:#171717;text-align:left;font-weight:900;font-family:Impact,"Arial Black","Arial Narrow",Arial,sans-serif;text-transform:uppercase;line-height:1.02';}
      if(tr.nextElementSibling!==dc)tr.after(dc);dc.style.display='';
      const now=new Date(),y=now.getFullYear(),start=new Date(y,0,1),doy=Math.floor((new Date(y,now.getMonth(),now.getDate())-start)/86400000)+1,len=((y%4===0&&y%100!==0)||y%400===0)?366:365;
-     const tm=now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});const k=now.toDateString()+'|'+tm;
+     const tm=now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+     /* closest goal due date (Scott 2 Jan 2027): nearest upcoming target date; if none, the most recent overdue one */
+     const gd=(window.__ciGTData||[]).map(g=>{const m=String(g.target_date||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return {g,d,n:Math.round((d-new Date(y,now.getMonth(),now.getDate()))/86400000)};}).filter(Boolean);
+     const up=gd.filter(x=>x.n>=0).sort((a,b)=>a.n-b.n)[0],od=gd.filter(x=>x.n<0).sort((a,b)=>b.n-a.n)[0],nx=up||od;
+     const k=now.toDateString()+'|'+tm+'|'+(nx?nx.g.id+nx.n:'');
      if(dc.__k!==k){dc.__k=k;
       dc.innerHTML='<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-size:clamp(26px,5.2cqw,44px);letter-spacing:.02em">'+now.toLocaleDateString(undefined,{weekday:'long'})+'</div><div style="font-size:clamp(26px,5.2cqw,44px);letter-spacing:.02em">'+tm+'</div></div>'
        +'<div style="font-size:clamp(20px,3.9cqw,34px);letter-spacing:.03em;margin-top:2px">'+now.toLocaleDateString(undefined,{month:'long'})+' '+now.getDate()+', '+y+'</div>'
-       +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:clamp(13px,2.1cqw,18px);letter-spacing:.06em"><span style="background:#171717;color:#fff;padding:5px 10px;border-radius:6px">DAY '+doy+' OF '+len+'</span><span style="background:#4a4a4a;color:#fff;padding:5px 10px;border-radius:6px">'+(len-doy)+' DAYS LEFT IN '+y+'</span></div>';}}
+       +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:clamp(13px,2.1cqw,18px);letter-spacing:.06em"><span style="background:#171717;color:#fff;padding:5px 10px;border-radius:6px">DAY '+doy+' OF '+len+'</span><span style="background:#4a4a4a;color:#fff;padding:5px 10px;border-radius:6px">'+(len-doy)+' DAYS LEFT IN '+y+'</span></div>'
+       +(nx?'<button type="button" data-ci-nextdue style="display:block;margin-top:10px;border:0;padding:0;background:none;cursor:pointer;text-align:left;color:#171717;font:inherit;font-size:clamp(14px,2.3cqw,20px);letter-spacing:.03em;text-transform:uppercase">'+(nx.n<0?'<span style="color:#b84a0e">OVERDUE '+(-nx.n)+' DAY'+(nx.n===-1?'':'S')+'</span>':'YOUR CLOSEST DUE DATE IS '+(nx.n===0?'<span style="color:#b84a0e">TODAY</span>':'IN '+nx.n+' DAY'+(nx.n===1?'':'S')))+' · <span style="text-decoration:underline;text-underline-offset:3px">'+String(nx.g.title).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</span> →</button>':'');
+      const nb=dc.querySelector('[data-ci-nextdue]');if(nb)nb.onclick=()=>{try{window.ciGoalAction('open',nx.g.title,(window.__ciGTData||[]).map(x=>x.title));}catch(_){}};}}
     car.dataset.ciHiddenForTroughs='1';car.style.setProperty('display','none','important');}}}catch(_){}
  /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
