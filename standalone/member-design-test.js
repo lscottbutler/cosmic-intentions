@@ -1330,17 +1330,21 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   else{if(!lg){lg=document.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Take a breath');
     lg.innerHTML='<style>#ci-breathe-lungs{display:flex;justify-content:center;margin:18px auto 0;width:170px}#ci-breathe-lungs img{width:110px;height:auto;display:block;animation:ciBreath3 60s ease-in-out infinite;transform-origin:50% 60%}@keyframes ciBreath3{0%,16.7%,33.3%,50%,100%{transform:scale(.86)}6.7%,8.3%,23.3%,25%,40%,41.7%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img{animation:none}}</style><img src="/images/home-row/library/lungs-leaves.webp" alt="">';}
    lg.style.display='flex';const anc=document.getElementById('ci-quick-btns')||ob;if(anc.nextElementSibling!==lg)anc.after(lg);}}catch(_){}
- /* Scott 2 Jan 2027: the trough artworks (with their I AM line, exactly as made) rotate at the bottom of the Citadel — a new one every 8 seconds. */
- try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
-  if(box){let tr=box.querySelector(':scope > [data-card-troughs]');
-   if(current!=='home'){if(tr)tr.style.display='none';}
-   else{const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
-    if(!tr){tr=rd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='margin:0 0 18px;padding:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#222';
-     const sz=(rd.defaultView.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
-     const mk=n=>{const im=rd.createElement('img');im.alt='';im.decoding='async';im.loading='lazy';im.src='/images/troughs-web/'+n+'-'+sz+'.webp';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease';return im;};
+ /* Scott 2 Jan 2027: the trough artworks (I AM SMASHING TROUGH OBSTACLES, exactly as made) rotate in the Citadel's TOP picture
+    spot (replacing the quote picture there) — a new one every 8 seconds. */
+ try{try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('#ci-my-focus > [data-card-troughs]')?.remove();}catch(_){}
+  let hd;try{hd=headerNoteFrame.contentDocument;}catch(_){hd=null;}
+  const car=hd&&hd.querySelector('.ci-carousel');let tr=hd&&hd.querySelector('[data-card-troughs]');
+  if(hd){
+   if(current!=='home'){if(tr)tr.style.display='none';if(car&&car.dataset.ciHiddenForTroughs){car.style.removeProperty('display');delete car.dataset.ciHiddenForTroughs;}}
+   else if(car){const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
+    if(!tr){tr=hd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#222;margin:0 0 4px';
+     const sz=(window.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
+     const mk=n=>{const im=hd.createElement('img');im.alt='';im.decoding='async';im.src='/images/troughs-web/'+n+'-'+sz+'.webp';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease';return im;};
      let cur=mk(T[i]);cur.style.opacity='1';tr.append(cur);
-     tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'){return;}const r=tr.getBoundingClientRect();if(r.bottom<-200)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.loading='eager';nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
-    tr.style.display='';if(box.lastElementChild!==tr)box.append(tr);}}}catch(_){}
+     tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'||document.hidden)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
+    if(car.previousElementSibling!==tr)car.before(tr);tr.style.display='';
+    car.dataset.ciHiddenForTroughs='1';car.style.setProperty('display','none','important');}}}catch(_){}
  /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
   let wr=box&&box.querySelector('[data-card-weekly]');let off=null;try{off=localStorage.getItem('ci_opt_weeklyreview');}catch(_){}
