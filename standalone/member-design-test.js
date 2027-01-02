@@ -1318,6 +1318,11 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
+ /* Scott 2 Jan 2027: every titled Citadel card sits in the same light-grey box as GOALS and HABITS. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box&&current==='home'){[...box.children].forEach(c=>{if(c.dataset.ciGrey||!c.querySelector('[data-ci-tiles]'))return;if(c.closest('[data-vb-quote],[data-card-troughs]'))return;
+    c.dataset.ciGrey='1';c.style.setProperty('background','#ececec','important');c.style.setProperty('border-radius','12px','important');c.style.setProperty('border','0','important');
+    const cs=rd.defaultView.getComputedStyle(c);if(parseFloat(cs.paddingLeft)<8)c.style.setProperty('padding','18px 20px','important');if(parseFloat(cs.marginBottom)<12)c.style.setProperty('margin-bottom','18px','important');});}}catch(_){}
  /* Scott 2 Jan 2027: the leaf lungs breathe in the sidebar under MY OPTIONS — a gentle reminder to take a breath. */
  try{try{document.getElementById('ci-review-frame')?.contentDocument?.getElementById('ci-breathe-lungs')?.remove();}catch(_){}
   const ob=document.getElementById('ci-my-options');let lg=document.getElementById('ci-breathe-lungs');
