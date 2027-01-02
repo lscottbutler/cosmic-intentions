@@ -1323,7 +1323,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const ob=document.getElementById('ci-my-options');let lg=document.getElementById('ci-breathe-lungs');
   if(current!=='home'||!ob){if(lg)lg.style.display='none';}
   else{if(!lg){lg=document.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Take a breath');
-    lg.innerHTML='<style>#ci-breathe-lungs{display:flex;justify-content:center;margin:18px auto 0;width:170px}#ci-breathe-lungs img{width:110px;height:auto;display:block;animation:ciBreath 10s ease-in-out infinite;transform-origin:50% 60%}@keyframes ciBreath{0%,100%{transform:scale(.86)}40%,50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img{animation:none}}</style><img src="/images/home-row/library/lungs-leaves.webp" alt="">';}
+    lg.innerHTML='<style>#ci-breathe-lungs{display:flex;justify-content:center;margin:18px auto 0;width:170px}#ci-breathe-lungs img{width:110px;height:auto;display:block;animation:ciBreath3 60s ease-in-out infinite;transform-origin:50% 60%}@keyframes ciBreath3{0%,16.7%,33.3%,50%,100%{transform:scale(.86)}6.7%,8.3%,23.3%,25%,40%,41.7%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img{animation:none}}</style><img src="/images/home-row/library/lungs-leaves.webp" alt="">';}
    lg.style.display='flex';const anc=document.getElementById('ci-quick-btns')||ob;if(anc.nextElementSibling!==lg)anc.after(lg);}}catch(_){}
  /* Scott 2 Jan 2027: the trough artworks (with their I AM line, exactly as made) rotate at the bottom of the Citadel — a new one every 8 seconds. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
