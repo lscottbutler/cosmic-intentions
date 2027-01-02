@@ -2517,6 +2517,13 @@ function sanitizeImageSrc(src) {
     .toLowerCase();
 }
 
+// Scott 2 Jan 2027: a goal's vision-board images (same pick as launchDVB) so the Visualize page can load that goal into the player.
+if (typeof window !== 'undefined') window.ciGoalDvbImages = idx => {
+  const intn = (intentions || [])[idx]; if (!intn) return null;
+  const savedSet = Array.isArray(intn.imageOptions) ? intn.imageOptions.filter(Boolean) : [];
+  const images = [...new Set((savedSet.length > 1 ? savedSet : [intn.imageUrl, ...savedSet, ...(Array.isArray(intn.images) ? intn.images : [])]).filter(Boolean))].filter(src => !/tesla/i.test(String(src))).slice(0, 5);
+  return { title: intn.title || '', images };
+};
 // Scott 1 Jan 2027: goal images for the Citadel DIGITAL VISION BOARD (in EDIT MY GOALS order).
 if (typeof window !== 'undefined') window.ciVisionBoardData = () => (intentions || []).map((g, i) => ({ i, title: g.title || '', img: g.imageUrl && !String(g.imageUrl).startsWith('data:') ? g.imageUrl : (g.imageUrl || '') }));
 
