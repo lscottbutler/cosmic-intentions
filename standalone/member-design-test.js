@@ -1336,9 +1336,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(current!=='home'){if(sp)sp.style.display='none';}
   else if(mb&&ob){
    if(!document.getElementById('ci-side-panel-css')){const st=document.createElement('style');st.id='ci-side-panel-css';st.textContent=`
-#ci-side-panel{width:170px;margin:16px auto 0;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#ci-side-panel{width:170px;margin:16px auto 0;border-radius:5px;overflow:hidden;background:#111;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 #ci-side-panel [data-ci-daybox]{margin:0!important;width:auto!important;border-radius:0!important;padding:14px 14px 12px!important;background:#111!important}
-#ci-side-panel [data-ci-daybox] [data-ci-duebtn]{border-radius:6px!important}
+#ci-side-panel [data-ci-daybox] [data-ci-duebtn],#ci-side-panel [data-ci-daybox] span[style*="border-radius"]{border-radius:3px!important}
 #ci-side-panel #ci-my-options{margin:0!important;width:auto!important;gap:0!important;text-align:left!important;color:#fff!important}
 #ci-side-panel [data-opts-list]{gap:0!important}
 #ci-side-panel [data-opts-list]>div:first-child{background:#2b2b2b;color:#fff!important;-webkit-text-fill-color:#fff;margin:0!important;padding:9px 14px;font:400 12px/1.2 Arial,sans-serif!important;letter-spacing:.02em!important;text-align:left}
