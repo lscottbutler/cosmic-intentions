@@ -763,6 +763,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   let hd;try{hd=headerNoteFrame.contentDocument;}catch(_){return;}
   try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('[data-ci-review-box]')?.remove();}catch(_){}
   if(!hd?.body)return;
+  /* Scott 2 Jan 2027: top-card boxes in colour — ADMIN MESSAGE dark orange, REVIEW dark red, white text (member pages). */
+  {let st=hd.getElementById('ci-topbox-colors');if(!st){st=hd.createElement('style');st.id='ci-topbox-colors';st.textContent='html:not(.ci-admin-view) .ci-admin-page-box{background:#b84a0e!important;border-color:#b84a0e!important;color:#fff!important}html:not(.ci-admin-view) .ci-admin-page-box *{color:#fff!important;-webkit-text-fill-color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box]{background:#8b1a1a!important;border-color:#8b1a1a!important;color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box] *{color:#fff!important;-webkit-text-fill-color:#fff!important}';hd.head.appendChild(st);}
+   hd.documentElement.classList.toggle('ci-admin-view',current==='admin');}
   const old=hd.querySelector('[data-ci-review-box]');
   // Which page the header is showing (sent by the header with ci-personal-e-ready).
   const REVIEW_PAGES={habits:'habits',goalworkspace:'goalworkspace',setup:'setup',meditation:'meditation','super-viz':'super-viz',vizlibrary:'vizlibrary',vizgoal:'vizgoal',gratitude:'gratitude'};
