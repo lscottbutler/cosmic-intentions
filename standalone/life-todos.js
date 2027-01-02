@@ -28,7 +28,7 @@
   /* Scott 1 Jan 2027: small signed-in REST helper for other Citadel cards (vision board). */
   window.ciSupaFetch = async (path, opts = {}) => {
     const t = await token(); if (!t) return null;
-    try { const r = await fetch(SUPA + path, { method: opts.method || 'GET', headers: { apikey: ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined }); if (!r.ok) return null; return r.json(); } catch (e) { return null; }
+    try { const r = await fetch(SUPA + path, { method: opts.method || 'GET', headers: { apikey: ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined }); if (!r.ok) return null; if (r.status === 204) return true; const tx = await r.text(); return tx ? JSON.parse(tx) : true; } catch (e) { return null; }
   };
   window.ciSupaBase = SUPA;
   window.ciSupaToken = token;

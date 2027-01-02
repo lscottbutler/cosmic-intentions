@@ -1258,8 +1258,21 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
     if(cols.previousElementSibling!==vg)cols.before(vg);
     {const cr=cols.getBoundingClientRect(),pr=vg.parentElement.getBoundingClientRect(),pl=parseFloat(getComputedStyle(vg.parentElement).paddingLeft)||0,ml=Math.round(cr.left-pr.left-pl)+'px',wd=Math.round(cr.width)+'px';if(vg.style.width!==wd||vg.style.marginLeft!==ml){vg.style.marginLeft=ml;vg.style.width=wd;}}
     if(!vg.__wired){vg.__wired=1;
+     /* Scott 2 Jan 2027: ↻ MATCH TO GOAL — AI rewrites that goal's affirmations + beliefs to fit its current title (other mindset parts kept) */
+     vg.addEventListener('click',async e=>{const rb=e.target.closest('[data-vg-remake]');if(!rb)return;e.stopPropagation();const d=window.__ciVizData||[];const g=d.find(x=>String(x.id)===rb.dataset.vgRemake);if(!g||window.__ciMindBusy)return;
+      const hw=headerNoteFrame.contentWindow;if(!hw||typeof hw.ciApiJson!=='function'){alert('Please sign in, then try again.');return;}
+      window.__ciMindBusy=g.id;vg.__h='';
+      try{const system='You are a warm, positive personal-development coach. Respond ONLY with valid JSON, no other text: {"affirmations":["..."],"beliefs":["..."]}';
+       const user='Write 6 affirmations and 5 beliefs for this exact goal: "'+g.title+'". First person, present tense, positive, specific to this goal only (nothing about other topics). One short sentence each.';
+       const r=await hw.ciApiJson('claude',{system,user,maxTokens:700});const j=JSON.parse(String(r&&r.text||'').replace(/```json|```/g,'').trim());
+       if(!Array.isArray(j.affirmations)||!Array.isArray(j.beliefs))throw new Error('bad');
+       let m=g.mindset;if(typeof m==='string'){try{m=JSON.parse(m);}catch(_){m={};}}m=Object.assign({},m||{},{affirmations:j.affirmations.slice(0,8),beliefs:j.beliefs.slice(0,8)});
+       const ok=await window.ciSupaFetch('/rest/v1/intentions?id=eq.'+encodeURIComponent(g.id),{method:'PATCH',body:{mindset:m}});
+       g.mindset=m;if(ok===null)alert('Written, but could not save. Are you signed in?');
+      }catch(_){alert('Could not write new ones right now — please try again.');}
+      window.__ciMindBusy=null;vg.__h='';});
      /* Scott 2 Jan 2027: tapping a goal loads it into the SUPER VIZ player below (its vision-board images on), no page change */
-     vg.addEventListener('click',e=>{const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciVizData||[];const i=d.findIndex(x=>x.title===g.dataset.vgGoal);
+     vg.addEventListener('click',e=>{if(e.target.closest('[data-vg-remake]'))return;const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciVizData||[];const i=d.findIndex(x=>x.title===g.dataset.vgGoal);
       let info=null;try{info=headerNoteFrame.contentWindow.ciGoalDvbImages?.(i);}catch(_){}
       let imgs=(info&&info.images)||[];if(!imgs.length&&d[i]&&/^https:\/\//.test(d[i].image_url||''))imgs=[d[i].image_url];/* fallback: the goal's saved picture */
       try{localStorage.setItem('ci_dvb_images',JSON.stringify(imgs));localStorage.setItem('ci_dvb_title',g.dataset.vgGoal);sessionStorage.setItem('ci-super-viz-board',imgs.length?'on':'off');}catch(_){}
@@ -1281,7 +1294,7 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
      if(Array.isArray(m[k]))m[k].forEach(x=>add(typeof x==='string'?x:(x&&(x.title||x.body))));if(typeof w[k]==='string')w[k].split('\n').forEach(add);return out;};
     const sect=(title,k,empty)=>{if(!data)return '';const groups=data.map((g,i)=>({g,i,items:listFor(g,k)})).filter(x=>x.items.length);
      const gen=String(pb['pb-'+k]||'').split('\n').map(t=>t.trim()).filter(Boolean);
-     let inner=groups.map(({g,i,items})=>{const c=GC[i%GC.length];return '<div style="margin:14px 0 0"><div style="display:flex;align-items:center;gap:10px;font:700 13px/1.35 Arial,sans-serif;color:#555"><span style="flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 12px/1 Arial,sans-serif">'+(i+1)+'</span><span>'+esc(g.title)+'</span></div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+items.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';}).join('');
+     let inner=groups.map(({g,i,items})=>{const c=GC[i%GC.length];const busy=window.__ciMindBusy===g.id;return '<div style="margin:14px 0 0"><div style="display:flex;align-items:center;gap:10px;font:700 13px/1.35 Arial,sans-serif;color:#555"><span style="flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 12px/1 Arial,sans-serif">'+(i+1)+'</span><span style="flex:1">'+esc(g.title)+'</span><button type="button" data-vg-remake="'+esc(String(g.id))+'" '+(busy?'disabled':'')+' title="Write new affirmations and beliefs that fit this goal" style="flex:none;background:#111;color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:999px;padding:6px 11px;font:800 10.5px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer;white-space:nowrap">'+(busy?'WRITING…':'↻ MATCH TO GOAL')+'</button></div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+items.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';}).join('');
      if(gen.length)inner+='<div style="margin:14px 0 0"><div style="font:700 13px/1.35 Arial,sans-serif;color:#555">All my goals</div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+gen.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';
      if(!inner)inner='<div style="color:#777;margin-top:10px">'+empty+'</div>';
      return '<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles(title)+inner+'</div>';};
