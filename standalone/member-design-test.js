@@ -2118,9 +2118,9 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
  if(!bar.children.length)return;
  document.body.append(bar);document.body.classList.add('has-tabbar');
 })();
-// Scott 2 Jan 2027: blue-hair meditating person (no wordmark) in the upper-left corner, 80×80.
+// Scott 2 Jan 2027: blue-hair meditating person (no wordmark) in the upper-left corner, 40×40 (was 80).
 (()=>{try{if(document.getElementById('ci-corner-logo'))return;const a=document.createElement('a');a.id='ci-corner-logo';a.href='?';a.title='Citadel';a.setAttribute('aria-label','Citadel');
- a.innerHTML='<img src="/images/ci-logo-person.webp" alt="" width="80" height="80" decoding="async" style="display:block;width:80px;height:80px">';
- a.style.cssText='position:absolute;top:8px;left:8px;width:80px;height:80px;z-index:50;display:block';
+ a.innerHTML='<img src="/images/ci-logo-person.webp" alt="" width="40" height="40" decoding="async" style="display:block;width:40px;height:40px">';
+ a.style.cssText='position:absolute;top:8px;left:8px;width:40px;height:40px;z-index:50;display:block';
  a.addEventListener('click',e=>{if(typeof window.__ciOpenFeature==='function'){e.preventDefault();try{window.__ciOpenFeature('home');}catch(_){location.href='?';}}});
- document.body.append(a);/* phones: the title sits in the corner, so the page starts below the logo */const st=document.createElement('style');st.textContent='@media (max-width:760px){body{padding-top:84px!important}}';document.head.append(st);}catch(_){}})();
+ document.body.append(a);/* phones: the title sits in the corner, so the page starts below the logo */const st=document.createElement('style');st.textContent='@media (max-width:760px){body{padding-top:44px!important}}';document.head.append(st);}catch(_){}})();
