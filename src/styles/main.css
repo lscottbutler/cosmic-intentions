@@ -5066,3 +5066,14 @@ html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus{b
 .ci-carousel-quote .ci-q-text{-webkit-line-clamp:2!important;line-height:1.25!important}
 .ci-carousel-quote .ci-q-author{font-size:1.45cqw!important;line-height:1.2!important;letter-spacing:.16em!important}
 .ci-carousel-quote .ci-q-text{font-size:1.45cqw!important;line-height:1.3!important}
+
+/* Scott 2 Jan 2027: Goals page header — number circle pinned to the upper-left corner, buttons in the right 30% column */
+.rm-goal-titlecol > :first-child { align-self: flex-start !important; margin-top: 0 !important; }
+.rm-goal-actions { align-self: flex-start; }
+.rm-goal-actions > * { margin-right: 0 !important; margin-left: 8px !important; }
+@media (max-width: 520px) {
+  .rm-goal-titlecol { flex: 1 1 auto !important; max-width: none !important; }
+  .rm-goal-actions { flex: 0 0 112px !important; max-width: 112px !important; }
+}
+html #page-myroadmap .wgoal > details > summary, html.master-inline-goals #page-myroadmap .wgoal > details > summary { flex-wrap: nowrap !important; }
+@media (max-width: 520px) { .rm-goal-titlecol { flex: 1 1 0 !important; } }
