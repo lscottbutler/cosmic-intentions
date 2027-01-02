@@ -296,7 +296,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   document.body.classList.toggle('gratitude-two-column',action==='gratitude'||action==='new-gratitude');
   document.body.classList.toggle('meditation-two-column',['meditation','super-viz'].includes(action));
   const sideColumn=document.querySelector('.member-player-side-column');if(sideColumn)sideColumn.hidden=!(action==='gratitude'||action==='new-gratitude'||['meditation','super-viz'].includes(action));
-  current=action;document.body.classList.toggle('habits-header',action==='daily-habits');document.body.classList.toggle('todo-page',action==='goal-workspace');try{document.getElementById('header-admin-note-frame').contentDocument.documentElement.classList.toggle('ci-header-note-todo',action==='goal-workspace');}catch(_){}instructionsTrigger.hidden=!TOURS[action];habitStats.hidden=action!=='daily-habits';updateHabitStats();const quickNav=document.getElementById('quick-nav');if(quickNav)quickNav.hidden=action==='home';const copy=features[action];
+  current=action;document.body.classList.toggle('habits-header',action==='daily-habits');document.body.classList.toggle('todo-page',action==='goal-workspace');try{document.getElementById('header-admin-note-frame').contentDocument.documentElement.classList.toggle('ci-header-note-todo',action==='goal-workspace');}catch(_){}instructionsTrigger.hidden=!TOURS[action];habitStats.hidden=true;/* Scott 2 Jan 2027: big orange streak circle removed on Habits */updateHabitStats();const quickNav=document.getElementById('quick-nav');if(quickNav)quickNav.hidden=action==='home';const copy=features[action];
   if(action==='gratitude'||action==='new-gratitude')
    updateHeaderNote('/?masterInline=citadel-note&notePage=gratitude&preview=1');
   headerSticker.hidden=action==='admin';
@@ -886,8 +886,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const d=new Date();const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const list=Array.isArray(read('ci_habit_list'))?read('ci_habit_list'):[];const v=read('ci_habits_'+key)||{};
   const total=list.length,done=list.filter(h=>v[h.id]).length,pct=total?Math.round(100*done/total):0;
-  if(!m){m=document.createElement('div');m.id='ci-habit-mini';m.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 6px;text-align:center;order:-1';}
-  if(back.nextElementSibling!==m)back.after(m);m.style.display='flex';
+  if(!m){m=document.createElement('div');m.id='ci-habit-mini';m.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 6px;text-align:center;order:5';}
+  /* Instructions stays right under ← CITADEL; stats go under Instructions */
+  const anc=(instructionsTrigger&&instructionsTrigger.parentElement===back.parentElement)?instructionsTrigger:back;if(anc.nextElementSibling!==m)anc.after(m);m.style.display='flex';
   const k=total+'|'+done+'|'+pct;if(m.__k===k)return;m.__k=k;
   const blk=(lab,val,col)=>'<div style="font:900 11px/1.2 Arial,sans-serif;letter-spacing:.14em;color:#171717;margin-top:8px">'+lab+'</div><div style="width:64px;height:64px;border-radius:50%;background:'+col+';color:#fff;display:flex;align-items:center;justify-content:center;font:900 22px/1 Arial,sans-serif">'+val+'</div>';
   m.innerHTML=blk('TOTAL HABITS',total,'#000')+blk('DONE TODAY',done,'#2e7d32')+blk('PERCENTAGE COMPLETED',pct+'%',pct>=100?'#2e7d32':'#f26522');
