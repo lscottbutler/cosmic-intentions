@@ -1244,7 +1244,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(current!=='home'){if(ob)ob.style.display='none';}
   else{
    if(!ob&&menuBtn){ob=document.createElement('div');ob.id='ci-my-options';
-    ob.style.cssText='margin:18px 0 0;display:flex;flex-direction:column;gap:10px;width:170px;font:700 12px/1.2 Arial,sans-serif;color:#171717;letter-spacing:.06em';
+    ob.style.cssText='margin:18px auto 0;display:flex;flex-direction:column;text-align:center;gap:10px;width:170px;font:700 12px/1.2 Arial,sans-serif;color:#171717;letter-spacing:.06em';
     ob.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;const k=b.dataset.opt,on=isOn(k);
      if(k==='ci_ai_off')LSs(k,on?'1':'0');else LSs(k,on?'0':'1');paintOpts();if(k==='ci_opt_blobtitles')setTimeout(()=>location.reload(),250);});
     menuBtn.after(ob);}
