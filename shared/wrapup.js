@@ -587,11 +587,17 @@ function _roadmapCards(it, idx, showLinkedEntries = false, priorityOnly = false)
       // P / pen / ⋯ / NOTE / JOURNAL only exist on My Actions (the user's real to-dos).
       const added = !!(rai.adopted || {})[i] || (it.roadmapAI?.userTasks || []).some(u => u && u.text === String(t).slice(0, 160));
       const tx = typeof t === 'string' ? t : (t && (t.text || t.title || t.task)) || '';
-      return `<div class="wcard wcard-suggest" style="display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:14px 14px 14px 18px;background:#fff;border:1px solid #e3e3e3;border-left:8px solid ${ROADMAP_COLOR};border-radius:12px;${added ? 'opacity:.6;' : ''}">
+      return `<div class="wcard wcard-suggest" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 10px;padding:14px 14px 14px 18px;background:#fff;border:1px solid #e3e3e3;border-left:8px solid ${ROADMAP_COLOR};border-radius:12px;${added ? 'opacity:.6;' : ''}">
         <span style="flex:1;min-width:0;font-size:17px;line-height:1.4;color:#171717">${esc(tx)}</span>
         ${added
           ? `<span style="flex-shrink:0;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em;color:${ROADMAP_COLOR}">✓ ON MY TO DO LIST</span>`
           : `<button type="button" onclick="wrapAdoptRoadmap(${idx},${i})" style="flex-shrink:0;background:${ROADMAP_COLOR};color:#fff;border:0;border-radius:6px;padding:9px 12px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD TO MY TO DO LIST</button>`}
+        ${(() => { /* Scott 2 Jan 2027: ASK AI under each roadmap suggestion — type a question or "research this", AI answers right here (saved with the goal). */
+          const ask = ((rai.asks || {})[i]) || null;
+          const ans = ask && Array.isArray(ask.a) && ask.a.length
+            ? `<div class="rm-ask-answer" style="flex-basis:100%;margin-top:4px;background:#f4f8f4;border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.45;color:#171717"><div style="font:800 11px/1.2 Arial,sans-serif;letter-spacing:.06em;color:#555;margin-bottom:6px">YOU ASKED: ${esc(ask.q || '')}</div><ul style="margin:0;padding-left:18px">${ask.a.map(x => `<li style="margin:0 0 4px">${esc(x)}</li>`).join('')}</ul></div>` : '';
+          return `<form class="rm-ask" onsubmit="event.preventDefault();wrapRoadmapAsk(${idx},${i},this)" style="flex-basis:100%;display:flex;gap:8px;margin-top:2px"><input name="q" type="text" maxlength="300" placeholder="Ask a question or research this…" aria-label="Ask AI about this step" style="flex:1;min-width:0;border:1px solid #d4d4d4;border-radius:6px;padding:9px 10px;font-size:15px"><button type="submit" style="flex-shrink:0;background:#111;color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:6px;padding:9px 12px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">ASK AI</button></form>${ans}`;
+        })()}
       </div>`;
     });
 }
@@ -611,6 +617,29 @@ export function wrapAdoptRoadmap(idx, i) {
   if (typeof toast === 'function') toast('Added to your to-do list.', 'success');
 }
 if (typeof window !== 'undefined') window.wrapAdoptRoadmap = wrapAdoptRoadmap;
+
+/* Scott 2 Jan 2027: ASK AI on a roadmap suggestion — answers a question or researches the step, saved on the goal (roadmapAI.asks[i]). */
+export async function wrapRoadmapAsk(idx, i, form) {
+  const it = intentions[idx]; if (!it || !it.roadmapAI) return;
+  const r = it.roadmapAI; const t = (r.tasks || [])[i];
+  const step = String(typeof t === 'string' ? t : (t && (t.text || t.title || t.task)) || '').trim();
+  const q = String(form?.q?.value || '').trim() || 'Research this step and give me the specifics.';
+  const btn = form?.querySelector('button'); if (btn) { btn.disabled = true; btn.textContent = 'THINKING…'; }
+  try {
+    const _isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const data = _isLocal
+      ? { steps: [`(Local preview answer) ${q}`, `This is about: ${step.slice(0, 80)}`, 'The live site answers with real AI.'] }
+      : await window.ciApiJson('roadmap-drilldown', { goal: it.title || '', action: q, breadcrumb: [it.title || '', step], userNotes: [] });
+    const a = ((data && data.steps) || []).map(x => String(x)).filter(Boolean).slice(0, 8);
+    if (!a.length) throw new Error('empty');
+    r.asks = { ...(r.asks || {}), [i]: { q, a, ts: Date.now() } };
+    await saveIntentions(); renderWrapup();
+  } catch (e) {
+    if (typeof toast === 'function') toast(_aiErrMsg(e) || 'Couldn’t get an answer — try again.', 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'ASK AI'; }
+  }
+}
+if (typeof window !== 'undefined') window.wrapRoadmapAsk = wrapRoadmapAsk;
 
 function _todayChecklist() {
   // Show EVERY real goal — even ones with no roadmap yet (e.g. a goal just
