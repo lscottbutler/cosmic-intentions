@@ -1338,7 +1338,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const sc=document.querySelector('.shortcuts');if(sc){if(current!=='home'){sc.style.removeProperty('margin-top');}else{
    /* measured, not guessed: line the menu button's top up with the CITADEL title's top, whatever sits above it when signed in */
    const mb=document.getElementById('review-menu-trigger'),tl=document.getElementById('feature-title')||document.querySelector('.orientation > div:first-child');
-   if(mb&&tl&&mb.offsetParent){const cur=parseFloat(getComputedStyle(sc).marginTop)||0,d=mb.getBoundingClientRect().top-tl.getBoundingClientRect().top;if(Math.abs(d)>2)sc.style.setProperty('margin-top',Math.round(cur-d)+'px','important');}
+   if(mb&&tl&&mb.offsetParent){/* reset, measure the natural gap, set — never drifts after scrolling */const prev=sc.style.getPropertyValue('margin-top');sc.style.setProperty('margin-top','0px','important');const d=mb.getBoundingClientRect().top-tl.getBoundingClientRect().top;const v=Math.round(-d)+'px';sc.style.setProperty('margin-top',v,'important');}
    else sc.style.setProperty('margin-top','0px','important');}}}catch(_){}
  try{const mb=document.getElementById('review-menu-trigger'),ob=document.getElementById('ci-my-options'),dc=document.querySelector('[data-ci-daybox]');
   let sp=document.getElementById('ci-side-panel');
@@ -1356,7 +1356,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
 #ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt]{background:#2b2b2b!important}
 #ci-side-panel [data-my-stats-btn]{margin:0!important}
 #ci-side-panel [data-my-stats-btn] [data-opt]{background:#2b2b2b!important}
-#ci-side-panel [data-my-stats]{background:#fff;color:#171717}
+#ci-side-panel [data-my-stats],#ci-side-panel [data-ci-wkpanel]{background:#2e7d32;color:#fff;padding:0 12px}
+#ci-side-panel [data-my-stats] *{color:#fff!important;-webkit-text-fill-color:#fff;border-color:rgba(255,255,255,.25)!important}
+#ci-side-panel [data-ci-wkpanel] *{color:#fff!important;-webkit-text-fill-color:#fff}
 /* Scott 2 Jan 2027: not bold, all lower case */
 #ci-side-panel,#ci-side-panel *{text-transform:none!important;font-weight:400!important;font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important}
 #ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}
@@ -1369,6 +1371,21 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    /* Scott 2 Jan 2027: sentence case — first letter capped, the rest lower case (goal names stay as typed) */
    const tw=document.createTreeWalker(sp,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n.parentElement.closest('[data-ci-keep],[data-my-stats],style'))continue;const v=n.nodeValue;if(!/[A-Za-z]/.test(v)||n.__sc===v)continue;
     let t=v.toLowerCase();const prev=n.previousSibling;const first=!prev||(prev.nodeType===1&&!prev.closest('[data-ci-keep]')&&prev.tagName!=='SPAN'&&prev.tagName!=='BR');if(first)t=t.replace(/^(\s*)([a-z])/,(m,w,c)=>w+c.toUpperCase());if(t!==v)n.nodeValue=t;n.__sc=t;}}}catch(_){}
+ /* Scott 2 Jan 2027: WEEKLY REVIEW opens inside the sidebar panel (green) under its switch; tap a goal → its WEEKLY RECAP. */
+ try{const sp=document.getElementById('ci-side-panel'),row=sp&&sp.querySelector('[data-opt="ci_opt_weeklyreview"]')?.parentElement;
+  let wp=sp&&sp.querySelector('[data-ci-wkpanel]');
+  if(row){if(!wp){wp=document.createElement('div');wp.setAttribute('data-ci-wkpanel','');wp.setAttribute('data-ci-keep','');wp.style.cssText='overflow:hidden;transition:max-height .45s ease,opacity .35s ease';
+    wp.addEventListener('click',e=>{const b=e.target.closest('[data-wk-go]');if(!b)return;const d=window.__ciGTData||[],g=d[+b.dataset.wkGo];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('recap',g.title,d.map(x=>x.title));});}
+   if(row.nextElementSibling!==wp)row.after(wp);
+   let on=true;try{on=localStorage.getItem('ci_opt_weeklyreview')!=='0';}catch(_){}
+   wp.style.maxHeight=on?'1200px':'0px';wp.style.opacity=on?'1':'0';
+   let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
+   const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
+   const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=mon.getTime());const data=window.__ciGTData||[];
+   const esc=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+   const h='<div style="padding:10px 0 4px;display:flex;justify-content:space-between;gap:6px;font:700 11px/1.3 Arial,sans-serif"><span>Week of '+mon.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</span><span>'+wk.length+' done</span></div>'+
+    (data.length?data.map((g,i)=>'<button type="button" data-wk-go="'+i+'" title="Open weekly recap" style="display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.25);padding:7px 0;cursor:pointer;text-align:left;font:400 11px/1.25 Arial,sans-serif"><span style="flex:0 0 18px;height:18px;border-radius:50%;background:rgba(0,0,0,.28);display:inline-flex;align-items:center;justify-content:center;font:700 10px/1 Arial,sans-serif">'+(i+1)+'</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(g.title)+'</span><span style="flex:none;font-weight:700">'+wk.filter(x=>x.goal===g.title).length+'</span></button>').join(''):'<div style="padding:6px 0 10px;font:11px Arial,sans-serif">Loading goals…</div>')+'<div style="height:6px"></div>';
+   if(wp.__h!==h){wp.innerHTML=h;wp.__h=h;}}}catch(_){}
  /* Scott 2 Jan 2027: the leaf lungs breathe in the sidebar under MY OPTIONS — a gentle reminder to take a breath. */
  try{try{document.getElementById('ci-review-frame')?.contentDocument?.getElementById('ci-breathe-lungs')?.remove();}catch(_){}
   const ob=document.getElementById('ci-my-options');let lg=document.getElementById('ci-breathe-lungs');
@@ -2031,7 +2048,7 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
 (()=>{
  const frame=document.getElementById('header-admin-note-frame'),sc=document.querySelector('.orientation .shortcuts');if(!frame||!sc)return;
  let raf=0;const queue=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);};
- const clear=doc=>{const had=doc?.getElementById('ci-shortcut-slot');if(had){had.remove();const mount=doc.body.firstElementChild;if(mount)frame.style.height=Math.ceil(mount.getBoundingClientRect().height)+'px';}sc.style.removeProperty('margin-top');sc.classList.remove('ci-in-slot');};
+ const clear=doc=>{const had=doc?.getElementById('ci-shortcut-slot');if(had){had.remove();const mount=doc.body.firstElementChild;if(mount)frame.style.height=Math.ceil(mount.getBoundingClientRect().height)+'px';}if(sc.classList.contains('ci-in-slot')){sc.style.removeProperty('margin-top');sc.classList.remove('ci-in-slot');}};/* Scott 2 Jan 2027: only undo our own slot margin — was wiping the Citadel sidebar alignment every 1.5s */
  function fit(){
   let doc;try{doc=frame.contentDocument;}catch(_){return;}
   const note=document.getElementById('header-admin-note');
@@ -2101,3 +2118,9 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
  if(!bar.children.length)return;
  document.body.append(bar);document.body.classList.add('has-tabbar');
 })();
+// Scott 2 Jan 2027: blue-hair meditating person (no wordmark) in the upper-left corner, 80×80.
+(()=>{try{if(document.getElementById('ci-corner-logo'))return;const a=document.createElement('a');a.id='ci-corner-logo';a.href='?';a.title='Citadel';a.setAttribute('aria-label','Citadel');
+ a.innerHTML='<img src="/images/ci-logo-person.webp" alt="" width="80" height="80" decoding="async" style="display:block;width:80px;height:80px">';
+ a.style.cssText='position:absolute;top:8px;left:8px;width:80px;height:80px;z-index:50;display:block';
+ a.addEventListener('click',e=>{if(typeof window.__ciOpenFeature==='function'){e.preventDefault();try{window.__ciOpenFeature('home');}catch(_){location.href='?';}}});
+ document.body.append(a);/* phones: the title sits in the corner, so the page starts below the logo */const st=document.createElement('style');st.textContent='@media (max-width:760px){body{padding-top:84px!important}}';document.head.append(st);}catch(_){}})();
