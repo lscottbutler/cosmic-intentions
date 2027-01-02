@@ -200,18 +200,29 @@ export function wrapupTaskGoalToggle(idx) {
 
 // Per-goal view ("my" | "both" | "roadmap") for the tabs and + button above the goal box. Survives re-renders.
 const _activeTab = new Map();
+/* Scott 2 Jan 2027: My Actions and Roadmap are independent switches — either, both or neither can be on.
+   State: 'my' | 'roadmap' | 'both' | 'none'. 'both' shows the two normal lists one under the other. */
 export function wrapTab(idx, which) {
   _activeTab.set(idx, which);
+  const myOn = which === 'my' || which === 'both', rmOn = which === 'roadmap' || which === 'both';
+  const show = { my: myOn, roadmap: rmOn, both: false };
   ['my', 'both', 'roadmap'].forEach(t => {
     const p = document.getElementById(`wtab-panel-${t}-${idx}`);
     const b = document.getElementById(`wtab-${t}-${idx}`);
-    if (p) p.style.display = (t === which) ? 'block' : 'none';
+    if (p) p.style.display = show[t] ? 'block' : 'none';
     if (b) {
-      b.classList.toggle('wtab-active', t === which);
-      b.setAttribute('aria-pressed', String(t === which));
+      b.classList.toggle('wtab-active', show[t]);
+      b.setAttribute('aria-pressed', String(show[t]));
     }
   });
 }
+export function wrapToggleTab(idx, t) {
+  const cur = _activeTab.get(idx) || 'my';
+  let my = cur === 'my' || cur === 'both', rm = cur === 'roadmap' || cur === 'both';
+  if (t === 'my') my = !my; else rm = !rm;
+  wrapTab(idx, my && rm ? 'both' : my ? 'my' : rm ? 'roadmap' : 'none');
+}
+if (typeof window !== 'undefined') window.wrapToggleTab = wrapToggleTab;
 
 /* Reorder a My-Actions task within its sibling list (up/down = prioritize your
    daily to-dos). Path is dot-joined indices, e.g. "1" or "1.2" for a sub-step. */
@@ -745,20 +756,20 @@ function _todayChecklist() {
         <section class="roadmap-goal-section roadmap-goal-todo" data-goal-section="todo">
           <h3>To Do</h3>
       <div class="wtabs">
-        <button id="wtab-my-${idx}" class="wtab${activeTab === 'my' ? ' wtab-active' : ''}" style="background:${MY_ACTIONS_COLOR};color:#fff;" aria-pressed="${activeTab === 'my'}" onclick="wrapTab(${idx},'my')">My Actions${uTasks.length ? ` ${uTasks.length}` : ''}</button>
+        <button id="wtab-my-${idx}" class="wtab${(activeTab === 'my' || activeTab === 'both') ? ' wtab-active' : ''}" style="background:${MY_ACTIONS_COLOR};color:#fff;" aria-pressed="${activeTab === 'my' || activeTab === 'both'}" onclick="wrapToggleTab(${idx},'my')">My Actions${uTasks.length ? ` ${uTasks.length}` : ''}</button>
         <button id="wtab-both-${idx}" class="wtab-combine${activeTab === 'both' ? ' wtab-active' : ''}" onclick="wrapTab(${idx},'both')" title="Show My Actions and Roadmap together" aria-label="Show My Actions and Roadmap together" aria-pressed="${activeTab === 'both'}">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button id="wtab-roadmap-${idx}" class="wtab${activeTab === 'roadmap' ? ' wtab-active' : ''}" style="background:${ROADMAP_COLOR};color:#fff;" aria-pressed="${activeTab === 'roadmap'}" onclick="wrapTab(${idx},'roadmap')">Roadmap${hasAi ? ` ${_aiRowArr.length}` : ''}</button>
+        <button id="wtab-roadmap-${idx}" class="wtab${(activeTab === 'roadmap' || activeTab === 'both') ? ' wtab-active' : ''}" style="background:${ROADMAP_COLOR};color:#fff;" aria-pressed="${activeTab === 'roadmap' || activeTab === 'both'}" onclick="wrapToggleTab(${idx},'roadmap')">Roadmap${hasAi ? ` ${_aiRowArr.length}` : ''}</button>
       </div>
-        <div id="wtab-panel-my-${idx}" style="display:${activeTab === 'my' ? 'block' : 'none'};">${userHtml}${addBox}<button id="wrapRegenBtn-${idx}" onclick="wrapRegenRoadmap(${idx})" style="width:100%;margin-top:2px;background:rgba(139,166,169,0.14);border:1px solid #8ba6a9;border-radius:6px;padding:10px 12px;font-family:var(--vault-mono);font-size:10px;font-weight:800;letter-spacing:0.5px;color:#8ba6a9;cursor:pointer;">✦ REGENERATE ROADMAP FROM MY ACTIONS</button></div>
-        <div id="wtab-panel-both-${idx}" style="display:${activeTab === 'both' ? 'block' : 'none'};">
+        <div id="wtab-panel-my-${idx}" style="display:${(activeTab === 'my' || activeTab === 'both') ? 'block' : 'none'};">${userHtml}${addBox}<button id="wrapRegenBtn-${idx}" onclick="wrapRegenRoadmap(${idx})" style="width:100%;margin-top:2px;background:rgba(139,166,169,0.14);border:1px solid #8ba6a9;border-radius:6px;padding:10px 12px;font-family:var(--vault-mono);font-size:10px;font-weight:800;letter-spacing:0.5px;color:#8ba6a9;cursor:pointer;">✦ REGENERATE ROADMAP FROM MY ACTIONS</button></div>
+        <div id="wtab-panel-both-${idx}" style="display:none;">
           <div style="font-family:var(--vault-mono);font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fff;background:${MY_ACTIONS_COLOR};border-radius:5px;padding:5px 10px;margin:2px 0 10px;">◆ MY ACTIONS</div>
           ${userHtml || '<div style="font-size:12px;color:#9a9a9a;padding:2px 2px 10px;">No custom actions yet — add some on the My Actions tab.</div>'}
           <div style="font-family:var(--vault-mono);font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fff;background:${ROADMAP_COLOR};border:1px solid ${ROADMAP_COLOR};border-radius:5px;padding:5px 10px;margin:16px 0 10px;">◇ ROADMAP</div>
           ${roadmapBox}
         </div>
-        <div id="wtab-panel-roadmap-${idx}" style="display:${activeTab === 'roadmap' ? 'block' : 'none'};">${roadmapBox}${resourcesBlock}</div>
+        <div id="wtab-panel-roadmap-${idx}" style="display:${(activeTab === 'roadmap' || activeTab === 'both') ? 'block' : 'none'};">${roadmapBox}${resourcesBlock}</div>
         </section>
         ${typeof window.roadmapGoalEntriesHTML === 'function' ? window.roadmapGoalEntriesHTML(it.id) : ''}
       </div>
