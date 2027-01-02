@@ -463,7 +463,7 @@
       function loadPlayerCard(background,words,file,action){
         background.alt=cardTitles[action]+' word collage';
         return Promise.all([
-          loadCardLayer(background,'/images/entrepreneur-library/'+encodeURIComponent(file)),
+          loadCardLayer(background,'/images/entrepreneur-library/'+encodeURIComponent(file.replace(/\.(png|jpg)$/i,'.webp'))),
           loadCardLayer(words,'/images/player-word-cards/'+action+'.svg')
         ]).then(loaded=>loaded.every(Boolean));
       }
@@ -530,7 +530,9 @@
             const url=new URL(note.url,location.origin);url.searchParams.set('notePage',notePage);
             if(params.has('preview'))url.searchParams.set('preview','1');
             note.frame.title=notePage+' '+(index===0?'opening':'closing')+' administrator text';
-            note.frame.src=url.pathname+url.search;
+            /* Scott 2 Jan 2027 (speed): the closing message (box 2) waits until the page has settled — it is a whole extra app load. */
+            const src=url.pathname+url.search;
+            if(index===1){clearTimeout(note.__t);note.__t=setTimeout(()=>{if(notePage===url.searchParams.get('notePage'))note.frame.src=src;},3500);}else note.frame.src=src;
           }
         });
         shell.classList.toggle('home-mode',view===home);

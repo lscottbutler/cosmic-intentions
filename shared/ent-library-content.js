@@ -317,7 +317,7 @@ const _IMG_OVERRIDE = {
 };
 export function entCardImg(key) {
   const file = _IMG_OVERRIDE[key] || ('ENT ' + key + '.PNG');
-  return 'images/entrepreneur-library/' + encodeURIComponent(file);
+  return 'images/entrepreneur-library/' + encodeURIComponent(file.replace(/\.(png|jpg)$/i, '.webp'));   /* Scott 2 Jan 2027 (speed): WebP copies, ~55% smaller */
 }
 
 /* Look up a card by key (case-insensitive) or by number. */
