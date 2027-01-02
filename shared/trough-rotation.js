@@ -147,6 +147,7 @@ export function attachTrough(shell,pageId){
  };
  if(shell.dataset.carouselReady){if(shell.firstElementChild?.dataset.carouselId!==selections.get(pageId))render();return;}
  shell.dataset.carouselReady='true';render();
+ ciMomentsWire(shell);
  const timer=setInterval(()=>{
   if(!shell.isConnected){clearInterval(timer);return;}
   const page=shell.closest('.page');
@@ -155,4 +156,98 @@ export function attachTrough(shell,pageId){
   selections.set(pageId,next);render();
  },15000);
  shell.ciCarouselDispose=()=>clearInterval(timer);
+}
+
+
+/* ── MOMENTS (Scott 2 Jan 2027) ─────────────────────────────────────────────
+   Tap a quote picture: the words hide so you just see the art (tap again to bring them back).
+   Double-tap: the picture turns into a "moment" from your warm, compassionate life coach —
+   one of your goals, one of your beliefs/affirmations, 10 slow breaths, or 1 minute of stillness.
+   All positive, all love. Tap ✕ (or the picture) to return. */
+const _pick = a => a[Math.floor(Math.random() * a.length)];
+function _coach(kind, d) {
+  const hi = d.name ? d.name + ', ' : '';
+  if (kind === 'goal' && d.goals.length) {
+    const g = _pick(d.goals);
+    return { title: _pick(['Remember who you are becoming', 'Your goal is waiting for you', 'I see you']),
+      body: _pick([`${hi}you are becoming the person who lives this: “${g}”. I believe in you completely.`,
+        `${hi}“${g}” — you chose this because it matters to you. One small step today is more than enough.`,
+        `${hi}picture it done: “${g}”. Feel how good that feels. You are closer than you think.`]) };
+  }
+  if (kind === 'belief' && d.lines.length) {
+    const l = _pick(d.lines);
+    return { title: _pick(['Something true about you', 'A gentle reminder', 'Hold this close']),
+      body: _pick([`“${l}” Say it softly to yourself. Let it land. It's yours.`,
+        `${hi}you wrote this, and it is true: “${l}”`,
+        `Breathe in and read it slowly: “${l}” You are already living it.`]) };
+  }
+  if (kind === 'breath') return { title: 'Let’s take 10 slow breaths', body: `${hi}there's nowhere else you need to be. Breathe with the circle — in as it grows, out as it softens.`, breath: true };
+  return { title: 'One minute, just for you', body: `${hi}close your eyes if you like. Let your shoulders drop. You're doing beautifully — I'll ring a soft bell when the minute is up.`, minute: true };
+}
+function _bell() { try { const C = new (globalThis.AudioContext || globalThis.webkitAudioContext)(); [528, 792].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, C.currentTime); g.gain.exponentialRampToValueAtTime(0.18 / (i + 1), C.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + 3.5); o.connect(g).connect(C.destination); o.start(); o.stop(C.currentTime + 3.6); }); } catch (_) {} }
+function ciMomentsWire(shell) {
+  if (shell.dataset.momentsWired) return; shell.dataset.momentsWired = '1';
+  const doc = shell.ownerDocument;
+  if (!doc.getElementById('ci-moments-css')) {
+    const st = doc.createElement('style'); st.id = 'ci-moments-css';
+    st.textContent = `.ci-carousel{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ci-carousel.ci-words-off .ci-carousel-caption,.ci-carousel.ci-words-off .ci-carousel-text{visibility:hidden}
+.ci-carousel.ci-words-off .ci-carousel-card{overflow:hidden}
+.ci-carousel.ci-words-off .ci-admin-trough-art{transform:scale(calc(1 / (1 - var(--ci-band,.1222))));transform-origin:50% 0;transition:transform .35s ease}
+.ci-carousel .ci-admin-trough-art{transition:transform .35s ease}
+.ci-moment{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6% 8%;box-sizing:border-box;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 40%,rgba(120,70,140,.92),rgba(24,20,48,.95));animation:ciMomIn .5s ease both;cursor:default}
+@keyframes ciMomIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.ci-moment h3{margin:0;font:700 clamp(16px,2.6vw,26px)/1.25 Georgia,'Times New Roman',serif;letter-spacing:.01em}
+.ci-moment p{margin:0;max-width:40em;font:400 clamp(13px,1.9vw,19px)/1.5 Arial,sans-serif;opacity:.95}
+.ci-moment-x{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 16px/1 Arial;cursor:pointer}
+.ci-moment-ring{width:clamp(70px,14vw,130px);height:clamp(70px,14vw,130px);border-radius:50%;background:radial-gradient(circle,rgba(255,236,200,.95),rgba(255,180,140,.55) 60%,rgba(255,180,140,0) 72%);transform:scale(.55);transition:transform 4s ease-in-out}
+.ci-moment-count{font:800 clamp(14px,2vw,18px)/1 Arial,sans-serif;letter-spacing:.12em}
+.ci-moment-go{border:0;border-radius:999px;background:#fff!important;color:#2a1f3d!important;-webkit-text-fill-color:#2a1f3d!important;padding:10px 18px;font:800 12px/1 Arial,sans-serif;letter-spacing:.1em;cursor:pointer}`;
+    doc.head.appendChild(st);
+  }
+  let tmr = 0;
+  const close = () => { shell.querySelectorAll('.ci-moment').forEach(m => { m.__stop?.(); m.remove(); }); globalThis.ciHoldCarousel = false; };
+  const open = () => {
+    close();
+    const d = (globalThis.ciMomentData?.() || (() => { try { return globalThis.parent?.ciMomentData?.(); } catch (_) {} })() || { name: '', goals: [], lines: [] });
+    const kinds = ['breath', 'minute']; if (d.goals.length) kinds.push('goal', 'goal'); if (d.lines.length) kinds.push('belief', 'belief');
+    const kind = _pick(kinds), c = _coach(kind, d);
+    const m = doc.createElement('div'); m.className = 'ci-moment'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', c.title);
+    m.innerHTML = `<button type="button" class="ci-moment-x" aria-label="Back to the picture">✕</button><h3></h3><p></p>`;
+    m.querySelector('h3').textContent = c.title; m.querySelector('p').textContent = c.body.charAt(0).toUpperCase() + c.body.slice(1);
+    globalThis.ciHoldCarousel = true;
+    if (c.breath || c.minute) {
+      const ring = doc.createElement('div'); ring.className = 'ci-moment-ring';
+      const cnt = doc.createElement('div'); cnt.className = 'ci-moment-count';
+      const go = doc.createElement('button'); go.type = 'button'; go.className = 'ci-moment-go'; go.textContent = c.breath ? 'BEGIN' : 'START THE MINUTE';
+      m.append(ring, cnt, go);
+      let iv = 0; m.__stop = () => clearInterval(iv);
+      go.onclick = e => {
+        e.stopPropagation(); go.remove();
+        if (c.breath) {
+          let n = 0, inhale = true; const step = () => { inhale ? (n++, ring.style.transform = 'scale(1)', cnt.textContent = `BREATHE IN · ${n} of 10`) : (ring.style.transform = 'scale(.55)', cnt.textContent = `BREATHE OUT · ${n} of 10`);
+            if (!inhale && n >= 10) { clearInterval(iv); setTimeout(() => { cnt.textContent = ''; m.querySelector('h3').textContent = 'Beautiful.'; m.querySelector('p').textContent = 'Ten breaths of calm — that was a gift to yourself. Carry this feeling with you.'; _bell(); }, 4000); }
+            inhale = !inhale; };
+          step(); iv = setInterval(step, 4000);
+        } else {
+          let left = 60; ring.style.transition = 'transform 6s ease-in-out'; let grow = true;
+          const tick = () => { cnt.textContent = `${left}s`; if (left % 6 === 0) { ring.style.transform = grow ? 'scale(1)' : 'scale(.6)'; grow = !grow; }
+            if (left-- <= 0) { clearInterval(iv); cnt.textContent = ''; m.querySelector('h3').textContent = 'Welcome back.'; m.querySelector('p').textContent = 'A whole minute of stillness. You showed up for yourself — I\u2019m proud of you.'; _bell(); } };
+          tick(); iv = setInterval(tick, 1000);
+        }
+      };
+    }
+    m.addEventListener('click', e => e.stopPropagation());
+    m.addEventListener('dblclick', e => e.stopPropagation());
+    m.querySelector('.ci-moment-x').onclick = e => { e.stopPropagation(); close(); };
+    shell.appendChild(m);
+  };
+  shell.addEventListener('click', e => {
+    if (e.target.closest('.ci-moment,a,button')) return;
+    clearTimeout(tmr); tmr = setTimeout(() => shell.classList.toggle('ci-words-off'), 280);
+  });
+  shell.addEventListener('dblclick', e => {
+    if (e.target.closest('.ci-moment')) return;
+    e.preventDefault(); clearTimeout(tmr); open();
+  });
 }

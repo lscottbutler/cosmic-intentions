@@ -6661,6 +6661,23 @@ async function initCitadelNoteFrame(nextPage) {
   }
 }
 
+/* Scott 2 Jan 2027: data for the double-tap "moments" on pictures (shared/trough-rotation.js). */
+if (typeof window !== 'undefined') window.ciMomentData = () => {
+  const pb = (() => { try { return getPB() || {}; } catch (_) { return {}; } })();
+  const name = String(pb['pb-name'] || '').trim().split(/\s+/)[0] || '';
+  const goals = (intentions || []).map(it => String(it?.title || '').trim()).filter(Boolean);
+  const lines = [];
+  const add = (t) => { t = String(t || '').trim(); if (t && t.length < 220) lines.push(t); };
+  (intentions || []).forEach(it => {
+    ['affirmations', 'beliefs'].forEach(k => {
+      const arr = it?.mindset?.[k]; if (Array.isArray(arr)) arr.forEach(x => add(typeof x === 'string' ? x : (x?.title || x?.body)));
+      const w = it?.words?.[k]; if (typeof w === 'string') w.split('\n').forEach(add);
+    });
+  });
+  ['pb-affirmations', 'pb-beliefs'].forEach(f => String(pb[f] || '').split('\n').forEach(add));
+  return { name, goals, lines };
+};
+
 export async function init() {
   if(new URLSearchParams(location.search).get('usageBridge')==='1'){ sb.auth.getSession().then(({data})=>{ currentUser = data?.session?.user || null; }).finally(()=>{ window.__ciSessionChecked = true; window.__ciSessionResolve?.(); }); return; }
   if (new URLSearchParams(location.search).get('masterInline') === 'citadel-note') {
