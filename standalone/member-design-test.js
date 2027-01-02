@@ -1254,13 +1254,26 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
    if(current!=='super-viz'&&current!=='visualization'){vg?.remove();}
    else{el?.remove();el=null;const shell=rd.querySelector('.shell');if(!shell)return;
     if(!vg){vg=rd.createElement('section');vg.id='ci-viz-sections';vg.style.cssText='margin:16px 16px 18px;box-sizing:border-box;color:#171717;font:400 15px/1.5 Arial,sans-serif';shell.prepend(vg);
-     vg.addEventListener('click',e=>{const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciGTData||[];goalAction('viz',g.dataset.vgGoal,d.map(x=>x.title));});}
-    if(!window.__ciGTData&&!window.__ciGTBusy&&typeof window.ciSupaFetch==='function'){window.__ciGTBusy=1;window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position,target_date&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
+     vg.addEventListener('click',e=>{const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciVizData||[];goalAction('viz',g.dataset.vgGoal,d.map(x=>x.title));});}
+    if((!window.__ciVizData||Date.now()-(window.__ciVizAt||0)>60000)&&!window.__ciVizBusy&&typeof window.ciSupaFetch==='function'){window.__ciVizBusy=1;window.ciSupaFetch('/rest/v1/intentions?select=id,title,position,mindset,words&order=position.asc').then(d=>{if(Array.isArray(d)){window.__ciVizData=d;window.__ciVizAt=Date.now();}}).catch(()=>{}).finally(()=>{window.__ciVizBusy=0;});}
     const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']];
     const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const data=window.__ciGTData;
+    const data=window.__ciVizData;
     const rows=!data?'<div style="color:#777">Loading…</div>':!data.length?'<div style="color:#777">No goals yet.</div>':data.map((g,i)=>{const c=GC[i%GC.length];return '<button type="button" data-vg-goal="'+esc(g.title)+'" title="Visualize this goal" style="display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;padding:12px 0;margin:0;text-align:left;cursor:pointer;color:#171717;font:700 17px/1.4 Arial,sans-serif"><span style="flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 17px/1 Arial,sans-serif">'+(i+1)+'</span><span>'+esc(g.title)+'</span></button>';}).join('');
-    const h='<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles('MY GOALS')+'<div style="margin-top:10px">'+rows+'</div></div>';
+    /* 2nd + 3rd: MY AFFIRMATIONS and MY BELIEFS — from each goal (mindset / words) plus the general ones, grouped under each goal's number circle */
+    const pj=x=>{if(x&&typeof x==='string'){try{return JSON.parse(x);}catch(_){return null;}}return x;};
+    let pb={};try{pb=JSON.parse(localStorage.getItem('ci_pegboard')||'{}')||{};}catch(_){}
+    const listFor=(g,k)=>{const out=[];const add=t=>{t=String(t||'').trim();if(t&&!out.includes(t))out.push(t);};const m=pj(g.mindset)||{},w=pj(g.words)||{};
+     if(Array.isArray(m[k]))m[k].forEach(x=>add(typeof x==='string'?x:(x&&(x.title||x.body))));if(typeof w[k]==='string')w[k].split('\n').forEach(add);return out;};
+    const sect=(title,k,empty)=>{if(!data)return '';const groups=data.map((g,i)=>({g,i,items:listFor(g,k)})).filter(x=>x.items.length);
+     const gen=String(pb['pb-'+k]||'').split('\n').map(t=>t.trim()).filter(Boolean);
+     let inner=groups.map(({g,i,items})=>{const c=GC[i%GC.length];return '<div style="margin:14px 0 0"><div style="display:flex;align-items:center;gap:10px;font:700 13px/1.35 Arial,sans-serif;color:#555"><span style="flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 12px/1 Arial,sans-serif">'+(i+1)+'</span><span>'+esc(g.title)+'</span></div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+items.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';}).join('');
+     if(gen.length)inner+='<div style="margin:14px 0 0"><div style="font:700 13px/1.35 Arial,sans-serif;color:#555">All my goals</div><ul style="margin:8px 0 0 34px;padding:0 0 0 18px">'+gen.map(t=>'<li style="margin:0 0 6px;font:400 16px/1.45 Arial,sans-serif;color:#171717">'+esc(t)+'</li>').join('')+'</ul></div>';
+     if(!inner)inner='<div style="color:#777;margin-top:10px">'+empty+'</div>';
+     return '<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles(title)+inner+'</div>';};
+    const h='<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles('MY GOALS')+'<div style="margin-top:10px">'+rows+'</div></div>'
+     +sect('MY AFFIRMATIONS','affirmations','No affirmations yet — add them to a goal on its Visualize page.')
+     +sect('MY BELIEFS','beliefs','No beliefs yet — add them to a goal on its Visualize page.');
     if(vg.__h!==h){vg.innerHTML=h;vg.__h=h;}
     return;}}
   if(!PAGES.includes(current)){el?.remove();return;}
