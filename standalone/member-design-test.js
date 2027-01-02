@@ -1432,7 +1432,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      t.before(btn);
 }
     btn.__apply=c=>{btn.setAttribute('aria-expanded',String(!c));let top=t;while(top.parentElement&&top.parentElement!==card)top=top.parentElement;
-     [...card.children].forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
+     /* every level between the card and the title row — so a title wrapped with its player (GRATITUDE) still folds */
+     const sibs=[];{let x=t;while(x&&x!==card){const par=x.parentElement;if(!par)break;if(par!==btn.parentElement)[...par.children].forEach(ch=>{if(ch!==x&&!ch.contains(btn))sibs.push(ch);});x=par;}}
+     sibs.forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
     btn.__apply(closed);});}}catch(_){}
  /* Scott 1 Jan 2027: THE PATH (swaying titles + winding trail + drift-in) removed the same day — titles back to left-aligned letter tiles. */
