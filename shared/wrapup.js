@@ -763,14 +763,14 @@ function _todayChecklist() {
         </button>
         <button id="wtab-roadmap-${idx}" class="wtab${(activeTab === 'roadmap' || activeTab === 'both') ? ' wtab-active' : ''}" style="background:${ROADMAP_COLOR};color:#fff;" aria-pressed="${activeTab === 'roadmap' || activeTab === 'both'}" onclick="wrapToggleTab(${idx},'roadmap')">Roadmap${hasAi ? ` ${_aiRowArr.length}` : ''}</button>
       </div>
-        <div id="wtab-panel-my-${idx}" style="display:${(activeTab === 'my' || activeTab === 'both') ? 'block' : 'none'};">${userHtml}${addBox}<button id="wrapRegenBtn-${idx}" onclick="wrapRegenRoadmap(${idx})" style="width:100%;margin-top:2px;background:rgba(139,166,169,0.14);border:1px solid #8ba6a9;border-radius:6px;padding:10px 12px;font-family:var(--vault-mono);font-size:10px;font-weight:800;letter-spacing:0.5px;color:#8ba6a9;cursor:pointer;">✦ REGENERATE ROADMAP FROM MY ACTIONS</button></div>
+        <div id="wtab-panel-my-${idx}" style="display:${(activeTab === 'my' || activeTab === 'both') ? 'block' : 'none'};">${userHtml}${addBox}</div>
         <div id="wtab-panel-both-${idx}" style="display:none;">
           <div style="font-family:var(--vault-mono);font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fff;background:${MY_ACTIONS_COLOR};border-radius:5px;padding:5px 10px;margin:2px 0 10px;">◆ MY ACTIONS</div>
           ${userHtml || '<div style="font-size:12px;color:#9a9a9a;padding:2px 2px 10px;">No custom actions yet — add some on the My Actions tab.</div>'}
           <div style="font-family:var(--vault-mono);font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fff;background:${ROADMAP_COLOR};border:1px solid ${ROADMAP_COLOR};border-radius:5px;padding:5px 10px;margin:16px 0 10px;">◇ ROADMAP</div>
           ${roadmapBox}
         </div>
-        <div id="wtab-panel-roadmap-${idx}" style="display:${(activeTab === 'roadmap' || activeTab === 'both') ? 'block' : 'none'};">${roadmapBox}${resourcesBlock}</div>
+        <div id="wtab-panel-roadmap-${idx}" style="display:${(activeTab === 'roadmap' || activeTab === 'both') ? 'block' : 'none'};">${roadmapBox}${/* Scott 2 Jan 2027: REGENERATE lives with the Roadmap — only shows when Roadmap is on */""}<button id="wrapRegenBtn-${idx}" onclick="wrapRegenRoadmap(${idx})" style="width:100%;margin-top:2px;background:rgba(139,166,169,0.14);border:1px solid #8ba6a9;border-radius:6px;padding:10px 12px;font-family:var(--vault-mono);font-size:10px;font-weight:800;letter-spacing:0.5px;color:#8ba6a9;cursor:pointer;">✦ REGENERATE ROADMAP FROM MY ACTIONS</button>${resourcesBlock}</div>
         </section>
         ${typeof window.roadmapGoalEntriesHTML === 'function' ? window.roadmapGoalEntriesHTML(it.id) : ''}
       </div>
