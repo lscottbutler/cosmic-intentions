@@ -1329,6 +1329,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     c.dataset.ciGrey='1';c.style.setProperty('background','#ececec','important');c.style.setProperty('border-radius','12px','important');c.style.setProperty('border','0','important');
     const cs=rd.defaultView.getComputedStyle(c);if(parseFloat(cs.paddingLeft)<8)c.style.setProperty('padding','18px 20px','important');if(parseFloat(cs.marginBottom)<12)c.style.setProperty('margin-bottom','18px','important');});}}catch(_){}
  /* Scott 2 Jan 2027: the sidebar is one clean menu panel — date box + MY OPTIONS in alternating black / dark-grey rows (switches kept). */
+ /* Scott 2 Jan 2027: on the Citadel the whole sidebar moves up (menu button level with the CITADEL title) */
+ try{const sc=document.querySelector('.shortcuts');if(sc){if(current==='home')sc.style.setProperty('margin-top','0px','important');else sc.style.removeProperty('margin-top');}}catch(_){}
  try{const mb=document.getElementById('review-menu-trigger'),ob=document.getElementById('ci-my-options'),dc=document.querySelector('[data-ci-daybox]');
   let sp=document.getElementById('ci-side-panel');
   if(current!=='home'){if(sp)sp.style.display='none';}
