@@ -5082,3 +5082,4 @@ html #page-myroadmap .wgoal > details > summary, html.master-inline-goals #page-
 #page-myroadmap .rm-goal-actions { flex-direction: column !important; align-items: flex-end !important; gap: 6px !important; }
 #page-myroadmap .rm-goal-actions > .rm-note-pick { width: 104px; text-align: center; justify-content: center; }
 #page-myroadmap .rm-goal-titlecol { align-self: flex-start !important; }
+#page-myroadmap .rm-goal-actions > .rm-plan-btn { order: -1; } /* Scott 2 Jan 2027: 1-PAGE PLAN, + TO DO, + NOTE top-down */
