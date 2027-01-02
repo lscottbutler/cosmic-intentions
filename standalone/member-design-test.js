@@ -1335,7 +1335,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     const cs=rd.defaultView.getComputedStyle(c);if(parseFloat(cs.paddingLeft)<8)c.style.setProperty('padding','18px 20px','important');if(parseFloat(cs.marginBottom)<12)c.style.setProperty('margin-bottom','18px','important');});}}catch(_){}
  /* Scott 2 Jan 2027: the sidebar is one clean menu panel — date box + MY OPTIONS in alternating black / dark-grey rows (switches kept). */
  /* Scott 2 Jan 2027: on the Citadel the whole sidebar moves up (menu button level with the CITADEL title) */
- try{const sc=document.querySelector('.shortcuts');if(sc){if(current!=='home'){sc.style.removeProperty('margin-top');}else{
+ try{const sc=document.querySelector('.shortcuts');if(sc){if(current!=='home'||innerWidth<=650){if(!sc.classList.contains('ci-in-slot'))sc.style.removeProperty('margin-top');}else{/* phones: menu is pinned top-right by CSS, no alignment */
    /* measured, not guessed: line the menu button's top up with the CITADEL title's top, whatever sits above it when signed in */
    const mb=document.getElementById('review-menu-trigger'),tl=document.getElementById('feature-title')||document.querySelector('.orientation > div:first-child');
    if(mb&&tl&&mb.offsetParent){/* reset, measure the natural gap, set — never drifts after scrolling */const prev=sc.style.getPropertyValue('margin-top');sc.style.setProperty('margin-top','0px','important');const d=mb.getBoundingClientRect().top-tl.getBoundingClientRect().top;const v=Math.round(-d)+'px';sc.style.setProperty('margin-top',v,'important');}
@@ -2123,4 +2123,4 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
  a.innerHTML='<img src="/images/ci-logo-person.webp" alt="" width="40" height="40" decoding="async" style="display:block;width:40px;height:40px">';
  a.style.cssText='position:absolute;top:8px;left:8px;width:40px;height:40px;z-index:50;display:block';
  a.addEventListener('click',e=>{if(typeof window.__ciOpenFeature==='function'){e.preventDefault();try{window.__ciOpenFeature('home');}catch(_){location.href='?';}}});
- document.body.append(a);/* phones: the title sits in the corner, so the page starts below the logo */const st=document.createElement('style');st.textContent='@media (max-width:760px){body{padding-top:44px!important}}';document.head.append(st);}catch(_){}})();
+ document.body.append(a);/* phones: the title sits in the corner, so the page starts below the logo */const st=document.createElement('style');st.textContent='main{padding-top:0!important}.orientation{padding-top:16px!important}@media (max-width:760px){html body main .orientation{padding-top:4px!important}#feature-title{margin-left:24px!important;margin-top:-4px!important}#ci-side-panel{margin-top:28px!important}}'/* Scott 2 Jan 2027: CITADEL level with the logo, everything below moves up */;document.head.append(st);}catch(_){}})();
