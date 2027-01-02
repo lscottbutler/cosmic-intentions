@@ -1336,7 +1336,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   let hd;try{hd=headerNoteFrame.contentDocument;}catch(_){hd=null;}
   const car=hd&&hd.querySelector('.ci-carousel');let tr=hd&&hd.querySelector('[data-card-troughs]');
   if(hd){
-   if(current!=='home'){if(tr)tr.style.display='none';if(car&&car.dataset.ciHiddenForTroughs){car.style.removeProperty('display');delete car.dataset.ciHiddenForTroughs;}}
+   if(current!=='home'){if(tr)tr.style.display='none';{const dc=hd.querySelector('[data-ci-daybox]');if(dc)dc.style.display='none';}if(car&&car.dataset.ciHiddenForTroughs){car.style.removeProperty('display');delete car.dataset.ciHiddenForTroughs;}}
    else if(car){const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
     if(!tr){tr=hd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#222;margin:0 0 4px';
      const sz=(window.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
@@ -1344,6 +1344,15 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      let cur=mk(T[i]);cur.style.opacity='1';tr.append(cur);
      tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'||document.hidden)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
     if(car.previousElementSibling!==tr)car.before(tr);tr.style.display='';
+    /* Scott 2 Jan 2027: under the top picture, in big block letters — day, date, month, year, day # of the year, days left, and the time. */
+    {let dc=hd.querySelector('[data-ci-daybox]');if(!dc){dc=hd.createElement('div');dc.setAttribute('data-ci-daybox','');dc.style.cssText='margin:14px 0 2px;color:#171717;text-align:left;font-weight:900;font-family:Impact,"Arial Black","Arial Narrow",Arial,sans-serif;text-transform:uppercase;line-height:1.02';}
+     if(tr.nextElementSibling!==dc)tr.after(dc);dc.style.display='';
+     const now=new Date(),y=now.getFullYear(),start=new Date(y,0,1),doy=Math.floor((new Date(y,now.getMonth(),now.getDate())-start)/86400000)+1,len=((y%4===0&&y%100!==0)||y%400===0)?366:365;
+     const tm=now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});const k=now.toDateString()+'|'+tm;
+     if(dc.__k!==k){dc.__k=k;
+      dc.innerHTML='<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-size:clamp(26px,5.2cqw,44px);letter-spacing:.02em">'+now.toLocaleDateString(undefined,{weekday:'long'})+'</div><div style="font-size:clamp(26px,5.2cqw,44px);letter-spacing:.02em">'+tm+'</div></div>'
+       +'<div style="font-size:clamp(20px,3.9cqw,34px);letter-spacing:.03em;margin-top:2px">'+now.toLocaleDateString(undefined,{month:'long'})+' '+now.getDate()+', '+y+'</div>'
+       +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:clamp(13px,2.1cqw,18px);letter-spacing:.06em"><span style="background:#171717;color:#fff;padding:5px 10px;border-radius:6px">DAY '+doy+' OF '+len+'</span><span style="background:#4a4a4a;color:#fff;padding:5px 10px;border-radius:6px">'+(len-doy)+' DAYS LEFT IN '+y+'</span></div>';}}
     car.dataset.ciHiddenForTroughs='1';car.style.setProperty('display','none','important');}}}catch(_){}
  /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
