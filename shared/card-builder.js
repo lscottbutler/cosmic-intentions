@@ -808,7 +808,7 @@ export function renderThoughtGoalEditors() {
       <div class="pb-goal-edit-actions">
         <button type="button" onclick="pbSaveGoalEdit(${idx})">SAVE</button>
         <button type="button" onclick="pbCancelGoalEdit(${idx})">CANCEL</button>
-        <button type="button" class="pb-goal-complete" onclick="ciCompleteGoal(${idx})" title="Mark this goal completed and move it to your Archive" style="margin-left:auto">✓ GOAL COMPLETED</button>
+        <span class="pb-goal-done-yn" style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:700 14px/1 'DM Sans',Arial,sans-serif;color:#171717">Completed<button type="button" class="pb-yn pb-yn-yes" onclick="ciCompleteGoal(${idx})" title="Mark this goal completed and move it to your Archive" aria-pressed="false">Yes</button><button type="button" class="pb-yn pb-yn-no" aria-pressed="true" title="Still working on this goal">No</button></span><!-- Scott 2 Jan 2027: was ✓ GOAL COMPLETED -->
       </div>
     </div>`; }).join('') || '<p style="color:#fff;">No goals yet. Add a goal in My Goals to get started.</p>';
   try { window.renderArchivePage?.(); } catch (_) {}   // ARCHIVE list sits right under these editors
