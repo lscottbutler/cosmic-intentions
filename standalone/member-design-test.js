@@ -1475,12 +1475,6 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(stats&&!lv){lv=rd.createElement('div');lv.setAttribute('data-ci-lavender','');lv.setAttribute('aria-hidden','true');lv.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';lv.innerHTML='<img src="/images/home-row/home-flowers.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
   if(lv)lv.style.display=current==='home'?'flex':'none';
   if(stats&&lv&&stats.previousElementSibling!==lv)stats.before(lv);}catch(_){}
- /* Scott 2 Jan 2027: brush stripes (horizontal) right above MEDITATION, same buffer as the hand-bird. Test art. */
- try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),med=box&&box.querySelector(':scope > [data-card-med]');
-  let bs=box&&box.querySelector(':scope > [data-ci-stripes]');
-  if(med&&!bs){bs=rd.createElement('div');bs.setAttribute('data-ci-stripes','');bs.setAttribute('aria-hidden','true');bs.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';bs.innerHTML='<img src="/images/home-row/home-stripes-h.webp" alt="" loading="lazy" decoding="async" style="width:min(520px,90%);height:auto;display:block">';}
-  if(bs)bs.style.display=current==='home'&&med&&med.style.display!=='none'?'flex':'none';
-  if(med&&bs&&med.previousElementSibling!==bs)med.before(bs);}catch(_){}
  /* Scott 2 Jan 2027: raccoon between GOALS and JOURNAL, same buffer as the hand-bird. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),gc=box&&box.querySelector(':scope > [data-card-goals]');
   let rc=box&&box.querySelector(':scope > [data-ci-raccoon]');
@@ -1565,7 +1559,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    /* Scott 2 Jan 2027: divider pictures show only next to an OPEN section — all closed = no pictures */
    if(!rd.getElementById('ci-img-hide-css')){const st=rd.createElement('style');st.id='ci-img-hide-css';st.textContent='[data-ci-img-hide]{display:none!important}';rd.head.appendChild(st);}
    const isOpen=el=>{const f=el&&el.querySelector(':scope [data-ci-fold]');return !!(f&&f.getAttribute('aria-expanded')!=='false');};
-   const isImg=el=>el&&el.matches('[data-ci-handbird],[data-ci-ship],[data-ci-lavender],[data-ci-stripes],[data-ci-raccoon]');
+   const isImg=el=>el&&el.matches('[data-ci-handbird],[data-ci-ship],[data-ci-lavender],[data-ci-raccoon]');
    const card=(el,dir)=>{let x=el;do{x=dir<0?x.previousElementSibling:x.nextElementSibling;}while(x&&(isImg(x)||x.offsetParent===null&&!x.hasAttribute('data-ci-img-hide')&&!x.querySelector(':scope [data-ci-fold]')));return x;};
    window.__ciImgSync=()=>[...box.children].filter(isImg).forEach(im=>{const show=isOpen(card(im,-1))||isOpen(card(im,1));if(show)im.removeAttribute('data-ci-img-hide');else im.setAttribute('data-ci-img-hide','');});window.__ciImgSync();
    }}catch(_){}
