@@ -111,6 +111,7 @@ import { readFileSync } from 'node:fs';
 // 2026-12-16: master-player.html — ?demo=1 also hides the site menu button and blocks Home/menu navigation (Scott).
 // 2026-12-20: master-player.html — opened on its own (not embedded, not demo), the old home screen redirects to the Citadel (Scott).
 // 2026-12-20: master-player.html — opened on its own with ?start=X it moves into the app (member-design-test.html?feature=X); demo + embedded unchanged (Scott).
+// 2027-01-02: master-player.html — closing message (box 2) frame loads 3.5s after the page settles, for speed (Scott: "yes do it").
 // 2026-12-14: meditation-stage.js — MEDITATION title slightly smaller (158px) and centred top-to-bottom in the banner (Scott).
 // 2026-12-10: meditation-stage.js + meditation-design.js — banner shows the selected settings in place of MEDITATION; CURRENTLY PLAYING box removed (Scott's request).
 // 2026-12-09: meditation-design.js — Relaxation/Guidance/Time buttons open by default (Scott: always visible).
@@ -123,7 +124,7 @@ const lockedFiles = {
   "players/meditation-design.js": "d6d814bdeec9833c3cae40f871b2b17cf2b8c10b",
   "players/meditation-stage.css": "be24a5cea23a0704de5c401e419d50bf0c2b2406",
   "players/meditation-stage.js": "a0d3bfe8946fc0419a9b1129e909138aac3dfa0f",
-  "players/master-player.html": "d0cc66d2243931221268a00097ccaccc8882f9e3",
+  "players/master-player.html": "6cc7fdfb7cbf4a18abfa6364e751eb28186b5a57",
   "players/meditation.html": "38552bd51e88c609755f2a3c90756e4807782d56"
 };
 const root = new URL('../', import.meta.url);

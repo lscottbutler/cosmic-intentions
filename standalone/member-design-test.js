@@ -134,7 +134,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  instructionTour.setAttribute('aria-labelledby','meditation-tour-title');
  instructionTour.innerHTML=`<div class="ci-tour-panel">
    <div class="ci-tour-top"><h2 id="meditation-tour-title">How Meditation Works</h2><button id="ci-tour-close" type="button" aria-label="Close instructions">✕</button></div>
-   <div class="ci-tour-stage"><video class="ci-tour-video" src="/standalone/media/meditation-walkthrough.webm?v=20261027" muted playsinline preload="auto" aria-label="Recording of the real Meditation player being used"></video><div class="ci-tour-caption" aria-live="polite"><span class="ci-tour-step-number"></span><h3 class="ci-tour-heading"></h3><p class="ci-tour-description"></p></div></div>
+   <div class="ci-tour-stage"><video class="ci-tour-video" src="/standalone/media/meditation-walkthrough.webm?v=20261027" muted playsinline preload="none" aria-label="Recording of the real Meditation player being used"></video><div class="ci-tour-caption" aria-live="polite"><span class="ci-tour-step-number"></span><h3 class="ci-tour-heading"></h3><p class="ci-tour-description"></p></div></div>
    <div class="ci-tour-progress" aria-hidden="true"><span></span></div>
    <div class="ci-tour-actions"><button id="ci-tour-prev" type="button">Previous</button><button id="ci-tour-play" type="button">Pause demo</button><button id="ci-tour-next" type="button">Next</button></div>
    <button id="ci-tour-try" type="button">Go to the real Meditation player</button>
@@ -201,7 +201,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   instructionTour.querySelector('#ci-tour-try').textContent='Go to the real '+tour.name+' page';
   tourVideo.setAttribute('aria-label','Recording of the real '+tour.name+' page being used');
   if(tourVideo.getAttribute('src')!==tour.video)tourVideo.setAttribute('src',tour.video);
-  tourIndex=-1;instructionTour.showModal();
+  tourIndex=-1;tourVideo.preload="auto";instructionTour.showModal();
   const begin=()=>{seekTour(0);tourVideo.play().catch(updateTourButton);};
   if(tourVideo.readyState>=1)begin();else tourVideo.addEventListener('loadedmetadata',begin,{once:true});
  });
@@ -815,9 +815,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const shell=rd.querySelector('.shell');if(!shell)return;
   if(!box){box=rd.createElement('section');box.id='ci-my-usage';
    box.style.cssText='margin:16px;background:#fff;border:0;border-radius:12px;overflow:hidden;box-sizing:border-box';
-   box.innerHTML='<div style="padding:18px 20px 0;font:800 15px/1.3 Arial,sans-serif;letter-spacing:.1em;color:#171717">PROGRESS REPORT</div><iframe src="/usage-board.html?embed=1" title="Progress Report" style="display:block;width:100%;height:900px;border:0"></iframe>';
+   box.innerHTML='<div style="padding:18px 20px 0;font:800 15px/1.3 Arial,sans-serif;letter-spacing:.1em;color:#171717">PROGRESS REPORT</div><iframe data-lazy-src="/usage-board.html?embed=1" title="Progress Report" style="display:block;width:100%;height:900px;border:0"></iframe>';
    shell.append(box);}
   else if(box!==shell.lastElementChild)shell.append(box);
+  /* Scott 2 Jan 2027 (speed): the Progress Report (a whole second app + 530 KB script) loads only when you scroll near it. */
+  {const f=box.querySelector('iframe[data-lazy-src]');if(f){const fr=document.getElementById('ci-review-frame');const top=fr.getBoundingClientRect().top+box.getBoundingClientRect().top;
+   if(top<window.innerHeight+800){f.src=f.dataset.lazySrc;f.removeAttribute('data-lazy-src');}
+   else if(!window.__ciUsageLazy){window.__ciUsageLazy=1;window.addEventListener('scroll',()=>{try{ensureUsage();}catch(_){}},{passive:true});}}}
   try{const f=box.querySelector('iframe'),h=f.contentDocument?.documentElement?.scrollHeight;if(h&&Math.abs(f.offsetHeight-h)>4)f.style.height=h+'px';}catch(_){}
  }
  // MY JOURNAL tabs (Scott 18 Nov 2026): Journal, TO DO and Notes share one page via tabs.
