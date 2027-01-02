@@ -1178,11 +1178,11 @@ if (typeof window !== 'undefined') window.ciOnePlan = idx => {
     <div style="display:flex;align-items:center;gap:12px;justify-content:space-between"><div style="font:800 13px/1 Arial,sans-serif;letter-spacing:.14em">MY PLAN</div>
       <div data-noprint style="display:flex;gap:8px"><button type="button" data-print style="border:1px solid #111;background:#fff;border-radius:999px;padding:8px 14px;font:700 12px Arial;cursor:pointer">PRINT</button><button type="button" data-close aria-label="Close" style="border:0;background:#111;color:#fff;border-radius:999px;width:34px;height:34px;font:700 16px Arial;cursor:pointer">✕</button></div></div>
     <div data-noprint role="tablist" style="display:flex;gap:8px;margin:14px 0 2px">${[['clean','CLEAN SLATE'],['assisted','ASSISTED'],['both','BOTH']]/* Scott 2 Jan 2027: order CLEAN SLATE, ASSISTED, BOTH */.map(([m,l])=>`<button type="button" data-mode="${m}" style="border:2px solid #111;border-radius:999px;padding:7px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;background:${P.mode===m?'#111':'#fff'} !important;color:${P.mode===m?'#fff':'#111'} !important;-webkit-text-fill-color:${P.mode===m?'#fff':'#111'} !important">${l}</button>`).join('')}</div>
+    <!-- Scott 2 Jan 2027: the goal + dates sit at the top in every mode (CLEAN SLATE too) -->
+    <h2 data-head style="margin:16px 0 4px;font:600 24px/1.25 'DM Sans',Arial,sans-serif">${esc(goalCase(it.title || ''))}</h2>
+    <div data-head style="color:#555;font-size:14px">Started: ${fmt(it.startDate)} &nbsp;·&nbsp; Target: ${fmt(it.targetDate)}</div>
     <div data-clean ${P.mode==='assisted'?'hidden':''}><textarea data-k="blank" rows="${P.mode==='both'?8:18}" placeholder="Start with a clean slate — write your plan any way you like…" style="width:100%;box-sizing:border-box;margin-top:14px;border:1px solid #e3e5e8 !important;border-radius:8px !important;padding:14px;font:16px/1.55 'DM Sans',Arial,sans-serif;resize:vertical;min-height:${P.mode==='both'?'0':'60vh'}">${esc(P.blank || '')}</textarea></div>
     <div data-assisted ${P.mode==='clean'?'hidden':''}>
-    <h2 data-head  style="margin:16px 0 4px;font:600 24px/1.25 'DM Sans',Arial,sans-serif">${esc(goalCase(it.title || ''))}</h2>
-
-    <div data-head ${P.mode==='clean'?'hidden':''} style="color:#555;font-size:14px">Started: ${fmt(it.startDate)} &nbsp;·&nbsp; Target: ${fmt(it.targetDate)}</div>
     ${lab('Why this matters to me')}${ta('why', 'The reason this goal is worth it…')}
     ${lab('What success looks like')}${ta('success', 'When this is done, I will see / have / feel…')}
     ${lab('3 milestones')}<div style="display:grid;gap:8px">${['m1','m2','m3'].map((k,n)=>`<input data-k="${k}" value="${esc(P[k]||'')}" placeholder="Milestone ${n+1}" style="width:100%;box-sizing:border-box;border:1px solid #e3e5e8 !important;border-radius:8px !important;padding:10px 12px;font:16px 'DM Sans',Arial,sans-serif">`).join('')}</div>
