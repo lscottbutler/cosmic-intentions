@@ -1462,6 +1462,12 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(med&&!bs){bs=rd.createElement('div');bs.setAttribute('data-ci-stripes','');bs.setAttribute('aria-hidden','true');bs.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';bs.innerHTML='<img src="/images/home-row/home-stripes-h.webp" alt="" loading="lazy" decoding="async" style="width:min(520px,90%);height:auto;display:block">';}
   if(bs)bs.style.display=current==='home'&&med&&med.style.display!=='none'?'flex':'none';
   if(med&&bs&&med.previousElementSibling!==bs)med.before(bs);}catch(_){}
+ /* Scott 2 Jan 2027: raccoon between GOALS and JOURNAL, same buffer as the hand-bird. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),gc=box&&box.querySelector(':scope > [data-card-goals]');
+  let rc=box&&box.querySelector(':scope > [data-ci-raccoon]');
+  if(gc&&!rc){rc=rd.createElement('div');rc.setAttribute('data-ci-raccoon','');rc.setAttribute('aria-hidden','true');rc.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';rc.innerHTML='<img src="/images/home-row/home-raccoon.webp" alt="" loading="lazy" decoding="async" style="width:min(300px,62%);height:auto;display:block">';}
+  if(rc)rc.style.display=current==='home'&&gc.style.display!=='none'?'flex':'none';
+  if(gc&&rc&&gc.nextElementSibling!==rc)gc.after(rc);}catch(_){}
  /* Scott 1 Jan 2027: MY VISION BOARD — collage of the goal images at the bottom of the Citadel (MY OPTIONS → VISION BOARD). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
