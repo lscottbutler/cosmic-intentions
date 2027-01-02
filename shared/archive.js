@@ -100,7 +100,10 @@ export async function renderArchivePage() {
   await sweepArchivedGoalNotes();
   let arc;
   try { arc = await readArchive(); } catch (_) { el.innerHTML = '<p>Could not load your archive. Please refresh.</p>'; return; }
-  if (!arc.goals.length) { el.innerHTML = '<p style="color:#555">Nothing archived yet. Tap ARCHIVE on a goal above to move it here.</p>'; return; }
+  /* Scott 2 Jan 2027: ARCHIVED TO-DOS — completed personal to-dos archived from the Citadel. */
+  let todos = [];
+  try { const { data } = await sb.from('life_todos').select('id,text,done_at,archived_at').not('archived_at', 'is', null).order('archived_at', { ascending: false }).limit(300); todos = data || []; } catch (_) {}
+  if (!arc.goals.length && !todos.length) { el.innerHTML = '<p style="color:#555">Nothing archived yet. Tap ARCHIVE on a goal above to move it here.</p>'; return; }
   const btn = 'border:0;border-radius:6px;padding:8px 12px;font:700 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap';
   el.innerHTML = '<h3 style="margin:0 0 10px;font:800 14px/1.3 Arial,sans-serif;letter-spacing:.1em">ARCHIVED GOALS</h3>' + arc.goals.map((g, i) => `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #e3e3e3">
@@ -110,7 +113,30 @@ export async function renderArchivePage() {
         <button type="button" onclick="ciRestoreArchivedGoal(${i})" style="${btn};background:#000 !important;color:#fff !important;-webkit-text-fill-color:#fff !important">RESTORE</button>
         <button type="button" data-del="${i}" onclick="ciDeleteArchivedGoal(${i}, this)" style="${btn};background:#8b1a1a !important;color:#fff !important;-webkit-text-fill-color:#fff !important">DELETE FOREVER</button>
       </span>
-    </div>`).join('');
+    </div>`).join('')
+    + (todos.length ? '<h3 style="margin:24px 0 10px;font:800 14px/1.3 Arial,sans-serif;letter-spacing:.1em">ARCHIVED TO-DOS</h3>' + todos.map(t => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #e3e3e3">
+      <div style="flex:1 1 280px;min-width:0"><div style="font-weight:700"><span style="display:inline-block;background:#2e7d32;color:#fff;border-radius:4px;padding:2px 6px;font:800 10px/1.4 Arial,sans-serif;letter-spacing:.06em;margin-right:6px">✓ DONE</span>${esc(t.text)}</div>
+        <div style="font-size:12px;color:#777">${t.done_at ? 'Done ' + new Date(t.done_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' : ''}Archived ${new Date(t.archived_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div></div>
+      <span style="display:flex;gap:8px">
+        <button type="button" onclick="ciRestoreArchivedTodo('${esc(t.id)}')" style="${btn};background:#000 !important;color:#fff !important;-webkit-text-fill-color:#fff !important">RESTORE</button>
+        <button type="button" onclick="ciDeleteArchivedTodo('${esc(t.id)}', this)" style="${btn};background:#8b1a1a !important;color:#fff !important;-webkit-text-fill-color:#fff !important">DELETE FOREVER</button>
+      </span>
+    </div>`).join('') : '');
+  if (!arc.goals.length) el.innerHTML = el.innerHTML.replace('<h3 style="margin:0 0 10px;font:800 14px/1.3 Arial,sans-serif;letter-spacing:.1em">ARCHIVED GOALS</h3>', '');
+}
+
+/* RESTORE puts the to-do back on MY PERSONAL TO DO LIST (still ticked); DELETE FOREVER needs two taps. */
+if (typeof window !== 'undefined') {
+  window.ciRestoreArchivedTodo = async id => {
+    try { const { error } = await sb.from('life_todos').update({ archived_at: null }).eq('id', id); if (error) throw error; try { const l = JSON.parse(localStorage.getItem('ci_life_todos') || '[]'); localStorage.setItem('ci_life_todos', JSON.stringify(l.filter(x => x.id !== id))); } catch (_) {} toast('Restored to your to-do list'); renderArchivePage(); }
+    catch (_) { toast('Could not restore. Please try again.'); }
+  };
+  window.ciDeleteArchivedTodo = async (id, b) => {
+    if (b && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'TAP AGAIN TO DELETE'; return; }
+    try { const { error } = await sb.from('life_todos').delete().eq('id', id); if (error) throw error; renderArchivePage(); }
+    catch (_) { toast('Could not delete. Please try again.'); }
+  };
 }
 
 export async function restoreArchivedGoal(i) {
