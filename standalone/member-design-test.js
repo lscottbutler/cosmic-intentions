@@ -2154,5 +2154,6 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
  /* iPhone / home-screen app: no full screen there, so hide that button */
  if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)||matchMedia('(display-mode: standalone)').matches)fs.style.display='none';
  /* level with the page title, like the logo */
- const lv=()=>{try{const t=document.getElementById('feature-title');if(!t||!t.offsetParent)return;const r=t.getBoundingClientRect();const top=Math.max(4,Math.round(r.top+scrollY+r.height/2-17));if(bar.style.top!==top+'px')bar.style.top=top+'px';}catch(_){}};
- lv();setInterval(lv,1000);addEventListener('resize',lv);}catch(_){}})();
+ const lv=()=>{try{const t=document.getElementById('feature-title');if(!t||!t.offsetParent)return;const r=t.getBoundingClientRect();const top=Math.max(4,Math.round(r.top+scrollY+r.height/2-17));if(bar.style.top!==top+'px')bar.style.top=top+'px';
+  /* Scott 2 Jan 2027: centred above the date box (sidebar panel) */const sp=document.getElementById('ci-side-panel');if(innerWidth>650&&sp&&sp.offsetParent){const pr=sp.getBoundingClientRect();const L=Math.round(pr.left+scrollX+pr.width/2-bar.offsetWidth/2)+'px';if(bar.style.left!==L){bar.style.left=L;bar.style.right='auto';}}else{bar.style.left='';bar.style.right='';}}catch(_){}};
+ lv();setInterval(lv,500);addEventListener('resize',lv);}catch(_){}})();
