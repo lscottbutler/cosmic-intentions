@@ -1289,6 +1289,11 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(hb)hb.style.display=current==='home'?'flex':'none';
   if(todoC&&hb&&todoC.nextElementSibling!==hb)todoC.after(hb);
   if(hb&&gcard&&hb.nextElementSibling!==gcard)hb.after(gcard);
+  /* Scott 2 Jan 2027: ship under MY GOAL TO DO LIST, same buffer as the hand-bird. */
+  let sh=tbox&&tbox.querySelector(':scope > [data-ci-ship]');
+  if(gcard&&!sh){sh=rd.createElement('div');sh.setAttribute('data-ci-ship','');sh.setAttribute('aria-hidden','true');sh.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';sh.innerHTML='<img src="/images/home-row/home-ship.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
+  if(sh)sh.style.display=current==='home'?'flex':'none';
+  if(gcard&&sh&&gcard.nextElementSibling!==sh)gcard.after(sh);
   /* Scott 2 Jan 2027: QUICK REVIEW — top-right of MY GOAL TO DO LIST; opens every goal's to-dos, tap again to close them. */
   if(gcard&&!gcard.querySelector('[data-gt-quick]')){gcard.style.position='relative';const qb=rd.createElement('button');qb.type='button';qb.setAttribute('data-gt-quick','');qb.textContent='QUICK REVIEW';
    qb.style.cssText='position:absolute;top:18px;right:20px;border:0;border-radius:999px;background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff;padding:8px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;z-index:2';
@@ -1412,7 +1417,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    if(current!=='home'||off==='0'){if(wr)wr.style.display='none';}
    else{const data=window.__ciGTData;
     if(!wr){wr=rd.createElement('div');wr.dataset.cardWeekly='';wr.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';}
-    {const anc=box.querySelector('[data-card-goaltodo]')||todo;if(anc.nextElementSibling!==wr)anc.after(wr);}wr.style.display='';
+    {const anc=box.querySelector(':scope > [data-ci-ship]')||box.querySelector('[data-card-goaltodo]')||todo;if(anc.nextElementSibling!==wr)anc.after(wr);}wr.style.display='';
     let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
     const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));const since=mon.getTime();
     const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=since);
