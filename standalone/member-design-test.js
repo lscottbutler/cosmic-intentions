@@ -876,6 +876,22 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   }
  }
  // ← CITADEL on every page (Scott 19 Nov 2026): one click home from anywhere.
+ /* Scott 2 Jan 2027: HABITS page mini stats under ← CITADEL — TOTAL HABITS, DONE TODAY, PERCENTAGE COMPLETED (today), each in a circle. */
+ function ensureHabitMini(){
+  let m=document.getElementById('ci-habit-mini');
+  const isHab=current!=='admin'&&current!=='home'&&(current==='daily-habits'||window.__ciHeaderPage==='habits');
+  const back=document.getElementById('ci-back-citadel');
+  if(!isHab||!back){if(m)m.style.display='none';return;}
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
+  const d=new Date();const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const list=Array.isArray(read('ci_habit_list'))?read('ci_habit_list'):[];const v=read('ci_habits_'+key)||{};
+  const total=list.length,done=list.filter(h=>v[h.id]).length,pct=total?Math.round(100*done/total):0;
+  if(!m){m=document.createElement('div');m.id='ci-habit-mini';m.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 6px;text-align:center;order:-1';}
+  if(back.nextElementSibling!==m)back.after(m);m.style.display='flex';
+  const k=total+'|'+done+'|'+pct;if(m.__k===k)return;m.__k=k;
+  const blk=(lab,val,col)=>'<div style="font:900 11px/1.2 Arial,sans-serif;letter-spacing:.14em;color:#171717;margin-top:8px">'+lab+'</div><div style="width:64px;height:64px;border-radius:50%;background:'+col+';color:#fff;display:flex;align-items:center;justify-content:center;font:900 22px/1 Arial,sans-serif">'+val+'</div>';
+  m.innerHTML=blk('TOTAL HABITS',total,'#000')+blk('DONE TODAY',done,'#2e7d32')+blk('PERCENTAGE COMPLETED',pct+'%',pct>=100?'#2e7d32':'#f26522');
+ }
  function ensureCitadelBack(){
   const f5=document.getElementById('big-five-trigger');if(f5&&f5.style.display!=='none')f5.style.display='none';
   let b=document.getElementById('ci-back-citadel');
@@ -1375,7 +1391,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
     btn.__apply(closed);});}}catch(_){}
  /* Scott 1 Jan 2027: THE PATH (swaying titles + winding trail + drift-in) removed the same day — titles back to left-aligned letter tiles. */
- ensureStatsCard();ensureReview();ensureInstructionsTop();ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
+ ensureStatsCard();ensureReview();ensureInstructionsTop();try{ensureHabitMini();}catch(_){}ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==headerNoteFrame.contentWindow)return;
   if(event.data?.type==='ci-personal-e-ready'){
