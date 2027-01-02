@@ -941,6 +941,33 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    grp.append(mk('+ QUICK ADD',()=>plus.click()),mk('EDIT & REORDER',()=>{const sec=d.querySelector('#page-setup #thoughtGoalSection');if(!sec)return;sec.classList.add('is-open');sec.querySelector('h2')?.setAttribute('aria-expanded','true');let y=sec.getBoundingClientRect().top,win=w;while(win&&win!==window){const fe=win.frameElement;if(!fe)break;y+=fe.getBoundingClientRect().top;win=fe.ownerDocument.defaultView;}window.scrollBy({top:y-20,behavior:'smooth'});}));
    head.append(grp);
   }
+  /* Scott 2 Jan 2027: MY GOALS, EDIT MY GOALS and ARCHIVE are three matching black banners, each with a chevron on the left. */
+  try{
+   const chev=()=>'<span data-ci-bchev aria-hidden="true" style="flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;transition:transform .2s"><svg viewBox="0 0 12 12" width="12" height="12" style="display:block"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none!important;stroke:#000!important"/></svg></span>';
+   if(!d.getElementById('ci-goal-banners-css')){const st=d.createElement('style');st.id='ci-goal-banners-css';st.textContent=`
+html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){display:block!important}
+#page-setup #thoughtGoalSection{background:transparent!important;border:0!important;padding:0!important;margin:22px 0 14px!important}
+#page-setup #thoughtGoalSection.is-open{background:#ececec!important;border-radius:12px!important;padding:0 20px 18px!important}
+#page-setup #thoughtGoalSection > h2,#ciArchive > [data-ci-arch-head]{background:#1f1f1f!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:10px!important;padding:15px 18px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;font:600 21px/1.2 'DM Sans',Arial,sans-serif!important;letter-spacing:1px!important;cursor:pointer;min-height:58px;box-sizing:border-box}
+#page-setup #thoughtGoalSection.is-open > h2{margin:0 -20px 14px!important}
+#page-setup #thoughtGoalSection .tg-chev{display:none!important}
+#page-setup #thoughtGoalSection.is-open > h2 [data-ci-bchev],#ciArchive.ci-open [data-ci-bchev]{transform:rotate(90deg)}
+#ciArchive{background:transparent!important;padding:0!important;margin:0 0 14px!important}
+#ciArchive:not(.ci-open) > #archiveList{display:none!important}
+#ciArchive.ci-open > #archiveList{background:#fff;border-radius:0 0 12px 12px;padding:14px 18px}`;d.head.append(st);}
+   /* MY GOALS */
+   if(head&&head.tagName==='BUTTON'){const sp=head.querySelector(':scope > span');if(sp&&!sp.querySelector('[data-ci-bchev]'))sp.insertAdjacentHTML('afterbegin',chev());
+    const body=d.getElementById('pbsec2-body'),cv=head.querySelector('[data-ci-bchev]');if(cv&&body)cv.style.transform=body.style.display==='none'?'':'rotate(90deg)';}
+   /* EDIT MY GOALS */
+   const sec=d.querySelector('#page-setup #thoughtGoalSection'),h2=sec&&sec.querySelector(':scope > h2');
+   if(h2&&!h2.querySelector('[data-ci-bchev]')){h2.insertAdjacentHTML('afterbegin',chev());[...h2.childNodes].forEach(n=>{if(n.nodeType===3&&/EDIT MY GOALS/i.test(n.nodeValue))n.nodeValue='Edit My Goals';});}
+   /* ARCHIVE — its own banner under EDIT MY GOALS */
+   const ar=d.getElementById('ciArchive');
+   if(ar&&sec){if(sec.nextElementSibling!==ar)sec.after(ar);
+    /* same left edge and width as the My Goals bar */
+    if(head&&head.offsetWidth){const hr=head.getBoundingClientRect();[sec,ar].forEach(el=>{const pr=el.parentElement.getBoundingClientRect(),pl=parseFloat(d.defaultView.getComputedStyle(el.parentElement).paddingLeft)||0,ml=Math.round(hr.left-pr.left-pl)+'px',wd=Math.round(hr.width)+'px';if(el.style.getPropertyValue('width')!==wd||el.style.getPropertyValue('margin-left')!==ml){el.style.setProperty('margin-left',ml,'important');el.style.setProperty('width',wd,'important');el.style.setProperty('box-sizing','border-box','important');}});}
+    if(!ar.querySelector('[data-ci-arch-head]')){const old=ar.firstElementChild;if(old&&old.id!=='archiveList')old.remove();const hh=d.createElement('div');hh.setAttribute('data-ci-arch-head','');hh.setAttribute('role','button');hh.tabIndex=0;hh.innerHTML=chev()+'<span>Archive</span>';hh.addEventListener('click',()=>ar.classList.toggle('ci-open'));ar.prepend(hh);}}
+  }catch(_){}
   const cards=[...d.querySelectorAll('#page-setup details[id^="pb-goal-"]')];if(!cards.length)return;
   const goals=[];cards.forEach(c=>{const n=+c.id.replace('pb-goal-','');goals[n]=(c.querySelector('.pb-goal-title')?.textContent||'').trim();});
   cards.forEach(c=>{
