@@ -1395,7 +1395,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    const wcol=lc&&lc.querySelector('[data-lc-wk]');if(wcol&&wp.parentElement!==wcol)wcol.append(wp);
    let on=true;try{on=localStorage.getItem('ci_opt_weeklyreview')!=='0';}catch(_){}
    let son=true;try{son=localStorage.getItem('ci_opt_stats')!=='0';}catch(_){}
-   if(lc){lc.style.display=current==='home'&&(on||son)?'grid':'none';wcol.style.display=on?'':'none';const sc2=lc.querySelector('[data-lc-st]');sc2.style.display=son?'':'none';/* Scott 2 Jan 2027: only one open → it takes the full width */lc.style.gridTemplateColumns=(on&&son&&innerWidth>650)?'1fr 2fr':'1fr';/* Scott 2 Jan 2027: weekly = 1 column, stats = 2 columns wide (stats listed in 2 columns) */
+   if(lc){lc.style.display=current==='home'&&(on||son)?'grid':'none';wcol.style.display=on?'':'none';const sc2=lc.querySelector('[data-lc-st]');sc2.style.display=son?'':'none';/* Scott 2 Jan 2027: only one open → it takes the full width */lc.style.gridTemplateColumns='1fr';/* Scott 2 Jan 2027 16:05: stacked — Weekly review on top, My stats under it (its numbers in 2 columns) *//* Scott 2 Jan 2027: weekly = 1 column, stats = 2 columns wide (stats listed in 2 columns) */
     const ms=document.querySelector('#ci-my-options [data-my-stats]'),sb=lc.querySelector('[data-lc-stbody]');const sh=ms&&ms.innerHTML.trim()?ms.innerHTML:'<div style="padding:8px 0;border:0">Sign in to see your stats.</div>';if(sb.__h!==sh){sb.innerHTML=sh;sb.__h=sh;}}
    wp.style.maxHeight='none';wp.style.opacity='1';
    let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
