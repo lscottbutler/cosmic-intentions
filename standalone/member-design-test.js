@@ -1283,7 +1283,12 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
   let gcard=tbox&&tbox.querySelector('[data-card-goaltodo]');
   if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('MY GOAL TO DO LIST')+'<div data-goal-todos style="margin-top:12px"></div>';}
-  if(todoC&&gcard&&todoC.nextElementSibling!==gcard)todoC.after(gcard);
+  /* Scott 2 Jan 2027: the hand releasing the bird sits between MY PERSONAL TO DO LIST and MY GOAL TO DO LIST. */
+  let hb=tbox&&tbox.querySelector(':scope > [data-ci-handbird]');
+  if(todoC&&!hb){hb=rd.createElement('div');hb.setAttribute('data-ci-handbird','');hb.setAttribute('aria-hidden','true');hb.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';hb.innerHTML='<img src="/images/home-row/home-hand-bird.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
+  if(hb)hb.style.display=current==='home'?'flex':'none';
+  if(todoC&&hb&&todoC.nextElementSibling!==hb)todoC.after(hb);
+  if(hb&&gcard&&hb.nextElementSibling!==gcard)hb.after(gcard);
   /* Scott 2 Jan 2027: QUICK REVIEW — top-right of MY GOAL TO DO LIST; opens every goal's to-dos, tap again to close them. */
   if(gcard&&!gcard.querySelector('[data-gt-quick]')){gcard.style.position='relative';const qb=rd.createElement('button');qb.type='button';qb.setAttribute('data-gt-quick','');qb.textContent='QUICK REVIEW';
    qb.style.cssText='position:absolute;top:18px;right:20px;border:0;border-radius:999px;background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff;padding:8px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;z-index:2';
