@@ -1250,10 +1250,14 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
   const PAGES=['super-viz','visualization','meditation','new-gratitude','gratitude'];/* Scott 14 Dec 2026: not on Habits */
   let el=rd.getElementById('ci-stats-card');
   /* Scott 2 Jan 2027: on Visualize the DAILY RUNTHROUGH card is replaced by sections — 1st: MY GOALS (numbered, coloured circles; tap = visualize that goal). */
-  {let vg=rd.getElementById('ci-viz-sections');
+  {rd.getElementById('ci-viz-sections')?.remove();/* Scott 2 Jan 2027: sections now sit in the page itself, above the player, across its full width */
+   let vg=document.getElementById('ci-viz-sections');
    if(current!=='super-viz'&&current!=='visualization'){vg?.remove();}
-   else{el?.remove();el=null;const shell=rd.querySelector('.shell');if(!shell)return;
-    if(!vg){vg=rd.createElement('section');vg.id='ci-viz-sections';vg.style.cssText='margin:16px 0 18px;/* Scott 2 Jan 2027: full width, same as the player */box-sizing:border-box;color:#171717;font:400 15px/1.5 Arial,sans-serif';shell.prepend(vg);
+   else{el?.remove();el=null;const cols=document.querySelector('.member-player-columns');if(!cols)return;
+    if(!vg){vg=document.createElement('section');vg.id='ci-viz-sections';vg.style.cssText='margin:16px 0 18px;box-sizing:border-box;color:#171717;font:400 15px/1.5 Arial,sans-serif';}
+    if(cols.previousElementSibling!==vg)cols.before(vg);
+    {const cr=cols.getBoundingClientRect(),pr=vg.parentElement.getBoundingClientRect(),pl=parseFloat(getComputedStyle(vg.parentElement).paddingLeft)||0,ml=Math.round(cr.left-pr.left-pl)+'px',wd=Math.round(cr.width)+'px';if(vg.style.width!==wd||vg.style.marginLeft!==ml){vg.style.marginLeft=ml;vg.style.width=wd;}}
+    if(!vg.__wired){vg.__wired=1;
      /* Scott 2 Jan 2027: tapping a goal loads it into the SUPER VIZ player below (its vision-board images on), no page change */
      vg.addEventListener('click',e=>{const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciVizData||[];const i=d.findIndex(x=>x.title===g.dataset.vgGoal);
       let info=null;try{info=headerNoteFrame.contentWindow.ciGoalDvbImages?.(i);}catch(_){}
