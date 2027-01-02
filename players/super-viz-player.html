@@ -459,7 +459,7 @@
       function loadPlayerCard(background,words,file,action){
         background.alt=cardTitles[action]+' word collage';
         return Promise.all([
-          loadCardLayer(background,'/images/entrepreneur-library/'+encodeURIComponent(file)),
+          loadCardLayer(background,'/images/entrepreneur-library/'+encodeURIComponent(file.replace(/\.(png|jpg)$/i,'.webp'))),
           loadCardLayer(words,'/images/player-word-cards/'+action+'.svg')
         ]).then(loaded=>loaded.every(Boolean));
       }

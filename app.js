@@ -7151,7 +7151,7 @@ function startEntSlideshow() {
     order.forEach((file, i) => {
       const slide = document.createElement('div');
       slide.className = 'ent-slide' + (i === 0 ? ' active' : '');
-      slide.style.backgroundImage = `url("images/entrepreneur-library/${encodeURIComponent(file)}")`;
+      slide.style.backgroundImage = `url("images/entrepreneur-library/${encodeURIComponent(file.replace(/\.(png|jpg)$/i, '.webp'))}")`;
       host.appendChild(slide);
     });
 
