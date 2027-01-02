@@ -1277,7 +1277,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  /* Scott 8 Dec 2026: MY TO DO LIST card (everyday to-dos, not tied to a goal) right above MY DAILY RUNTHROUGH. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector('[data-focus-stats]');
   if(stats&&window.ciLifeTodos&&!box.querySelector('[data-card-todo]')){const c=rd.createElement('div');c.dataset.cardTodo='';c.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';
-   c.innerHTML=window.ciTiles('MY PERSONAL TO DO LIST')+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
+   c.innerHTML=window.ciTiles('TO DO / PERSONAL')/* Scott 2 Jan 2027: was MY PERSONAL TO DO LIST */+'<div data-lt-host></div>';stats.before(c);window.ciLifeTodos.mount(c.querySelector('[data-lt-host]'));}}catch(_){}
  /* Scott 1 Jan 2027: under MY PERSONAL TO DO LIST — MY GOAL TO DOS chevron, one chevron per goal with that goal's to-dos (read-only here; tap one to open the goal). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,tbox=rd&&rd.getElementById('ci-my-focus'),todoC=tbox&&tbox.querySelector('[data-card-todo]');
   /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
