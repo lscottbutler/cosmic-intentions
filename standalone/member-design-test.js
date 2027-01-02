@@ -1359,7 +1359,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
 #ci-side-panel [data-my-stats]{background:#fff;color:#171717}
 /* Scott 2 Jan 2027: not bold, all lower case */
 #ci-side-panel,#ci-side-panel *{text-transform:none!important;font-weight:400!important;font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important}
-#ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}`;document.head.appendChild(st);}
+#ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}
+/* Scott 2 Jan 2027: My options header bold + centred */
+#ci-side-panel [data-opts-list]>div:first-child,#ci-side-panel [data-opts-list]>div:first-child *{font-weight:700!important;text-align:center!important}`;document.head.appendChild(st);}
    if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
    if(mb.nextElementSibling!==sp)mb.after(sp);sp.style.display='';
    if(dc&&dc.parentElement!==sp)sp.prepend(dc);
