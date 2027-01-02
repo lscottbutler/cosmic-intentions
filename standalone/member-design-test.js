@@ -1376,12 +1376,20 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     let t=v.toLowerCase();const prev=n.previousSibling;const first=!prev||(prev.nodeType===1&&!prev.closest('[data-ci-keep]')&&prev.tagName!=='SPAN'&&prev.tagName!=='BR');if(first)t=t.replace(/^(\s*)([a-z])/,(m,w,c)=>w+c.toUpperCase());if(t!==v)n.nodeValue=t;n.__sc=t;}}}catch(_){}
  /* Scott 2 Jan 2027: WEEKLY REVIEW opens inside the sidebar panel (green) under its switch; tap a goal → its WEEKLY RECAP. */
  try{const sp=document.getElementById('ci-side-panel'),row=sp&&sp.querySelector('[data-opt="ci_opt_weeklyreview"]')?.parentElement;
-  let wp=sp&&sp.querySelector('[data-ci-wkpanel]');
+  let wp=document.querySelector('[data-ci-wkpanel]');
   if(row){if(!wp){wp=document.createElement('div');wp.setAttribute('data-ci-wkpanel','');wp.setAttribute('data-ci-keep','');wp.style.cssText='overflow:hidden;transition:max-height .45s ease,opacity .35s ease';
     wp.addEventListener('click',e=>{const b=e.target.closest('[data-wk-go]');if(!b)return;const d=window.__ciGTData||[],g=d[+b.dataset.wkGo];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('recap',g.title,d.map(x=>x.title));});}
-   if(row.nextElementSibling!==wp)row.after(wp);
+   /* Scott 2 Jan 2027: WEEKLY REVIEW + MY STATS open in two green columns in the empty space left of the sidebar (under the top picture) */
+   let lc=document.getElementById('ci-left-cols');const tcol=document.querySelector('.orientation > div:first-child');
+   if(!lc&&tcol){lc=document.createElement('div');lc.id='ci-left-cols';lc.innerHTML='<div data-lc-wk><div data-lc-h>Weekly review</div></div><div data-lc-st><div data-lc-h>My stats</div><div data-lc-stbody></div></div>';
+    const st=document.createElement('style');st.textContent='#ci-left-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 0;align-items:start;text-align:left}#ci-left-cols>div{background:#2e7d32;color:#fff;border-radius:6px;padding:12px 14px 8px;font:13px/1.35 Arial,sans-serif;box-sizing:border-box;min-width:0}#ci-left-cols [data-lc-h]{font:700 15px/1.2 Arial,sans-serif;margin:0 0 2px}#ci-left-cols *{color:#fff!important;-webkit-text-fill-color:#fff}#ci-left-cols [data-wk-go]{font-size:13px!important}#ci-left-cols [data-lc-stbody] div{border-color:rgba(255,255,255,.25)!important}#ci-side-panel [data-my-stats]{display:none!important}@media (max-width:650px){#ci-left-cols{grid-template-columns:1fr}}';document.head.append(st);}
+   if(lc&&tcol){const an=tcol.querySelector(':scope > #header-admin-note');if(an){if(an.nextElementSibling!==lc)an.after(lc);}else if(lc.parentElement!==tcol)tcol.append(lc);}
+   const wcol=lc&&lc.querySelector('[data-lc-wk]');if(wcol&&wp.parentElement!==wcol)wcol.append(wp);
    let on=true;try{on=localStorage.getItem('ci_opt_weeklyreview')!=='0';}catch(_){}
-   wp.style.maxHeight=on?'1200px':'0px';wp.style.opacity=on?'1':'0';
+   let son=true;try{son=localStorage.getItem('ci_opt_stats')!=='0';}catch(_){}
+   if(lc){lc.style.display=current==='home'&&(on||son)?'grid':'none';wcol.style.display=on?'':'none';const sc2=lc.querySelector('[data-lc-st]');sc2.style.display=son?'':'none';
+    const ms=document.querySelector('#ci-my-options [data-my-stats]'),sb=lc.querySelector('[data-lc-stbody]');const sh=ms&&ms.innerHTML.trim()?ms.innerHTML:'<div style="padding:8px 0;border:0">Sign in to see your stats.</div>';if(sb.__h!==sh){sb.innerHTML=sh;sb.__h=sh;}}
+   wp.style.maxHeight='none';wp.style.opacity='1';
    let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
    const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
    const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=mon.getTime());const data=window.__ciGTData||[];
