@@ -80,13 +80,15 @@
       <button type="button" data-lt-tick="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.text)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex">${tick(t.done)}</button>
       <span style="flex:1;font:400 15px/1.4 Arial,sans-serif;color:${t.done ? '#999' : '#171717'};${t.done ? 'text-decoration:line-through' : ''};overflow-wrap:anywhere">${esc(t.text)}</span>
       ${t.done ? '' : `<span data-lt-drag="${t.id}" role="button" aria-label="Drag to reorder: ${esc(t.text)}" title="Drag to reorder" style="touch-action:none;cursor:grab;padding:4px 6px;color:#999;display:flex"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></span>`}<button type="button" data-lt-del="${t.id}" aria-label="Delete: ${esc(t.text)}" style="border:0;background:none;padding:2px 4px;cursor:pointer;color:#999;font:700 16px/1 Arial,sans-serif">✕</button></li>`;
-    return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px">
-        <input data-lt-input type="text" maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
-        <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:0 14px;font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
+    /* Scott 2 Jan 2027: the add box stays hidden until + ADD is tapped. */
+    return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px;justify-content:flex-end">
+        <input data-lt-input type="text" ${addOpen ? '' : 'hidden'} maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="${addOpen ? '' : 'display:none;'}flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
+        <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:${addOpen ? '0 14px' : '10px 14px'};font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
       ${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
       <ul style="list-style:none;margin:0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
       ${done.length ? `<button type="button" data-lt-clear style="margin:10px 0 0;border:0;background:none;padding:0;cursor:pointer;color:#1e5fae;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline">Clear ${done.length} done</button>` : ''}`;
   }
+  let addOpen = false;
   function paint() {
     hosts.forEach(h => {
       if (!h.isConnected) { hosts.delete(h); return; }
@@ -97,7 +99,12 @@
   }
   function mount(host) {
     if (hosts.has(host)) return; hosts.add(host);
-    host.addEventListener('submit', e => { if (!e.target.closest('[data-lt-form]')) return; e.preventDefault(); const i = host.querySelector('[data-lt-input]'); const v = i.value; i.value = ''; add(v); host.querySelector('[data-lt-input]')?.focus(); });
+    host.addEventListener('submit', e => { if (!e.target.closest('[data-lt-form]')) return; e.preventDefault();
+      if (!addOpen) { addOpen = true; paint(); host.querySelector('[data-lt-input]')?.focus(); return; }   /* first tap opens the box */
+      const i = host.querySelector('[data-lt-input]'); const v = i.value; i.value = '';
+      if (!v.trim()) { addOpen = false; paint(); return; }   /* tap + ADD with an empty box closes it */
+      add(v); host.querySelector('[data-lt-input]')?.focus(); });
+    host.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.matches('[data-lt-input]')) { addOpen = false; paint(); } });
     host.addEventListener('click', e => {
       const t = e.target.closest('[data-lt-tick]'); if (t) return toggle(t.dataset.ltTick);
       const d = e.target.closest('[data-lt-del]'); if (d) return remove(d.dataset.ltDel);
