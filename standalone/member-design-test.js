@@ -944,7 +944,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   /* Scott 2 Jan 2027: MY GOALS, EDIT MY GOALS and ARCHIVE are three matching black banners, each with a chevron on the left. */
   try{
    const chev=()=>'<span data-ci-bchev aria-hidden="true" style="flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;transition:transform .2s"><svg viewBox="0 0 12 12" width="12" height="12" style="display:block"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none!important;stroke:#000!important"/></svg></span>';
-   if(!d.getElementById('ci-goal-banners-css')){const st=d.createElement('style');st.id='ci-goal-banners-css';st.textContent=`
+   if(!d.getElementById('ci-goal-banners-css2')){d.getElementById('ci-goal-banners-css')?.remove();const st=d.createElement('style');st.id='ci-goal-banners-css2';st.textContent=`
 html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){display:block!important}
 #page-setup #thoughtGoalSection{background:transparent!important;border:0!important;padding:0!important;margin:22px 0 14px!important}
 #page-setup #thoughtGoalSection.is-open{background:#ececec!important;border-radius:12px!important;padding:0 20px 18px!important}
@@ -954,7 +954,8 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
 #page-setup #thoughtGoalSection.is-open > h2 [data-ci-bchev],#ciArchive.ci-open [data-ci-bchev]{transform:rotate(90deg)}
 #ciArchive{background:transparent!important;padding:0!important;margin:0 0 14px!important}
 #ciArchive:not(.ci-open) > #archiveList{display:none!important}
-#ciArchive.ci-open > #archiveList{background:#fff;border-radius:0 0 12px 12px;padding:14px 18px}`;d.head.append(st);}
+#ciArchive.ci-open > #archiveList{background:#fff;border-radius:0 0 12px 12px;padding:14px 18px}
+#pbsec2-body[style*="display: none"] + #ci-merged-roadmap-slot,#pbsec2-body[style*="display:none"] + #ci-merged-roadmap-slot{display:none!important}`;d.head.append(st);}
    /* MY GOALS */
    if(head&&head.tagName==='BUTTON'){const sp=head.querySelector(':scope > span');if(sp&&!sp.querySelector('[data-ci-bchev]'))sp.insertAdjacentHTML('afterbegin',chev());
     const body=d.getElementById('pbsec2-body'),cv=head.querySelector('[data-ci-bchev]');if(cv&&body)cv.style.transform=body.style.display==='none'?'':'rotate(90deg)';}
