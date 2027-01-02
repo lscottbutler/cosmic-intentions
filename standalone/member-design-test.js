@@ -1328,13 +1328,35 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(box&&current==='home'){[...box.children].forEach(c=>{if(c.dataset.ciGrey||!c.querySelector('[data-ci-tiles]'))return;if(c.closest('[data-vb-quote],[data-card-troughs]'))return;
     c.dataset.ciGrey='1';c.style.setProperty('background','#ececec','important');c.style.setProperty('border-radius','12px','important');c.style.setProperty('border','0','important');
     const cs=rd.defaultView.getComputedStyle(c);if(parseFloat(cs.paddingLeft)<8)c.style.setProperty('padding','18px 20px','important');if(parseFloat(cs.marginBottom)<12)c.style.setProperty('margin-bottom','18px','important');});}}catch(_){}
+ /* Scott 2 Jan 2027: the sidebar is one clean menu panel — date box + MY OPTIONS in alternating black / dark-grey rows (switches kept). */
+ try{const mb=document.getElementById('review-menu-trigger'),ob=document.getElementById('ci-my-options'),dc=document.querySelector('[data-ci-daybox]');
+  let sp=document.getElementById('ci-side-panel');
+  if(current!=='home'){if(sp)sp.style.display='none';}
+  else if(mb&&ob){
+   if(!document.getElementById('ci-side-panel-css')){const st=document.createElement('style');st.id='ci-side-panel-css';st.textContent=`
+#ci-side-panel{width:170px;margin:16px auto 0;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#ci-side-panel [data-ci-daybox]{margin:0!important;width:auto!important;border-radius:0!important;padding:14px 14px 12px!important;background:#111!important}
+#ci-side-panel [data-ci-daybox] [data-ci-duebtn]{border-radius:6px!important}
+#ci-side-panel #ci-my-options{margin:0!important;width:auto!important;gap:0!important;text-align:left!important;color:#fff!important}
+#ci-side-panel [data-opts-list]{gap:0!important}
+#ci-side-panel [data-opts-list]>div:first-child{background:#2b2b2b;color:#fff!important;-webkit-text-fill-color:#fff;margin:0!important;padding:9px 14px;font:900 10.5px/1.2 Arial,sans-serif!important;letter-spacing:.16em!important;text-align:left}
+#ci-side-panel [data-opts-list]>div{text-align:left!important}
+#ci-side-panel [data-opt]{border-radius:0!important;max-width:none!important;width:100%!important;padding:12px 12px 12px 14px!important;background:#111!important}
+#ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt]{background:#2b2b2b!important}
+#ci-side-panel [data-my-stats-btn]{margin:0!important}
+#ci-side-panel [data-my-stats-btn] [data-opt]{background:#2b2b2b!important}
+#ci-side-panel [data-my-stats]{background:#fff;color:#171717}`;document.head.appendChild(st);}
+   if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
+   if(mb.nextElementSibling!==sp)mb.after(sp);sp.style.display='';
+   if(dc&&dc.parentElement!==sp)sp.prepend(dc);
+   if(ob.parentElement!==sp)sp.append(ob);else if(dc&&sp.firstElementChild!==dc)sp.prepend(dc);}}catch(_){}
  /* Scott 2 Jan 2027: the leaf lungs breathe in the sidebar under MY OPTIONS — a gentle reminder to take a breath. */
  try{try{document.getElementById('ci-review-frame')?.contentDocument?.getElementById('ci-breathe-lungs')?.remove();}catch(_){}
   const ob=document.getElementById('ci-my-options');let lg=document.getElementById('ci-breathe-lungs');
   if(current!=='home'||!ob){if(lg)lg.style.display='none';}
   else{if(!lg){lg=document.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Take a breath');
     lg.innerHTML='<style>#ci-breathe-lungs{display:flex;justify-content:center;margin:18px auto 0;width:170px}#ci-breathe-lungs img{width:110px;height:auto;display:block;animation:ciBreath3 60s ease-in-out infinite;transform-origin:50% 60%}@keyframes ciBreath3{0%,16.7%,33.3%,50%,100%{transform:scale(.86)}6.7%,8.3%,23.3%,25%,40%,41.7%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img{animation:none}}</style><img src="/images/home-row/library/lungs-leaves.webp" alt="">';}
-   lg.style.display='flex';const anc=document.getElementById('ci-quick-btns')||ob;if(anc.nextElementSibling!==lg)anc.after(lg);}}catch(_){}
+   lg.style.display='flex';const anc=document.getElementById('ci-side-panel')||document.getElementById('ci-quick-btns')||ob;if(anc.nextElementSibling!==lg)anc.after(lg);}}catch(_){}
  /* Scott 2 Jan 2027: the trough artworks (I AM SMASHING TROUGH OBSTACLES, exactly as made) rotate in the Citadel's TOP picture
     spot (replacing the quote picture there) — a new one every 8 seconds. */
  try{try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('#ci-my-focus > [data-card-troughs]')?.remove();}catch(_){}
@@ -1353,7 +1375,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     {try{hd.querySelector('[data-ci-daybox]')?.remove();}catch(_){}
      /* Scott 2 Jan 2027: the date box lives in the sidebar, under the menu button and above MY OPTIONS */
      const obx=document.getElementById('ci-my-options');let dc=document.querySelector('[data-ci-daybox]');if(!dc){dc=document.createElement('div');dc.setAttribute('data-ci-daybox','');dc.style.cssText='margin:14px auto 4px;width:170px;padding:14px 14px;background:#000;border-radius:12px;box-sizing:border-box;color:#fff;-webkit-text-fill-color:#fff;text-align:left;font-weight:900;font-family:Impact,"Arial Black","Arial Narrow",Arial,sans-serif;text-transform:uppercase;line-height:1.02';}
-     if(obx){if(obx.previousElementSibling!==dc)obx.before(dc);}dc.style.display='';
+     if(obx&&!dc.parentElement){obx.before(dc);}dc.style.display='';
      const now=new Date(),y=now.getFullYear(),start=new Date(y,0,1),doy=Math.floor((new Date(y,now.getMonth(),now.getDate())-start)/86400000)+1,len=((y%4===0&&y%100!==0)||y%400===0)?366:365;
      const tm=now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
      /* closest goal due date (Scott 2 Jan 2027): nearest upcoming target date; if none, the most recent overdue one */
