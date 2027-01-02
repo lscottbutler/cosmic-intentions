@@ -1535,7 +1535,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     const k='ci_fold_'+name.replace(/\W+/g,'_');let closed=false;try{closed=localStorage.getItem(k)==='1';}catch(_){}
     if(!btn){btn=rd.createElement('button');btn.type='button';btn.setAttribute('data-ci-fold','');btn.setAttribute('aria-label','Show or hide '+name);
      btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
-     btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();let c=false;try{c=localStorage.getItem(k)==='1';localStorage.setItem(k,c?'0':'1');}catch(_){}btn.__apply&&btn.__apply(!c);});
+     btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();let c=false;try{c=localStorage.getItem(k)==='1';localStorage.setItem(k,c?'0':'1');}catch(_){}btn.__apply&&btn.__apply(!c);try{window.__ciImgSync&&window.__ciImgSync();}catch(_){}});
      t.before(btn);
 }
     btn.__apply=c=>{btn.setAttribute('aria-expanded',String(!c));let top=t;while(top.parentElement&&top.parentElement!==card)top=top.parentElement;
@@ -1545,7 +1545,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      if(btn.parentElement===card)[...card.children].forEach(ch=>{if(ch!==btn&&ch!==t&&ch.tagName!=='STYLE'&&!sibs.includes(ch))sibs.push(ch);});
      sibs.forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
-    btn.__apply(closed);});}}catch(_){}
+    btn.__apply(closed);});
+   /* Scott 2 Jan 2027: divider pictures show only next to an OPEN section — all closed = no pictures */
+   if(!rd.getElementById('ci-img-hide-css')){const st=rd.createElement('style');st.id='ci-img-hide-css';st.textContent='[data-ci-img-hide]{display:none!important}';rd.head.appendChild(st);}
+   const isOpen=el=>{const f=el&&el.querySelector(':scope [data-ci-fold]');return !!(f&&f.getAttribute('aria-expanded')!=='false');};
+   const isImg=el=>el&&el.matches('[data-ci-handbird],[data-ci-ship],[data-ci-lavender],[data-ci-stripes],[data-ci-raccoon]');
+   const card=(el,dir)=>{let x=el;do{x=dir<0?x.previousElementSibling:x.nextElementSibling;}while(x&&(isImg(x)||x.offsetParent===null&&!x.hasAttribute('data-ci-img-hide')&&!x.querySelector(':scope [data-ci-fold]')));return x;};
+   window.__ciImgSync=()=>[...box.children].filter(isImg).forEach(im=>{const show=isOpen(card(im,-1))||isOpen(card(im,1));if(show)im.removeAttribute('data-ci-img-hide');else im.setAttribute('data-ci-img-hide','');});window.__ciImgSync();
+   }}catch(_){}
  /* Scott 1 Jan 2027: THE PATH (swaying titles + winding trail + drift-in) removed the same day — titles back to left-aligned letter tiles. */
  ensureStatsCard();ensureReview();ensureInstructionsTop();try{ensureHabitMini();}catch(_){}ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
