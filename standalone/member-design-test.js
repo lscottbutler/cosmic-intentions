@@ -1366,11 +1366,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
 #ci-side-panel,#ci-side-panel *{text-transform:none!important;font-weight:400!important;font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important}
 #ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}
 /* Scott 2 Jan 2027: panel uses the title-tile colours — dark grey #171717, medium grey #4a4a4a, and the card-border grey #ececec */
-#ci-side-panel{background:#171717!important;border:5px solid #ececec!important;box-sizing:border-box;width:180px!important}
-#ci-side-panel [data-ci-daybox]{background:#171717!important}
+#ci-side-panel{background:#4a4a4a!important;border:5px solid #ececec!important;box-sizing:border-box;width:180px!important}
+#ci-side-panel [data-ci-daybox]{background:#4a4a4a!important}
+#ci-side-panel [data-ci-daybox] span[style*="#4a4a4a"]{background:#ececec!important;color:#171717!important;-webkit-text-fill-color:#171717!important}
+#ci-side-panel [data-opt]{border-top:1px solid rgba(255,255,255,.14)!important}
 #ci-side-panel [data-opts-list]>div:first-child{background:#ececec!important;color:#171717!important;-webkit-text-fill-color:#171717!important}
 #ci-side-panel [data-opt]{background:#4a4a4a!important}
-#ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt],#ci-side-panel [data-my-stats-btn] [data-opt]{background:#171717!important}
+#ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt],#ci-side-panel [data-my-stats-btn] [data-opt]{background:#4a4a4a!important}
 /* Scott 2 Jan 2027: My options header bold + centred */
 #ci-side-panel [data-opts-list]>div:first-child,#ci-side-panel [data-opts-list]>div:first-child *{font-weight:700!important;text-align:center!important}`;document.head.appendChild(st);}
    if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
