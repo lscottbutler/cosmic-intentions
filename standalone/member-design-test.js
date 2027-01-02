@@ -1304,8 +1304,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      const open=window.__ciGTOpen||(window.__ciGTOpen={});
      const esc=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
      const tasks=g=>{let r=g.roadmap_ai;if(typeof r==='string'){try{r=JSON.parse(r);}catch(_){r=null;}}r=r||{};const out=[];
-      const walk=(n,dep)=>(n||[]).forEach(x=>{if(x&&x.text){out.push({t:x.text,d:!!x.done,dep});walk(x.children,dep+1);}});walk(r.userTasks,0);
-      if(!r.intention||String(r.intention).trim()===String(g.title||'').trim())(r.tasks||[]).forEach((t,k)=>{const tx=typeof t==='string'?t:(t&&(t.text||t.title))||'';if(tx)out.push({t:tx,d:!!(r.done||{})[k],dep:0});});return out;};
+      /* Scott 2 Jan 2027: open to-dos first, completed ones below (at every level) */const walk=(n,dep)=>(n||[]).filter(x=>x&&x.text).map((x,k)=>[x,k]).sort((a,b)=>(!!a[0].done-!!b[0].done)||(a[1]-b[1])).forEach(([x])=>{out.push({t:x.text,d:!!x.done,dep});walk(x.children,dep+1);});walk(r.userTasks,0);
+      if(!r.intention||String(r.intention).trim()===String(g.title||'').trim()){const lg=[];(r.tasks||[]).forEach((t,k)=>{const tx=typeof t==='string'?t:(t&&(t.text||t.title))||'';if(tx)lg.push({t:tx,d:!!(r.done||{})[k],dep:0});});lg.sort((a,b)=>a.d-b.d);out.push(...lg);}return out;};
      const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s" data-chev><polyline points="6 9 12 15 18 9"/></svg>';
      const sum='display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;';
      let total=0,done=0;
