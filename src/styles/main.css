@@ -5091,5 +5091,14 @@ html #page-myroadmap .wgoal > details > summary, html.master-inline-goals #page-
 #page-myroadmap .wtabs .wtab * { text-decoration: none !important; }
 #page-myroadmap .wtabs .wtab::after { content: ""; flex: 0 0 30px; width: 30px; height: 17px; border-radius: 9px; background: radial-gradient(circle at 8.5px 50%, #fff 6px, transparent 6.5px), #d53636; }
 #page-myroadmap .wtabs .wtab.wtab-active::after { background: radial-gradient(circle at 21.5px 50%, #fff 6px, transparent 6.5px), #2e9c45; }
-#page-myroadmap .roadmap-goal-todo > h3 { padding-right: 330px !important; }
-@media (max-width: 760px) { html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 16px !important; } html.master-inline-goals #page-myroadmap .roadmap-goal-todo > .wtabs { position: static !important; margin: 8px 0 12px !important; justify-content: flex-end !important; } }
+html.master-inline-goals #page-myroadmap .roadmap-goal-todo > .wtabs, #page-myroadmap .roadmap-goal-todo > .wtabs { position: absolute !important; top: 0 !important; right: 12px !important; height: 55px !important; margin: 0 !important; }
+html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 300px !important; white-space: nowrap !important; }
+#page-myroadmap .wtabs .wtab { text-transform: none !important; letter-spacing: .02em !important; font-size: 14px !important; }
+@media (max-width: 520px) {
+  #page-myroadmap .wtabs .wtab { font-size: 10.5px !important; padding: 5px 6px !important; gap: 4px !important; letter-spacing: 0 !important; }
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { font-size: 17px !important; }
+  #page-myroadmap .wtabs .wtab::after { flex-basis: 24px; width: 24px; height: 14px; background: radial-gradient(circle at 7px 50%, #fff 5px, transparent 5.5px), #d53636; }
+  #page-myroadmap .wtabs .wtab.wtab-active::after { background: radial-gradient(circle at 17px 50%, #fff 5px, transparent 5.5px), #2e9c45; }
+  #page-myroadmap .wtabs { gap: 5px !important; right: 8px !important; }
+  html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 200px !important; }
+}
