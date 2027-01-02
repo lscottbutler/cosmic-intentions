@@ -702,7 +702,8 @@ function _todayChecklist() {
     //   3) the goal's daily tracker (proven / AI) actions.
 
     // 1) Add-your-own-action box — scoped to this goal.
-    const addBox = `<div style="display:flex;gap:6px;margin:2px 0 10px;">
+    /* Scott 2 Jan 2027: the add box stays hidden until + TO DO is pressed (press again to hide) */
+    const addBox = `<div class="rm-addbox" data-add-idx="${idx}" style="display:${(window.__ciAddOpen || new Set()).has(idx) ? 'flex' : 'none'};gap:6px;margin:2px 0 10px;">
       <input id="wrapGoalInput-${idx}" type="text" maxlength="160" placeholder="Add your own action…" onkeydown="if(event.key==='Enter')wrapGoalAddAction(${idx})"
         style="flex:1;min-width:0;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:12px;color:var(--text);">
       <button onclick="wrapGoalAddAction(${idx})"
@@ -1170,13 +1171,16 @@ if (typeof window !== 'undefined') window.wrapNotePick = (btn, idx) => {
 if (typeof window !== 'undefined') window.wrapTodoFocus = btn => {
   const goal = btn.closest('.wgoal'); if (!goal) return;
   const all = [...document.querySelectorAll('.wgoal')], idx = all.indexOf(goal);
+  const gi = +goal.dataset.goalIdx; const S = (window.__ciAddOpen = window.__ciAddOpen || new Set());
+  if (S.has(gi)) { S.delete(gi); goal.querySelectorAll('.rm-addbox').forEach(b => { b.style.display = 'none'; }); return; }
+  S.add(gi); goal.querySelectorAll('.rm-addbox').forEach(b => { b.style.display = 'flex'; });
   const find = g => g && [...g.querySelectorAll('input[placeholder^="Add your own action"]')].find(i => i.getClientRects().length);
   const go = inp => { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => inp.focus(), 250); };
   const inp = find(goal); if (inp) return go(inp);
   /* Scott 8 Dec 2026: + TO DO was dead while the ROADMAP list showed — switch the goal to MY ACTIONS (where the add box lives), then focus it. */
   const ma = goal.querySelector('[id^="wtab-my-"]');
   if (!ma) return; ma.click();
-  let n = 0; const t = setInterval(() => { const g = document.querySelectorAll('.wgoal')[idx] || goal; const i = find(g); if (i) { clearInterval(t); go(i); } else if (++n > 20) clearInterval(t); }, 100);
+  let n = 0; const t = setInterval(() => { const g = document.querySelectorAll('.wgoal')[idx] || goal; g.querySelectorAll('.rm-addbox').forEach(b => { b.style.display = 'flex'; }); const i = find(g); if (i) { clearInterval(t); go(i); } else if (++n > 20) clearInterval(t); }, 100);
 };
 
 
