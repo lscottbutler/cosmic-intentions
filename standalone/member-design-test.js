@@ -1353,6 +1353,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     let data=window.__ciVBData||local;if(window.__ciVBData&&local){const byT=new Map(local.map(x=>[x.title,x.img]));data=window.__ciVBData.map(x=>x.img?x:{...x,img:byT.get(x.title)||''});}
     if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.prepend(vb);}
     vb.style.display='';if(box.firstElementChild!==vb)box.prepend(vb);
+    /* Scott 2 Jan 2027: the framed cork board is 40% taller than its photos need; photos sit centred on it. */
+    try{const bd=vb.querySelector('[data-vb-board]');if(bd&&bd.offsetWidth){const k=bd.offsetWidth+'|'+bd.childElementCount+'|'+(vb.__vbKey||'');if(bd.__tallK!==k){bd.style.minHeight='';bd.style.alignContent='center';bd.style.alignItems='center';const h=bd.offsetHeight;bd.style.minHeight=Math.round(h*1.4)+'px';bd.__tallK=k;}}}catch(_){}
     /* Scott 1 Jan 2027: one quote from the Admin QUOTE LIBRARY (100 quotes) under the vision board — a new one each day. */
     try{if(!window.__ciQLAt||Date.now()-window.__ciQLAt>600000){window.__ciQLAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/content_blocks?select=body&slug=eq.quote-library').then(rows=>{try{const a=JSON.parse((rows&&rows[0]&&rows[0].body)||'[]');if(Array.isArray(a))window.__ciQL=a.filter(q=>q&&q.quote);}catch(_){}}).catch(()=>{});}
      const ql=window.__ciQL||[];let qd=vb.nextElementSibling&&vb.nextElementSibling.hasAttribute('data-vb-quote')?vb.nextElementSibling:null;
