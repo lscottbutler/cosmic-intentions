@@ -595,7 +595,7 @@ function _roadmapCards(it, idx, showLinkedEntries = false, priorityOnly = false)
         ${(() => { /* Scott 2 Jan 2027: ASK AI under each roadmap suggestion — type a question or "research this", AI answers right here (saved with the goal). */
           const ask = ((rai.asks || {})[i]) || null;
           const ans = ask && Array.isArray(ask.a) && ask.a.length
-            ? `<div class="rm-ask-answer" style="flex-basis:100%;margin-top:4px;background:#f4f8f4;border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.45;color:#171717"><div style="font:800 11px/1.2 Arial,sans-serif;letter-spacing:.06em;color:#555;margin-bottom:6px">YOU ASKED: ${esc(ask.q || '')}</div><ul style="margin:0;padding-left:18px">${ask.a.map(x => `<li style="margin:0 0 4px">${esc(x)}</li>`).join('')}</ul></div>` : '';
+            ? `<div class="rm-ask-answer" style="flex-basis:100%;margin-top:4px;background:#f4f8f4;border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.45;color:#171717"><div style="font:800 11px/1.2 Arial,sans-serif;letter-spacing:.06em;color:#555;margin-bottom:6px">YOU ASKED: ${esc(ask.q || '')}</div><ul style="margin:0;padding-left:18px">${ask.a.map((x, k) => { const on = (it.roadmapAI?.userTasks || []).some(u => u && u.text === String(x).slice(0, 160)); return `<li style="margin:0 0 10px">${esc(x)}<div style="margin-top:5px">${on ? `<span style="font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;color:${ROADMAP_COLOR}">✓ ON MY TO DO LIST</span>` : `<button type="button" onclick="wrapAdoptAsk(${idx},${i},${k})" style="background:${ROADMAP_COLOR};color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:6px;padding:6px 10px;font:800 11px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">+ ADD TO MY TO DO LIST</button>`}</div></li>`; }).join('')}</ul></div>` : '';
           return `<form class="rm-ask" onsubmit="event.preventDefault();wrapRoadmapAsk(${idx},${i},this)" style="flex-basis:100%;display:flex;gap:8px;margin-top:2px"><input name="q" type="text" maxlength="300" placeholder="Ask a question or research this…" aria-label="Ask AI about this step" style="flex:1;min-width:0;border:1px solid #d4d4d4;border-radius:6px;padding:9px 10px;font-size:15px"><button type="submit" style="flex-shrink:0;background:#111;color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:6px;padding:9px 12px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">ASK AI</button></form>${ans}`;
         })()}
       </div>`;
@@ -640,6 +640,18 @@ export async function wrapRoadmapAsk(idx, i, form) {
   }
 }
 if (typeof window !== 'undefined') window.wrapRoadmapAsk = wrapRoadmapAsk;
+
+/* Scott 2 Jan 2027: each ASK AI answer line can go straight onto the goal's to-do list (My Actions). */
+export function wrapAdoptAsk(idx, i, k) {
+  const it = intentions[idx]; const r = it && it.roadmapAI; if (!r) return;
+  const text = String((((r.asks || {})[i] || {}).a || [])[k] || '').trim().slice(0, 160); if (!text) return;
+  if (!Array.isArray(r.userTasks)) r.userTasks = [];
+  if (r.userTasks.length >= 25) { toast('Max 25 of your own actions per goal.', 'error'); return; }
+  if (!r.userTasks.some(u => u && u.text === text)) r.userTasks.push({ id: Date.now(), text, done: false });
+  saveIntentions(); renderWrapup();
+  if (typeof toast === 'function') toast('Added to your to-do list.', 'success');
+}
+if (typeof window !== 'undefined') window.wrapAdoptAsk = wrapAdoptAsk;
 
 function _todayChecklist() {
   // Show EVERY real goal — even ones with no roadmap yet (e.g. a goal just
