@@ -87,7 +87,7 @@
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:${addOpen ? '0 14px' : '10px 14px'};font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
       ${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
       <ul style="list-style:none;margin:0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
-      ${done.length ? `<button type="button" data-lt-clear style="margin:10px 0 0;border:0;background:none;padding:0;cursor:pointer;color:#1e5fae;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline">ARCHIVE COMPLETED (${done.length})</button>` : ''}`;
+      ${done.length ? `<button type="button" data-lt-clear style="margin:12px 0 0;border:0;background:#4a4a4a;padding:8px 14px;border-radius:999px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;text-decoration:none">ARCHIVE COMPLETED (${done.length})</button>` : ''}`;
   }
   let addOpen = false;
   function paint() {

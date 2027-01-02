@@ -5060,3 +5060,8 @@ html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus{b
 #page-setup #pbAddIntentionRow > div:nth-of-type(3) label{color:#555!important;font:800 10.5px/1.2 Arial,sans-serif!important;letter-spacing:.12em!important;margin:0 0 2px!important}
 #page-setup #pbAddIntentionRow input[type=date]{border:0!important;background:#fff!important;padding:6px 0!important;font:500 16px/1.2 'DM Sans',Arial,sans-serif!important;color:#171717!important}
 @media(max-width:600px){#page-setup #pbAddIntentionRow > div:nth-of-type(3){flex-direction:column}}
+
+/* Scott 2 Jan 2027: quote band under the header picture is 1/3 as tall (27cqw → 9cqw); text shrinks to fit inside it. */
+.ci-carousel-caption.ci-carousel-quote{height:9cqw!important;max-height:9cqw!important;min-height:0!important;padding:0 4cqw!important;gap:.3cqw!important;font-size:2.3cqw!important;line-height:1.25!important}
+.ci-carousel-quote .ci-q-text{-webkit-line-clamp:2!important;line-height:1.25!important}
+.ci-carousel-quote .ci-q-author{font-size:1.45cqw!important;line-height:1.2!important;letter-spacing:.16em!important}
