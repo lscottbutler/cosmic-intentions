@@ -764,7 +764,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('[data-ci-review-box]')?.remove();}catch(_){}
   if(!hd?.body)return;
   /* Scott 2 Jan 2027: top-card boxes in colour — ADMIN MESSAGE dark orange, REVIEW dark red, white text (member pages). */
-  {let st=hd.getElementById('ci-topbox-colors');if(!st){st=hd.createElement('style');st.id='ci-topbox-colors';st.textContent='html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel){background:#b84a0e!important;border-color:#b84a0e!important;color:#fff!important}html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel) *{color:#fff!important;-webkit-text-fill-color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box]{background:#8b1a1a!important;border-color:#8b1a1a!important;color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box] *{color:#fff!important;-webkit-text-fill-color:#fff!important}';hd.head.appendChild(st);}
+  /* Scott 2 Jan 2027: admin + review boxes less round — 6px on all four corners */{let st=hd.getElementById('ci-topbox-colors');if(!st){st=hd.createElement('style');st.id='ci-topbox-colors';st.textContent='html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel){background:#b84a0e!important;border-color:#b84a0e!important;color:#fff!important;border-radius:6px!important}html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel) *{color:#fff!important;-webkit-text-fill-color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box]{background:#8b1a1a!important;border-color:#8b1a1a!important;color:#fff!important;border-radius:6px!important}html:not(.ci-admin-view) [data-ci-review-box] *{color:#fff!important;-webkit-text-fill-color:#fff!important}';hd.head.appendChild(st);}
    hd.documentElement.classList.toggle('ci-admin-view',current==='admin');}
   const old=hd.querySelector('[data-ci-review-box]');
   // Which page the header is showing (sent by the header with ci-personal-e-ready).
@@ -1236,7 +1236,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    docs.forEach(d=>{if(!d?.documentElement)return;d.documentElement.classList.toggle('ci-on-citadel',current==='home');if(!d.getElementById('ci-citadel-welcome-css')){const st=d.createElement('style');st.id='ci-citadel-welcome-css';st.textContent='html.ci-on-citadel body .ci-admin-page-box.ci-page-welcome.ci-page-welcome.ci-page-welcome,html.ci-on-citadel body .ci-page-welcome.ci-page-welcome.ci-page-welcome{border:0!important;box-shadow:none!important}';(d.head||d.documentElement).append(st);}
     d.querySelectorAll('.ci-page-welcome,[data-ci-welcome-hd],.ci-admin-page-box').forEach(el=>{if(current==='home'){el.style.setProperty('border','0','important');el.style.setProperty('box-shadow','none','important');el.style.setProperty('margin-top','-10px','important');el.style.setProperty('padding-top','0','important');}else{['border','box-shadow','margin-top','padding-top'].forEach(k=>el.style.removeProperty(k));}});});}catch(_){}   // Scott 24 Nov 2026: no border on the Citadel admin message
  /* Scott 8 Dec 2026: no thin grey border round the Citadel header card. */
- document.documentElement.classList.toggle('ci-on-citadel',current==='home');if(!document.getElementById('ci-citadel-hdr-css')){const st=document.createElement('style');st.id='ci-citadel-hdr-css';st.textContent='html.ci-on-citadel .orientation{border:0!important}html.ci-on-citadel #feature-title,html.ci-on-citadel #feature-title .ci-title-tile{font-size:20px!important}html.ci-on-citadel #feature-title .ci-title-word{gap:2px!important}';/* Scott 8 Dec 2026: CITADEL title = TO DO LIST title size (20px) */document.head.append(st);}
+ document.documentElement.classList.toggle('ci-on-citadel',current==='home');if(!document.getElementById('ci-citadel-hdr-css')){const st=document.createElement('style');st.id='ci-citadel-hdr-css';st.textContent='html.ci-on-citadel .orientation{border:0!important}html.ci-on-citadel #feature-title,html.ci-on-citadel #feature-title .ci-title-tile{font-size:clamp(20px,5.4vw,40px)!important}html.ci-on-citadel #feature-title .ci-title-tile{padding:0 6px!important;border-radius:4px!important}html.ci-on-citadel #feature-title .ci-title-word{gap:4px!important}/* Scott 2 Jan 2027: CITADEL 100% bigger (20→40px) */';/* Scott 8 Dec 2026: CITADEL title = TO DO LIST title size (20px) */document.head.append(st);}
  /* Scott 8 Dec 2026: on the Citadel, welcome text + quote image line up with the CITADEL title's left edge. */
  try{const fd=headerNoteFrame.contentDocument,m=fd&&fd.querySelector('[data-citadel-header-mount]');if(m){const els=fd.querySelectorAll('.ci-page-welcome,.ci-page-welcome .ci-admin-page-box-content');
   if(current==='home'){const t=document.getElementById('feature-title'),tt=t&&(t.firstElementChild||t);if(tt){const off=Math.max(0,Math.round(tt.getBoundingClientRect().left-headerNoteFrame.getBoundingClientRect().left));m.style.setProperty('padding-left',off+'px','important');els.forEach(e=>{e.style.setProperty('padding-left','0','important');e.style.setProperty('margin-left','0','important');});}}
@@ -1283,7 +1283,17 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
   let gcard=tbox&&tbox.querySelector('[data-card-goaltodo]');
   if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('MY GOAL TO DO LIST')+'<div data-goal-todos style="margin-top:12px"></div>';}
-  if(todoC&&gcard&&todoC.nextElementSibling!==gcard)todoC.after(gcard);
+  /* Scott 2 Jan 2027: the hand releasing the bird sits between MY PERSONAL TO DO LIST and MY GOAL TO DO LIST. */
+  let hb=tbox&&tbox.querySelector(':scope > [data-ci-handbird]');
+  if(todoC&&!hb){hb=rd.createElement('div');hb.setAttribute('data-ci-handbird','');hb.setAttribute('aria-hidden','true');hb.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';hb.innerHTML='<img src="/images/home-row/home-hand-bird.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
+  if(hb)hb.style.display=current==='home'?'flex':'none';
+  if(todoC&&hb&&todoC.nextElementSibling!==hb)todoC.after(hb);
+  if(hb&&gcard&&hb.nextElementSibling!==gcard)hb.after(gcard);
+  /* Scott 2 Jan 2027: ship under MY GOAL TO DO LIST, same buffer as the hand-bird. */
+  let sh=tbox&&tbox.querySelector(':scope > [data-ci-ship]');
+  if(gcard&&!sh){sh=rd.createElement('div');sh.setAttribute('data-ci-ship','');sh.setAttribute('aria-hidden','true');sh.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';sh.innerHTML='<img src="/images/home-row/home-ship.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
+  if(sh)sh.style.display=current==='home'?'flex':'none';
+  if(gcard&&sh&&gcard.nextElementSibling!==sh)gcard.after(sh);
   /* Scott 2 Jan 2027: QUICK REVIEW — top-right of MY GOAL TO DO LIST; opens every goal's to-dos, tap again to close them. */
   if(gcard&&!gcard.querySelector('[data-gt-quick]')){gcard.style.position='relative';const qb=rd.createElement('button');qb.type='button';qb.setAttribute('data-gt-quick','');qb.textContent='QUICK REVIEW';
    qb.style.cssText='position:absolute;top:18px;right:20px;border:0;border-radius:999px;background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff;padding:8px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;z-index:2';
@@ -1297,15 +1307,15 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(host&&typeof window.ciSupaFetch==='function'){
    const now=Date.now();
    if(!window.__ciGTBusy&&(!window.__ciGTAt||now-window.__ciGTAt>60000)){window.__ciGTBusy=1;window.__ciGTAt=now;
-    window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
+    window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position,target_date&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
    const data=window.__ciGTData;
    if(data){const key=JSON.stringify(data);
     if(host.dataset.k!==key){host.dataset.k=key;
      const open=window.__ciGTOpen||(window.__ciGTOpen={});
      const esc=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
      const tasks=g=>{let r=g.roadmap_ai;if(typeof r==='string'){try{r=JSON.parse(r);}catch(_){r=null;}}r=r||{};const out=[];
-      const walk=(n,dep)=>(n||[]).forEach(x=>{if(x&&x.text){out.push({t:x.text,d:!!x.done,dep});walk(x.children,dep+1);}});walk(r.userTasks,0);
-      if(!r.intention||String(r.intention).trim()===String(g.title||'').trim())(r.tasks||[]).forEach((t,k)=>{const tx=typeof t==='string'?t:(t&&(t.text||t.title))||'';if(tx)out.push({t:tx,d:!!(r.done||{})[k],dep:0});});return out;};
+      /* Scott 2 Jan 2027: open to-dos first, completed ones below (at every level) */const walk=(n,dep)=>(n||[]).filter(x=>x&&x.text).map((x,k)=>[x,k]).sort((a,b)=>(!!a[0].done-!!b[0].done)||(a[1]-b[1])).forEach(([x])=>{out.push({t:x.text,d:!!x.done,dep});walk(x.children,dep+1);});walk(r.userTasks,0);
+      if(!r.intention||String(r.intention).trim()===String(g.title||'').trim()){const lg=[];(r.tasks||[]).forEach((t,k)=>{const tx=typeof t==='string'?t:(t&&(t.text||t.title))||'';if(tx)lg.push({t:tx,d:!!(r.done||{})[k],dep:0});});lg.sort((a,b)=>a.d-b.d);out.push(...lg);}return out;};
      const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s" data-chev><polyline points="6 9 12 15 18 9"/></svg>';
      const sum='display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;';
      let total=0,done=0;
@@ -1318,24 +1328,118 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
- /* Scott 2 Jan 2027: two lungs at the top of the Citadel that slowly fill and empty like a breath — a gentle reminder to breathe. */
+ /* Scott 2 Jan 2027: every titled Citadel card sits in the same light-grey box as GOALS and HABITS. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
-  if(box){let lg=rd.getElementById('ci-breathe-lungs');
-   if(current!=='home'){if(lg)lg.style.display='none';}
-   else{if(!lg){lg=rd.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Breathe in, breathe out');
-     lg.innerHTML='<style>#ci-breathe-lungs{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 16px 22px}#ci-breathe-lungs .cl-row{display:flex;justify-content:center;align-items:center;gap:clamp(18px,6vw,70px)}#ci-breathe-lungs img{height:clamp(96px,18vw,170px);width:auto;display:block;animation:ciBreath 10s ease-in-out infinite;transform-origin:50% 60%}#ci-breathe-lungs img+img{animation-delay:0s}@keyframes ciBreath{0%,100%{transform:scale(.86)}40%{transform:scale(1.06)}50%{transform:scale(1.06)}}#ci-breathe-lungs .cl-say{position:relative;height:20px;width:220px;text-align:center;font:700 12px/20px Arial,sans-serif;letter-spacing:.22em;color:#555}#ci-breathe-lungs .cl-say span{position:absolute;inset:0;animation:ciSayIn 10s ease-in-out infinite}#ci-breathe-lungs .cl-say span+span{animation-name:ciSayOut}@keyframes ciSayIn{0%,35%{opacity:1}45%,95%{opacity:0}100%{opacity:1}}@keyframes ciSayOut{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img,#ci-breathe-lungs .cl-say span{animation:none}}</style><div class="cl-row"><img src="/images/home-row/library/lungs-leaves.webp" alt=""><img src="/images/home-row/library/lungs-dots.webp" alt=""></div><div class="cl-say"><span>BREATHE IN</span><span>BREATHE OUT</span></div>';}
-    lg.style.display='';if(box.previousElementSibling!==lg)box.before(lg);}}}catch(_){}
- /* Scott 2 Jan 2027: the trough artworks (with their I AM line, exactly as made) rotate at the bottom of the Citadel — a new one every 8 seconds. */
- try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
-  if(box){let tr=box.querySelector(':scope > [data-card-troughs]');
-   if(current!=='home'){if(tr)tr.style.display='none';}
-   else{const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
-    if(!tr){tr=rd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='margin:0 0 18px;padding:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#222';
-     const sz=(rd.defaultView.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
-     const mk=n=>{const im=rd.createElement('img');im.alt='';im.decoding='async';im.loading='lazy';im.src='/images/troughs-web/'+n+'-'+sz+'.webp';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease';return im;};
+  if(box&&current==='home'){[...box.children].forEach(c=>{if(c.dataset.ciGrey||!c.querySelector('[data-ci-tiles]'))return;if(c.closest('[data-vb-quote],[data-card-troughs]'))return;
+    c.dataset.ciGrey='1';c.style.setProperty('background','#ececec','important');c.style.setProperty('border-radius','12px','important');c.style.setProperty('border','0','important');
+    const cs=rd.defaultView.getComputedStyle(c);if(parseFloat(cs.paddingLeft)<8)c.style.setProperty('padding','18px 20px','important');if(parseFloat(cs.marginBottom)<12)c.style.setProperty('margin-bottom','18px','important');});}}catch(_){}
+ /* Scott 2 Jan 2027: the sidebar is one clean menu panel — date box + MY OPTIONS in alternating black / dark-grey rows (switches kept). */
+ /* Scott 2 Jan 2027: on the Citadel the whole sidebar moves up (menu button level with the CITADEL title) */
+ try{const sc=document.querySelector('.shortcuts');if(sc){if(current!=='home'||innerWidth<=650){if(!sc.classList.contains('ci-in-slot'))sc.style.removeProperty('margin-top');}else{/* phones: menu is pinned top-right by CSS, no alignment */
+   /* measured, not guessed: line the menu button's top up with the CITADEL title's top, whatever sits above it when signed in */
+   const mb=document.getElementById('review-menu-trigger'),tl=document.getElementById('feature-title')||document.querySelector('.orientation > div:first-child');
+   const spn=document.getElementById('ci-side-panel'),wb=document.getElementById('header-admin-note');
+   if(document.getElementById('ci-top-tools')&&spn&&spn.offsetParent&&wb&&wb.offsetParent){/* Scott 2 Jan 2027: menu moved to the top-right toolbar — the panel lines up with the welcome box */sc.style.setProperty('margin-top','0px','important');const d=spn.getBoundingClientRect().top-wb.getBoundingClientRect().top;sc.style.setProperty('margin-top',Math.round(-d)+'px','important');}
+   else if(mb&&tl&&mb.offsetParent){/* reset, measure the natural gap, set — never drifts after scrolling */const prev=sc.style.getPropertyValue('margin-top');sc.style.setProperty('margin-top','0px','important');const d=mb.getBoundingClientRect().top-tl.getBoundingClientRect().top;const v=Math.round(-d)+'px';sc.style.setProperty('margin-top',v,'important');}
+   else sc.style.setProperty('margin-top','0px','important');}}}catch(_){}
+ try{const mb=document.getElementById('review-menu-trigger'),ob=document.getElementById('ci-my-options'),dc=document.querySelector('[data-ci-daybox]');
+  let sp=document.getElementById('ci-side-panel');
+  if(current!=='home'){if(sp)sp.style.display='none';}
+  else if(mb&&ob){
+   if(!document.getElementById('ci-side-panel-css')){const st=document.createElement('style');st.id='ci-side-panel-css';st.textContent=`
+#ci-side-panel{width:170px;margin:16px auto 0;border-radius:5px;overflow:hidden;background:#111;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#ci-side-panel [data-ci-daybox]{margin:0!important;width:auto!important;border-radius:0!important;padding:14px 14px 12px!important;background:#111!important}
+#ci-side-panel [data-ci-daybox] [data-ci-duebtn],#ci-side-panel [data-ci-daybox] span[style*="border-radius"]{border-radius:3px!important}
+#ci-side-panel #ci-my-options{margin:0!important;width:auto!important;gap:0!important;text-align:left!important;color:#fff!important}
+#ci-side-panel [data-opts-list]{gap:0!important}
+#ci-side-panel [data-ci-daybox] span[data-ci-gcirc]{border-radius:50%!important}
+#ci-side-panel [data-opts-list]>div:first-child{background:#2b2b2b;color:#fff!important;-webkit-text-fill-color:#fff;margin:0!important;padding:9px 14px;font:400 12px/1.2 Arial,sans-serif!important;letter-spacing:.02em!important;text-align:left}
+#ci-side-panel [data-opts-list]>div{text-align:left!important}
+#ci-side-panel [data-opt]{border-radius:0!important;max-width:none!important;width:100%!important;padding:12px 12px 12px 14px!important;background:#111!important}
+#ci-side-panel [data-opts-list]>div:nth-child(odd) [data-opt]{background:#2b2b2b!important}
+#ci-side-panel [data-my-stats-btn]{margin:0!important}
+#ci-side-panel [data-my-stats-btn] [data-opt]{background:#2b2b2b!important}
+#ci-side-panel [data-my-stats],#ci-side-panel [data-ci-wkpanel]{background:#2e7d32;color:#fff;padding:0 12px}
+#ci-side-panel [data-my-stats] *{color:#fff!important;-webkit-text-fill-color:#fff;border-color:rgba(255,255,255,.25)!important}
+#ci-side-panel [data-ci-wkpanel] *{color:#fff!important;-webkit-text-fill-color:#fff}
+/* Scott 2 Jan 2027: not bold, all lower case */
+#ci-side-panel,#ci-side-panel *{text-transform:none!important;font-weight:400!important;font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important}
+#ci-side-panel [data-ci-daybox]>div>div:first-child>div:first-child{font-size:22px!important}
+/* Scott 2 Jan 2027: My options header bold + centred */
+#ci-side-panel [data-opts-list]>div:first-child,#ci-side-panel [data-opts-list]>div:first-child *{font-weight:700!important;text-align:center!important}`;document.head.appendChild(st);}
+   if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
+   if(mb.nextElementSibling!==sp)mb.after(sp);sp.style.display='';
+   if(dc&&dc.parentElement!==sp)sp.prepend(dc);
+   if(ob.parentElement!==sp)sp.append(ob);else if(dc&&sp.firstElementChild!==dc)sp.prepend(dc);
+   /* Scott 2 Jan 2027: sentence case — first letter capped, the rest lower case (goal names stay as typed) */
+   const tw=document.createTreeWalker(sp,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n.parentElement.closest('[data-ci-keep],[data-my-stats],style'))continue;const v=n.nodeValue;if(!/[A-Za-z]/.test(v)||n.__sc===v)continue;
+    let t=v.toLowerCase();const prev=n.previousSibling;const first=!prev||(prev.nodeType===1&&!prev.closest('[data-ci-keep]')&&prev.tagName!=='SPAN'&&prev.tagName!=='BR');if(first)t=t.replace(/^(\s*)([a-z])/,(m,w,c)=>w+c.toUpperCase());if(t!==v)n.nodeValue=t;n.__sc=t;}}}catch(_){}
+ /* Scott 2 Jan 2027: WEEKLY REVIEW opens inside the sidebar panel (green) under its switch; tap a goal → its WEEKLY RECAP. */
+ try{const sp=document.getElementById('ci-side-panel'),row=sp&&sp.querySelector('[data-opt="ci_opt_weeklyreview"]')?.parentElement;
+  let wp=document.querySelector('[data-ci-wkpanel]');
+  if(row){if(!wp){wp=document.createElement('div');wp.setAttribute('data-ci-wkpanel','');wp.setAttribute('data-ci-keep','');wp.style.cssText='overflow:hidden;transition:max-height .45s ease,opacity .35s ease';
+    wp.addEventListener('click',e=>{const b=e.target.closest('[data-wk-go]');if(!b)return;const d=window.__ciGTData||[],g=d[+b.dataset.wkGo];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('recap',g.title,d.map(x=>x.title));});}
+   /* Scott 2 Jan 2027: WEEKLY REVIEW + MY STATS open in two green columns in the empty space left of the sidebar (under the top picture) */
+   let lc=document.getElementById('ci-left-cols');const tcol=document.querySelector('.orientation > div:first-child');
+   if(!lc&&tcol){lc=document.createElement('div');lc.id='ci-left-cols';lc.innerHTML='<div data-lc-wk><div data-lc-h>Weekly review</div></div><div data-lc-st><div data-lc-h>My stats</div><div data-lc-stbody></div></div>';
+    const st=document.createElement('style');st.textContent='#ci-left-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 0;align-items:start;text-align:left}#ci-left-cols>div{background:#2e7d32;color:#fff;border-radius:6px;padding:12px 14px 8px;font:13px/1.35 Arial,sans-serif;box-sizing:border-box;min-width:0}#ci-left-cols [data-lc-h]{font:700 15px/1.2 Arial,sans-serif;margin:0 0 2px}#ci-left-cols *{color:#fff!important;-webkit-text-fill-color:#fff}#ci-left-cols [data-wk-go]{font-size:13px!important}#ci-left-cols [data-lc-stbody] div{border-color:rgba(255,255,255,.25)!important}#ci-left-cols [data-lc-stbody]{column-count:2;column-gap:22px}#ci-left-cols [data-lc-stbody] div{break-inside:avoid}@media (max-width:650px){#ci-left-cols [data-lc-stbody]{column-count:1}}#ci-side-panel [data-my-stats]{display:none!important}@media (max-width:650px){#ci-left-cols{grid-template-columns:1fr}}';document.head.append(st);}
+   if(lc&&tcol){const an=tcol.querySelector(':scope > #header-admin-note');if(an){if(an.nextElementSibling!==lc)an.after(lc);}else if(lc.parentElement!==tcol)tcol.append(lc);}
+   const wcol=lc&&lc.querySelector('[data-lc-wk]');if(wcol&&wp.parentElement!==wcol)wcol.append(wp);
+   let on=true;try{on=localStorage.getItem('ci_opt_weeklyreview')!=='0';}catch(_){}
+   let son=true;try{son=localStorage.getItem('ci_opt_stats')!=='0';}catch(_){}
+   if(lc){lc.style.display=current==='home'&&(on||son)?'grid':'none';wcol.style.display=on?'':'none';const sc2=lc.querySelector('[data-lc-st]');sc2.style.display=son?'':'none';/* Scott 2 Jan 2027: only one open → it takes the full width */lc.style.gridTemplateColumns=(on&&son&&innerWidth>650)?'1fr 2fr':'1fr';/* Scott 2 Jan 2027: weekly = 1 column, stats = 2 columns wide (stats listed in 2 columns) */
+    const ms=document.querySelector('#ci-my-options [data-my-stats]'),sb=lc.querySelector('[data-lc-stbody]');const sh=ms&&ms.innerHTML.trim()?ms.innerHTML:'<div style="padding:8px 0;border:0">Sign in to see your stats.</div>';if(sb.__h!==sh){sb.innerHTML=sh;sb.__h=sh;}}
+   wp.style.maxHeight='none';wp.style.opacity='1';
+   let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
+   const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
+   const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=mon.getTime());const data=window.__ciGTData||[];
+   const esc=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+   const h='<div style="padding:10px 0 4px;display:flex;justify-content:space-between;gap:6px;font:700 11px/1.3 Arial,sans-serif"><span>Week of '+mon.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</span><span>'+wk.length+' done</span></div>'+
+    (data.length?data.map((g,i)=>'<button type="button" data-wk-go="'+i+'" title="Open weekly recap" style="display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.25);padding:7px 0;cursor:pointer;text-align:left;font:400 11px/1.25 Arial,sans-serif"><span style="flex:0 0 18px;height:18px;border-radius:50%;background:rgba(0,0,0,.28);display:inline-flex;align-items:center;justify-content:center;font:700 10px/1 Arial,sans-serif">'+(i+1)+'</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(g.title)+'</span><span style="flex:none;font-weight:700">'+wk.filter(x=>x.goal===g.title).length+'</span></button>').join(''):'<div style="padding:6px 0 10px;font:11px Arial,sans-serif">Loading goals…</div>')+'<div style="height:6px"></div>';
+   if(wp.__h!==h){wp.innerHTML=h;wp.__h=h;}}}catch(_){}
+ /* Scott 2 Jan 2027: the leaf lungs breathe in the sidebar under MY OPTIONS — a gentle reminder to take a breath. */
+ try{try{document.getElementById('ci-review-frame')?.contentDocument?.getElementById('ci-breathe-lungs')?.remove();}catch(_){}
+  const ob=document.getElementById('ci-my-options');let lg=document.getElementById('ci-breathe-lungs');
+  if(current!=='home'||!ob){if(lg)lg.style.display='none';}
+  else{if(!lg){lg=document.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Take a breath');
+    lg.innerHTML='<style>#ci-breathe-lungs{display:flex;justify-content:center;margin:18px auto 0;width:170px}#ci-breathe-lungs img{width:110px;height:auto;display:block;animation:ciBreath3 60s ease-in-out infinite;transform-origin:50% 60%}@keyframes ciBreath3{0%,16.7%,33.3%,50%,100%{transform:scale(.86)}6.7%,8.3%,23.3%,25%,40%,41.7%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img{animation:none}}</style><img src="/images/home-row/library/lungs-leaves.webp" alt="">';}
+   lg.style.display='flex';const anc=document.getElementById('ci-side-panel')||document.getElementById('ci-quick-btns')||ob;if(anc.nextElementSibling!==lg)anc.after(lg);}}catch(_){}
+ /* Scott 2 Jan 2027: the trough artworks (I AM SMASHING TROUGH OBSTACLES, exactly as made) rotate in the Citadel's TOP picture
+    spot (replacing the quote picture there) — a new one every 8 seconds. */
+ try{try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('#ci-my-focus > [data-card-troughs]')?.remove();}catch(_){}
+  let hd;try{hd=headerNoteFrame.contentDocument;}catch(_){hd=null;}
+  const car=hd&&hd.querySelector('.ci-carousel');let tr=hd&&hd.querySelector('[data-card-troughs]');
+  if(hd){
+   if(current!=='home'){if(tr)tr.style.display='none';{const dc=document.querySelector('[data-ci-daybox]');if(dc)dc.style.display='none';}if(car&&car.dataset.ciHiddenForTroughs){car.style.removeProperty('display');delete car.dataset.ciHiddenForTroughs;}}
+   else if(car){const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
+    if(!tr){tr=hd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#222;margin:0 0 4px';
+     const sz=(window.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
+     const mk=n=>{const im=hd.createElement('img');im.alt='';im.decoding='async';im.src='/images/troughs-web/'+n+'-'+sz+'.webp';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease';return im;};
      let cur=mk(T[i]);cur.style.opacity='1';tr.append(cur);
-     tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'){return;}const r=tr.getBoundingClientRect();if(r.bottom<-200)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.loading='eager';nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
-    tr.style.display='';if(box.lastElementChild!==tr)box.append(tr);}}}catch(_){}
+     tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'||document.hidden)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
+    if(car.previousElementSibling!==tr)car.before(tr);tr.style.display='';
+    /* Scott 2 Jan 2027: under the top picture, in big block letters — day, date, month, year, day # of the year, days left, and the time. */
+    {try{hd.querySelector('[data-ci-daybox]')?.remove();}catch(_){}
+     /* Scott 2 Jan 2027: the date box lives in the sidebar, under the menu button and above MY OPTIONS */
+     const obx=document.getElementById('ci-my-options');let dc=document.querySelector('[data-ci-daybox]');if(!dc){dc=document.createElement('div');dc.setAttribute('data-ci-daybox','');dc.style.cssText='margin:14px auto 4px;width:170px;padding:14px 14px;background:#000;border-radius:12px;box-sizing:border-box;color:#fff;-webkit-text-fill-color:#fff;text-align:left;font-weight:900;font-family:Impact,"Arial Black","Arial Narrow",Arial,sans-serif;text-transform:uppercase;line-height:1.02';}
+     if(obx&&!dc.parentElement){obx.before(dc);}dc.style.display='';
+     const now=new Date(),y=now.getFullYear(),start=new Date(y,0,1),doy=Math.floor((new Date(y,now.getMonth(),now.getDate())-start)/86400000)+1,len=((y%4===0&&y%100!==0)||y%400===0)?366:365;
+     const tm=now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+     /* closest goal due date (Scott 2 Jan 2027): nearest upcoming target date; if none, the most recent overdue one */
+     const gd=(window.__ciGTData||[]).map((g,gi)=>{const m=String(g.target_date||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return {g,gi,d,n:Math.round((d-new Date(y,now.getMonth(),now.getDate()))/86400000)};}).filter(Boolean);
+     const up=gd.filter(x=>x.n>=0).sort((a,b)=>a.n-b.n)[0],od=gd.filter(x=>x.n<0).sort((a,b)=>b.n-a.n)[0],nx=up||od;
+     const k=now.toDateString()+'|'+(nx?nx.g.id+nx.n:'');
+     if(dc.__k!==k){dc.__k=k;
+      /* Scott 2 Jan 2027: time removed; DAY # OF 365 and N TO GO stacked on the right where the time was */
+      dc.innerHTML='<div style="display:flex;flex-direction:column;align-items:stretch;gap:10px"><div><div style="font-size:24px;letter-spacing:.02em">'+now.toLocaleDateString(undefined,{weekday:'long'})+'</div>'
+       +'<div style="font-size:15px;letter-spacing:.03em;margin-top:2px">'+now.toLocaleDateString(undefined,{month:'long'})+' '+now.getDate()+', '+y+'</div></div>'
+       +'<div style="display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:11px;letter-spacing:.06em;white-space:nowrap;text-align:center"><span style="background:#4a4a4a;color:#fff;padding:5px 10px;border-radius:6px">DAY '+doy+' OF '+len+' · '+(len-doy)+' TO GO</span>'+(nx?'<button type="button" data-ci-duebtn style="border:0;cursor:pointer;background:#f2c200;color:#000;-webkit-text-fill-color:#000;padding:5px 10px;border-radius:6px;font:inherit;letter-spacing:inherit;white-space:normal;line-height:1.25;min-height:0;width:100%">NEXT DUE DATE · '+(nx.n<0?'OVERDUE':nx.n===0?'TODAY':nx.n+' DAY'+(nx.n===1?'':'S'))+'</button>':'')+'</div></div>'
+       +(nx?'<button type="button" data-ci-nextdue style="display:'+(dc.__showDue?'block':'none')+';opacity:'+(dc.__showDue?'1':'0')+';transition:opacity 1.8s ease;margin-top:10px;border:0;padding:0;background:none;cursor:pointer;text-align:left;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:12px;line-height:1.3;letter-spacing:.03em;text-transform:uppercase">'+(nx.n<0?'<span style="color:#ff8a4c;-webkit-text-fill-color:#ff8a4c">OVERDUE '+(-nx.n)+' DAY'+(nx.n===-1?'':'S')+'</span>':'YOUR CLOSEST DUE DATE IS '+(nx.n===0?'<span style="color:#ff8a4c;-webkit-text-fill-color:#ff8a4c">TODAY</span>':'IN '+nx.n+' DAY'+(nx.n===1?'':'S')))+'<span data-ci-keep style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;text-transform:none;letter-spacing:.01em">'+(()=>{/* Scott 2 Jan 2027: coloured goal circle + the goal in normal sentence case */const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']],c=GC[nx.gi%11];return '<span data-ci-gcirc style="flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 Arial,sans-serif">'+(nx.gi+1)+'</span>';})()+'<span style="flex:1">'+(()=>{let t=String(nx.g.title||'').toLowerCase().replace(/\bi\b/g,'I');t=t.replace(/^(\s*)([a-z])/,(m,w,ch)=>w+ch.toUpperCase());return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));})()+' →</span></span></button>':'');
+      /* Scott 2 Jan 2027: the closest due date fades in when NEXT DUE DATE is tapped (tap again to hide) */
+      const db=dc.querySelector('[data-ci-duebtn]'),nb=dc.querySelector('[data-ci-nextdue]');
+      if(db&&nb)db.onclick=()=>{dc.__showDue=!dc.__showDue;if(dc.__showDue){nb.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{nb.style.opacity='1';}));}else{nb.style.opacity='0';setTimeout(()=>{if(!dc.__showDue)nb.style.display='none';},1800);}};
+      if(nb)nb.onclick=()=>{try{window.ciGoalAction('open',nx.g.title,(window.__ciGTData||[]).map(x=>x.title));}catch(_){}};}}
+    car.dataset.ciHiddenForTroughs='1';car.style.setProperty('display','none','important');}}}catch(_){}
  /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
   let wr=box&&box.querySelector('[data-card-weekly]');let off=null;try{off=localStorage.getItem('ci_opt_weeklyreview');}catch(_){}
@@ -1343,7 +1447,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
    if(current!=='home'||off==='0'){if(wr)wr.style.display='none';}
    else{const data=window.__ciGTData;
     if(!wr){wr=rd.createElement('div');wr.dataset.cardWeekly='';wr.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';}
-    {const anc=box.querySelector('[data-card-goaltodo]')||todo;if(anc.nextElementSibling!==wr)anc.after(wr);}wr.style.display='';
+    {const anc=box.querySelector(':scope > [data-ci-ship]')||box.querySelector('[data-card-goaltodo]')||todo;if(anc.nextElementSibling!==wr)anc.after(wr);}wr.style.display='';
     let wins=[];try{wins=JSON.parse(localStorage.getItem('ci_wins')||'[]')||[];}catch(_){}
     const d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));const since=mon.getTime();
     const wk=wins.filter(x=>x&&String(x.src||'').startsWith('task-')&&(x.ts||0)>=since);
@@ -1353,8 +1457,28 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']];
      const rows=(data||[]).map((g,i)=>{const n=wk.filter(x=>x.goal===g.title).length,c=GC[i%11];
       return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee"><span style="flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 14px/1 Arial,sans-serif">'+(i+1)+'</span><span style="flex:1;font:700 15px/1.3 Arial,sans-serif">'+esc(g.title)+'</span><span style="color:#777;font:600 13px Arial,sans-serif;white-space:nowrap">'+n+' done</span><button type="button" data-wr-go="'+i+'" style="border:0;border-radius:999px;background:#000;color:#fff!important;-webkit-text-fill-color:#fff;padding:7px 12px;font:800 11px/1 Arial,sans-serif;letter-spacing:.06em;cursor:pointer">RECAP →</button></div>';}).join('');
-     wr.innerHTML=window.ciTiles('WEEKLY REVIEW')+'<div style="margin:10px 0 12px;font:15px/1.45 Arial,sans-serif;color:#444">Week of '+mon.toLocaleDateString(undefined,{month:'long',day:'numeric'})+' · <b style="color:#171717">'+wk.length+'</b> goal to-do'+(wk.length===1?'':'s')+' done this week. Pick a goal to look back and set next week\'s focus.</div>'+(rows||'<div style="color:#888">Loading goals…</div>');
+     /* Scott 2 Jan 2027: week-of + done count as separate pill displays, top right (standard for card stats). */
+     if(!rd.getElementById('ci-card-pills-css')){const st=rd.createElement('style');st.id='ci-card-pills-css';st.textContent='[data-ci-pills]{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:12px 0 0}[data-ci-pills]>span{border-radius:999px;background:#4a4a4a;color:#fff;-webkit-text-fill-color:#fff;padding:8px 14px;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;white-space:nowrap}@media (min-width:600px){[data-card-weekly]{position:relative}[data-card-weekly] [data-ci-pills]{position:absolute;top:18px;right:20px;margin:0}}';rd.head.append(st);}
+     wr.innerHTML=window.ciTiles('WEEKLY REVIEW')+'<div data-ci-pills><span>WEEK OF '+mon.toLocaleDateString(undefined,{month:'short',day:'numeric'}).toUpperCase()+'</span><span>'+wk.length+' DONE</span></div><div style="margin:10px 0 12px;font:15px/1.45 Arial,sans-serif;color:#444">Pick a goal to look back and set next week\'s focus.</div>'+(rows||'<div style="color:#888">Loading goals…</div>');
      wr.querySelectorAll('[data-wr-go]').forEach(b=>b.onclick=()=>{const g=(data||[])[+b.dataset.wrGo];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('recap',g.title,data.map(x=>x.title));});}}}}catch(_){}
+ /* Scott 2 Jan 2027: lavender between WEEKLY REVIEW and DAILY RUNTHROUGH, same buffer as the hand-bird. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),stats=box&&box.querySelector(':scope > [data-focus-stats]');
+  let lv=box&&box.querySelector(':scope > [data-ci-lavender]');
+  if(stats&&!lv){lv=rd.createElement('div');lv.setAttribute('data-ci-lavender','');lv.setAttribute('aria-hidden','true');lv.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';lv.innerHTML='<img src="/images/home-row/home-flowers.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
+  if(lv)lv.style.display=current==='home'?'flex':'none';
+  if(stats&&lv&&stats.previousElementSibling!==lv)stats.before(lv);}catch(_){}
+ /* Scott 2 Jan 2027: brush stripes (horizontal) right above MEDITATION, same buffer as the hand-bird. Test art. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),med=box&&box.querySelector(':scope > [data-card-med]');
+  let bs=box&&box.querySelector(':scope > [data-ci-stripes]');
+  if(med&&!bs){bs=rd.createElement('div');bs.setAttribute('data-ci-stripes','');bs.setAttribute('aria-hidden','true');bs.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';bs.innerHTML='<img src="/images/home-row/home-stripes-h.webp" alt="" loading="lazy" decoding="async" style="width:min(520px,90%);height:auto;display:block">';}
+  if(bs)bs.style.display=current==='home'&&med&&med.style.display!=='none'?'flex':'none';
+  if(med&&bs&&med.previousElementSibling!==bs)med.before(bs);}catch(_){}
+ /* Scott 2 Jan 2027: raccoon between GOALS and JOURNAL, same buffer as the hand-bird. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),gc=box&&box.querySelector(':scope > [data-card-goals]');
+  let rc=box&&box.querySelector(':scope > [data-ci-raccoon]');
+  if(gc&&!rc){rc=rd.createElement('div');rc.setAttribute('data-ci-raccoon','');rc.setAttribute('aria-hidden','true');rc.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';rc.innerHTML='<img src="/images/home-row/home-raccoon.webp" alt="" loading="lazy" decoding="async" style="width:min(300px,62%);height:auto;display:block">';}
+  if(rc)rc.style.display=current==='home'&&gc.style.display!=='none'?'flex':'none';
+  if(gc&&rc&&gc.nextElementSibling!==rc)gc.after(rc);}catch(_){}
  /* Scott 1 Jan 2027: MY VISION BOARD — collage of the goal images at the bottom of the Citadel (MY OPTIONS → VISION BOARD). */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let vb=box.querySelector('[data-card-vision]');let _vbOff=null;try{_vbOff=localStorage.getItem('ci_opt_visionboard');}catch(_){}const on=current==='home'&&_vbOff!=='0';
@@ -1419,13 +1543,24 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     const k='ci_fold_'+name.replace(/\W+/g,'_');let closed=false;try{closed=localStorage.getItem(k)==='1';}catch(_){}
     if(!btn){btn=rd.createElement('button');btn.type='button';btn.setAttribute('data-ci-fold','');btn.setAttribute('aria-label','Show or hide '+name);
      btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
-     btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();let c=false;try{c=localStorage.getItem(k)==='1';localStorage.setItem(k,c?'0':'1');}catch(_){}btn.__apply&&btn.__apply(!c);});
+     btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();let c=false;try{c=localStorage.getItem(k)==='1';localStorage.setItem(k,c?'0':'1');}catch(_){}btn.__apply&&btn.__apply(!c);try{window.__ciImgSync&&window.__ciImgSync();}catch(_){}});
      t.before(btn);
 }
     btn.__apply=c=>{btn.setAttribute('aria-expanded',String(!c));let top=t;while(top.parentElement&&top.parentElement!==card)top=top.parentElement;
-     [...card.children].forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
+     /* every level between the card and the title row — so a title wrapped with its player (GRATITUDE) still folds */
+     const sibs=[];{let x=t;while(x&&x!==card){const par=x.parentElement;if(!par)break;if(par!==btn.parentElement)[...par.children].forEach(ch=>{if(ch!==x&&!ch.contains(btn))sibs.push(ch);});x=par;}}
+     /* Scott 2 Jan 2027: title sits straight in the card (JOURNAL) — fold everything after the title */
+     if(btn.parentElement===card)[...card.children].forEach(ch=>{if(ch!==btn&&ch!==t&&ch.tagName!=='STYLE'&&!sibs.includes(ch))sibs.push(ch);});
+     sibs.forEach(ch=>{if(ch===top||ch===btn||ch.tagName==='STYLE')return;if(c){if(ch.dataset.ciFolded!=='1'){ch.dataset.ciFolded='1';ch.dataset.ciFoldPrev=ch.style.display||'';}ch.style.display='none';}else if(ch.dataset.ciFolded==='1'){ch.style.display=ch.dataset.ciFoldPrev||'';delete ch.dataset.ciFolded;}});
      let nx=card.nextElementSibling;if(nx&&nx.hasAttribute('data-vb-quote')&&card.hasAttribute('data-card-vision')){if(c){nx.dataset.ciFolded='1';nx.style.display='none';}else if(nx.dataset.ciFolded==='1'){nx.style.display='';delete nx.dataset.ciFolded;}}};
-    btn.__apply(closed);});}}catch(_){}
+    btn.__apply(closed);});
+   /* Scott 2 Jan 2027: divider pictures show only next to an OPEN section — all closed = no pictures */
+   if(!rd.getElementById('ci-img-hide-css')){const st=rd.createElement('style');st.id='ci-img-hide-css';st.textContent='[data-ci-img-hide]{display:none!important}';rd.head.appendChild(st);}
+   const isOpen=el=>{const f=el&&el.querySelector(':scope [data-ci-fold]');return !!(f&&f.getAttribute('aria-expanded')!=='false');};
+   const isImg=el=>el&&el.matches('[data-ci-handbird],[data-ci-ship],[data-ci-lavender],[data-ci-stripes],[data-ci-raccoon]');
+   const card=(el,dir)=>{let x=el;do{x=dir<0?x.previousElementSibling:x.nextElementSibling;}while(x&&(isImg(x)||x.offsetParent===null&&!x.hasAttribute('data-ci-img-hide')&&!x.querySelector(':scope [data-ci-fold]')));return x;};
+   window.__ciImgSync=()=>[...box.children].filter(isImg).forEach(im=>{const show=isOpen(card(im,-1))||isOpen(card(im,1));if(show)im.removeAttribute('data-ci-img-hide');else im.setAttribute('data-ci-img-hide','');});window.__ciImgSync();
+   }}catch(_){}
  /* Scott 1 Jan 2027: THE PATH (swaying titles + winding trail + drift-in) removed the same day — titles back to left-aligned letter tiles. */
  ensureStatsCard();ensureReview();ensureInstructionsTop();try{ensureHabitMini();}catch(_){}ensureFocus();ensureUsage();ensureJournalTabs();ensureCitadelBack();ensureGoalButtons();ensureGoalsSide();hidePersonalE();},1000);
  window.addEventListener('message',event=>{
@@ -1475,6 +1610,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(homeDeck&&!doc.getElementById('citadel-action-heading')){
    const heading=doc.createElement('h2');heading.id='citadel-action-heading';heading.textContent='WHAT DO YOU WANT TO DO?';
    homeDeck.prepend(heading);
+  }
+  /* Scott 2 Jan 2027: Citadel "What do you want to do?" — one hamburger menu button above the heading; the icon row below is removed */
+  if(homeDeck&&!doc.getElementById('citadel-deck-burger')){
+   const st=doc.createElement('style');st.textContent='.shell.home-mode .deck>.nav{display:none!important}#citadel-action-heading{display:none!important}#citadel-deck-burger{order:-2;display:block;grid-column:1/-1;justify-self:center;align-self:center;flex:0 0 100%;max-width:52px;margin:0 auto 10px;width:52px;height:52px;border-radius:50%;border:4px solid #0b2a5b;background:#fff;color:#0b2a5b;padding:0;cursor:pointer;box-sizing:border-box}#citadel-deck-burger svg{width:24px;height:24px;display:block;margin:auto}';doc.head.append(st);
+   const bb=doc.createElement('button');bb.type='button';bb.id='citadel-deck-burger';bb.setAttribute('aria-label','Open site menu');bb.title='Menu';
+   bb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+   bb.addEventListener('click',()=>document.getElementById('review-menu-trigger')?.click());
+   homeDeck.prepend(bb);
   }
   // Scott 2026-10-29: Notes removed from the Citadel "What do you want to do?" row.
   if(homeDeck&&!doc.getElementById('citadel-hide-notes')){
@@ -1939,7 +2082,7 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
 (()=>{
  const frame=document.getElementById('header-admin-note-frame'),sc=document.querySelector('.orientation .shortcuts');if(!frame||!sc)return;
  let raf=0;const queue=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);};
- const clear=doc=>{const had=doc?.getElementById('ci-shortcut-slot');if(had){had.remove();const mount=doc.body.firstElementChild;if(mount)frame.style.height=Math.ceil(mount.getBoundingClientRect().height)+'px';}sc.style.removeProperty('margin-top');sc.classList.remove('ci-in-slot');};
+ const clear=doc=>{const had=doc?.getElementById('ci-shortcut-slot');if(had){had.remove();const mount=doc.body.firstElementChild;if(mount)frame.style.height=Math.ceil(mount.getBoundingClientRect().height)+'px';}if(sc.classList.contains('ci-in-slot')){sc.style.removeProperty('margin-top');sc.classList.remove('ci-in-slot');}};/* Scott 2 Jan 2027: only undo our own slot margin — was wiping the Citadel sidebar alignment every 1.5s */
  function fit(){
   let doc;try{doc=frame.contentDocument;}catch(_){return;}
   const note=document.getElementById('header-admin-note');
@@ -2009,3 +2152,32 @@ html.ci-review-test .shell.home-mode .nav:is([data-action="meditation"],[data-ac
  if(!bar.children.length)return;
  document.body.append(bar);document.body.classList.add('has-tabbar');
 })();
+// Scott 2 Jan 2027: blue-hair meditating person (no wordmark) in the upper-left corner, 40×40 (was 80).
+(()=>{try{if(document.getElementById('ci-corner-logo'))return;const a=document.createElement('a');a.id='ci-corner-logo';a.href='?';a.title='Citadel';a.setAttribute('aria-label','Citadel');
+ a.innerHTML='<img src="/images/ci-logo-person.webp" alt="" width="40" height="40" decoding="async" style="display:block;width:40px;height:40px">';
+ a.style.cssText='position:absolute;top:8px;left:8px;width:40px;height:40px;z-index:50;display:block';
+ a.addEventListener('click',e=>{if(typeof window.__ciOpenFeature==='function'){e.preventDefault();try{window.__ciOpenFeature('home');}catch(_){location.href='?';}}});
+ document.body.append(a);/* Scott 2 Jan 2027: logo measured to sit level with the page title (signed-in pages can push the title down) */const lv=()=>{try{const t=document.getElementById('feature-title');if(!t||!t.offsetParent)return;const r=t.getBoundingClientRect();const top=Math.max(4,Math.round(r.top+scrollY+r.height/2-20));if(a.style.top!==top+'px')a.style.top=top+'px';}catch(_){}};lv();setInterval(lv,1000);addEventListener('resize',lv);/* phones: the title sits in the corner, so the page starts below the logo */const st=document.createElement('style');st.textContent='main{padding-top:0!important}.orientation{padding-top:46px!important}@media (max-width:760px){html body main .orientation{padding-top:4px!important}#feature-title{margin-left:24px!important;margin-top:26px!important}html body .orientation .shortcuts>#review-menu-trigger{top:50px!important}#ci-side-panel{margin-top:62px!important}}'/* Scott 2 Jan 2027: CITADEL level with the logo, everything below moves up; 30px space at the top */;document.head.append(st);}catch(_){}})();
+
+// Scott 2 Jan 2027: top-right toolbar level with the title — [day/night/kids] [full screen] [menu], smaller buttons, menu at the far right.
+(()=>{try{if(document.getElementById('ci-top-tools'))return;const mb=document.getElementById('review-menu-trigger');if(!mb)return;
+ const bar=document.createElement('div');bar.id='ci-top-tools';
+ const st=document.createElement('style');st.textContent='#ci-top-tools{position:absolute;right:12px;top:8px;display:flex;gap:8px;z-index:50}#ci-top-tools button{width:34px;height:34px;border-radius:50%;border:3px solid #0b2a5b;background:#fff;color:#0b2a5b;display:grid;place-items:center;padding:0;cursor:pointer;font:700 15px/1 Arial,sans-serif;box-sizing:border-box}#ci-top-tools svg{width:16px;height:16px}html body .orientation #review-menu-trigger{display:none!important}';document.head.append(st);
+ const T=[['dark','☾','Night'],['light','☀','Day'],['kids','★','Kids']];
+ const cur=()=>{try{return localStorage.getItem('ci_theme')||'dark';}catch(_){return 'dark';}};
+ const th=document.createElement('button');th.type='button';th.id='ci-theme-btn';
+ const paint=()=>{const t=T.find(x=>x[0]===cur())||T[0];th.textContent=t[1];th.title=t[2]+' colours — tap for the next';th.setAttribute('aria-label',t[2]+' colours. Tap to change');};
+ th.onclick=()=>{const i=T.findIndex(x=>x[0]===cur());const n=T[(i+1)%T.length][0];try{localStorage.setItem('ci_theme',n);}catch(_){}const walk=w=>{try{w.document.documentElement.setAttribute('data-theme',n);}catch(_){return}for(let k=0;k<w.frames.length;k++)walk(w.frames[k]);};walk(window);paint();};
+ const fs=document.createElement('button');fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');
+ fs.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+ fs.onclick=()=>{if(window.ciToggleFullscreen)window.ciToggleFullscreen();else{const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r);}};
+ const mn=document.createElement('button');mn.type='button';mn.title='Menu';mn.setAttribute('aria-label','Open site menu');
+ mn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+ mn.onclick=()=>mb.click();
+ bar.append(th,fs,mn);document.body.append(bar);paint();
+ /* iPhone / home-screen app: no full screen there, so hide that button */
+ if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)||matchMedia('(display-mode: standalone)').matches)fs.style.display='none';
+ /* level with the page title, like the logo */
+ const lv=()=>{try{const t=document.getElementById('feature-title');if(!t||!t.offsetParent)return;const r=t.getBoundingClientRect();const top=Math.max(4,Math.round(r.top+scrollY+r.height/2-17));if(bar.style.top!==top+'px')bar.style.top=top+'px';
+  /* Scott 2 Jan 2027: centred above the date box (sidebar panel) */const sp=document.getElementById('ci-side-panel');if(innerWidth>650&&sp&&sp.offsetParent){const pr=sp.getBoundingClientRect();const L=Math.round(pr.left+scrollX+pr.width/2-bar.offsetWidth/2)+'px';if(bar.style.left!==L){bar.style.left=L;bar.style.right='auto';}}else{bar.style.left='';bar.style.right='';}}catch(_){}};
+ lv();setInterval(lv,500);addEventListener('resize',lv);}catch(_){}})();
