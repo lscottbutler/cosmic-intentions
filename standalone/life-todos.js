@@ -45,7 +45,7 @@
   let synced = false;
   async function sync() {
     if (synced) return; synced = true;
-    const rows = await api('GET', '?select=id,text,done,created_at,pos&order=pos.asc.nullslast,created_at.asc');
+    const rows = await api('GET', '?select=id,text,done,created_at,pos&archived_at=is.null&order=pos.asc.nullslast,created_at.asc');
     if (!rows) { synced = false; return; }
     const have = new Set(rows.map(r => r.id));
     const local = list.filter(x => !have.has(x.id));
@@ -71,7 +71,8 @@
     list = open.concat(done); list.forEach((t, i) => { if (t.pos !== i) { t.pos = i; api('PATCH', '?id=eq.' + t.id, { pos: i }); } });
     save(); paint();
   }
-  function clearDone() { const d = list.filter(t => t.done); list = list.filter(t => !t.done); save(); paint(); d.forEach(t => api('DELETE', '?id=eq.' + t.id)); }
+  /* Scott 2 Jan 2027: completed to-dos go to the Archive page (ARCHIVED TO-DOS) instead of being deleted. */
+  function clearDone() { const d = list.filter(t => t.done); list = list.filter(t => !t.done); save(); paint(); const at = new Date().toISOString(); d.forEach(t => api('PATCH', '?id=eq.' + t.id, { archived_at: at })); }
 
   const tick = done => `<span style="flex:0 0 22px;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid ${done ? '#2e7d32' : '#171717'};background:${done ? '#2e7d32' : '#fff'};color:#fff;display:grid;place-items:center;font:800 12px/1 Arial,sans-serif">${done ? '✓' : ''}</span>`;
   function html() {
@@ -86,7 +87,7 @@
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:${addOpen ? '0 14px' : '10px 14px'};font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
       ${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
       <ul style="list-style:none;margin:0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
-      ${done.length ? `<button type="button" data-lt-clear style="margin:10px 0 0;border:0;background:none;padding:0;cursor:pointer;color:#1e5fae;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline">Clear ${done.length} done</button>` : ''}`;
+      ${done.length ? `<button type="button" data-lt-clear style="margin:10px 0 0;border:0;background:none;padding:0;cursor:pointer;color:#1e5fae;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline">ARCHIVE COMPLETED (${done.length})</button>` : ''}`;
   }
   let addOpen = false;
   function paint() {
