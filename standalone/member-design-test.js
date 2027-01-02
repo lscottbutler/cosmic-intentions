@@ -1282,7 +1282,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,tbox=rd&&rd.getElementById('ci-my-focus'),todoC=tbox&&tbox.querySelector('[data-card-todo]');
   /* Scott 1 Jan 2027: MY GOAL TO DO LIST is its own card right under MY PERSONAL TO DO LIST (same title style + chevron). */
   let gcard=tbox&&tbox.querySelector('[data-card-goaltodo]');
-  if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('MY GOAL TO DO LIST')+'<div data-goal-todos style="margin-top:12px"></div>';}
+  if(todoC&&!gcard){gcard=rd.createElement('div');gcard.dataset.cardGoaltodo='';gcard.style.cssText='margin:0 0 18px;padding:18px 20px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';gcard.innerHTML=window.ciTiles('TO DO / GOALS')/* Scott 2 Jan 2027: was MY GOAL TO DO LIST */+'<div data-goal-todos style="margin-top:12px"></div>';}
   /* Scott 2 Jan 2027: the hand releasing the bird sits between MY PERSONAL TO DO LIST and MY GOAL TO DO LIST. */
   let hb=tbox&&tbox.querySelector(':scope > [data-ci-handbird]');
   if(todoC&&!hb){hb=rd.createElement('div');hb.setAttribute('data-ci-handbird','');hb.setAttribute('aria-hidden','true');hb.style.cssText='display:flex;justify-content:center;margin:-4px 0 14px';hb.innerHTML='<img src="/images/home-row/home-hand-bird.webp" alt="" loading="lazy" decoding="async" style="width:min(340px,70%);height:auto;display:block">';}
