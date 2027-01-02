@@ -1404,7 +1404,7 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
 /* Scott 2 Jan 2027: My options header bold + centred */
 #ci-side-panel [data-opts-list]>div:first-child,#ci-side-panel [data-opts-list]>div:first-child *{font-weight:700!important;text-align:center!important}`;document.head.appendChild(st);}
    if(!sp){sp=document.createElement('div');sp.id='ci-side-panel';}
-   if(mb.nextElementSibling!==sp)mb.after(sp);sp.style.display='';
+   {/* Scott 2 Jan 2027: the hidden overview button is kept right after the menu by its own observer — sit after it, or the two swap every second (restarting the lungs' breathing) */const ref=(mb.nextElementSibling&&mb.nextElementSibling.id==='ci-info-trigger')?mb.nextElementSibling:mb;if(ref.nextElementSibling!==sp)ref.after(sp);}sp.style.display='';
    if(dc&&dc.parentElement!==sp)sp.prepend(dc);
    if(ob.parentElement!==sp)sp.append(ob);else if(dc&&sp.firstElementChild!==dc)sp.prepend(dc);
    /* Scott 2 Jan 2027: sentence case — first letter capped, the rest lower case (goal names stay as typed) */
