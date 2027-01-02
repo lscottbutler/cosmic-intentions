@@ -1318,6 +1318,13 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
+ /* Scott 2 Jan 2027: two lungs at the top of the Citadel that slowly fill and empty like a breath — a gentle reminder to breathe. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){let lg=rd.getElementById('ci-breathe-lungs');
+   if(current!=='home'){if(lg)lg.style.display='none';}
+   else{if(!lg){lg=rd.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Breathe in, breathe out');
+     lg.innerHTML='<style>#ci-breathe-lungs{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 16px 22px}#ci-breathe-lungs .cl-row{display:flex;justify-content:center;align-items:center;gap:clamp(18px,6vw,70px)}#ci-breathe-lungs img{height:clamp(96px,18vw,170px);width:auto;display:block;animation:ciBreath 10s ease-in-out infinite;transform-origin:50% 60%}#ci-breathe-lungs img+img{animation-delay:0s}@keyframes ciBreath{0%,100%{transform:scale(.86)}40%{transform:scale(1.06)}50%{transform:scale(1.06)}}#ci-breathe-lungs .cl-say{position:relative;height:20px;width:220px;text-align:center;font:700 12px/20px Arial,sans-serif;letter-spacing:.22em;color:#555}#ci-breathe-lungs .cl-say span{position:absolute;inset:0;animation:ciSayIn 10s ease-in-out infinite}#ci-breathe-lungs .cl-say span+span{animation-name:ciSayOut}@keyframes ciSayIn{0%,35%{opacity:1}45%,95%{opacity:0}100%{opacity:1}}@keyframes ciSayOut{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img,#ci-breathe-lungs .cl-say span{animation:none}}</style><div class="cl-row"><img src="/images/home-row/library/lungs-leaves.webp" alt=""><img src="/images/home-row/library/lungs-dots.webp" alt=""></div><div class="cl-say"><span>BREATHE IN</span><span>BREATHE OUT</span></div>';}
+    lg.style.display='';if(box.previousElementSibling!==lg)box.before(lg);}}}catch(_){}
  /* Scott 2 Jan 2027: the trough artworks (with their I AM line, exactly as made) rotate at the bottom of the Citadel — a new one every 8 seconds. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
   if(box){let tr=box.querySelector(':scope > [data-card-troughs]');
