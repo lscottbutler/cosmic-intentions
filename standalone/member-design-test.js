@@ -763,6 +763,9 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   let hd;try{hd=headerNoteFrame.contentDocument;}catch(_){return;}
   try{document.getElementById('ci-review-frame')?.contentDocument?.querySelector('[data-ci-review-box]')?.remove();}catch(_){}
   if(!hd?.body)return;
+  /* Scott 2 Jan 2027: top-card boxes in colour — ADMIN MESSAGE dark orange, REVIEW dark red, white text (member pages). */
+  {let st=hd.getElementById('ci-topbox-colors');if(!st){st=hd.createElement('style');st.id='ci-topbox-colors';st.textContent='html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel){background:#b84a0e!important;border-color:#b84a0e!important;color:#fff!important}html:not(.ci-admin-view) .ci-admin-page-box:not(.ci-carousel) *{color:#fff!important;-webkit-text-fill-color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box]{background:#8b1a1a!important;border-color:#8b1a1a!important;color:#fff!important}html:not(.ci-admin-view) [data-ci-review-box] *{color:#fff!important;-webkit-text-fill-color:#fff!important}';hd.head.appendChild(st);}
+   hd.documentElement.classList.toggle('ci-admin-view',current==='admin');}
   const old=hd.querySelector('[data-ci-review-box]');
   // Which page the header is showing (sent by the header with ci-personal-e-ready).
   const REVIEW_PAGES={habits:'habits',goalworkspace:'goalworkspace',setup:'setup',meditation:'meditation','super-viz':'super-viz',vizlibrary:'vizlibrary',vizgoal:'vizgoal',gratitude:'gratitude'};
@@ -917,6 +920,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const d=w?.document;if(!d)return;
   // Scott 21 Nov 2026: + ADD A GOAL at the far right of the MY GOALS heading.
   const head=d.getElementById('pbIntentionList')?.parentElement?.previousElementSibling;
+  /* Scott 2 Jan 2027: the black My Goals bar is exactly as wide as the grey box of goals under it. */
+  try{if(head&&head.tagName==='BUTTON'){const hb=head.getBoundingClientRect().bottom;let box=head.__ciBox&&head.__ciBox.isConnected?head.__ciBox:null;
+   if(!box){const scope=head.parentElement&&head.parentElement.parentElement||d.body;box=[...scope.querySelectorAll('div')].find(el=>{if(el.offsetWidth<200)return false;const t=el.getBoundingClientRect().top;if(t<hb-1||t>hb+120)return false;return d.defaultView.getComputedStyle(el).backgroundColor==='rgb(236, 236, 236)';})||null;if(box)head.__ciBox=box;}
+   if(box){const hr=head.getBoundingClientRect(),br=box.getBoundingClientRect(),cs=d.defaultView.getComputedStyle(head);
+    const ml=Math.round(br.left-hr.left+parseFloat(cs.marginLeft||0));
+    if(Math.abs(br.left-hr.left)>1||Math.abs(hr.right-br.right)>1){head.style.setProperty('margin-left',ml+'px','important');head.style.setProperty('margin-right','0px','important');head.style.setProperty('width',Math.round(br.width)+'px','important');head.style.setProperty('max-width','none','important');head.style.setProperty('box-sizing','border-box','important');}
+    /* narrow bar (phones): smaller buttons so they don't cover "My Goals" */
+    const g=head.querySelector('[data-goals-bar-btns]');if(g){const narrow=head.getBoundingClientRect().width<440;g.style.right=narrow?'8px':'14px';g.style.gap=narrow?'5px':'8px';g.querySelectorAll('[role=button]').forEach(x=>{x.style.padding=narrow?'6px 7px':'8px 12px';x.style.fontSize=narrow?'9.5px':'11px';x.style.letterSpacing=narrow?'.04em':'.08em';});}}}}catch(_){}
   if(head&&head.tagName==='BUTTON'&&!head.querySelector('[data-add-goal-plus]')){
    head.style.position='relative';
    const plus=d.createElement('span');plus.setAttribute('data-add-goal-plus','');plus.setAttribute('role','button');plus.setAttribute('aria-label','Add a goal');plus.title='Add a goal';plus.textContent='+';
@@ -1244,7 +1255,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   if(current!=='home'){if(ob)ob.style.display='none';}
   else{
    if(!ob&&menuBtn){ob=document.createElement('div');ob.id='ci-my-options';
-    ob.style.cssText='margin:18px 0 0;display:flex;flex-direction:column;gap:10px;width:170px;font:700 12px/1.2 Arial,sans-serif;color:#171717;letter-spacing:.06em';
+    ob.style.cssText='margin:18px auto 0;display:flex;flex-direction:column;text-align:center;gap:10px;width:170px;font:700 12px/1.2 Arial,sans-serif;color:#171717;letter-spacing:.06em';
     ob.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;const k=b.dataset.opt,on=isOn(k);
      if(k==='ci_ai_off')LSs(k,on?'1':'0');else LSs(k,on?'0':'1');paintOpts();if(k==='ci_opt_blobtitles')setTimeout(()=>location.reload(),250);});
     menuBtn.after(ob);}
@@ -1307,6 +1318,24 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      host.querySelectorAll('details').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.hasAttribute('data-gt-all'))open.all=dt.open;else open['g'+dt.dataset.gtG]=dt.open;}));
      host.querySelectorAll('[data-gt-open]').forEach(b=>b.onclick=()=>{const g=data[+b.dataset.gtOpen];if(g&&typeof window.ciGoalAction==='function')window.ciGoalAction('open',g.title,data.map(x=>x.title));});
     }}}}catch(_){}
+ /* Scott 2 Jan 2027: two lungs at the top of the Citadel that slowly fill and empty like a breath — a gentle reminder to breathe. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){let lg=rd.getElementById('ci-breathe-lungs');
+   if(current!=='home'){if(lg)lg.style.display='none';}
+   else{if(!lg){lg=rd.createElement('div');lg.id='ci-breathe-lungs';lg.setAttribute('aria-label','Breathe in, breathe out');
+     lg.innerHTML='<style>#ci-breathe-lungs{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 16px 22px}#ci-breathe-lungs .cl-row{display:flex;justify-content:center;align-items:center;gap:clamp(18px,6vw,70px)}#ci-breathe-lungs img{height:clamp(96px,18vw,170px);width:auto;display:block;animation:ciBreath 10s ease-in-out infinite;transform-origin:50% 60%}#ci-breathe-lungs img+img{animation-delay:0s}@keyframes ciBreath{0%,100%{transform:scale(.86)}40%{transform:scale(1.06)}50%{transform:scale(1.06)}}#ci-breathe-lungs .cl-say{position:relative;height:20px;width:220px;text-align:center;font:700 12px/20px Arial,sans-serif;letter-spacing:.22em;color:#555}#ci-breathe-lungs .cl-say span{position:absolute;inset:0;animation:ciSayIn 10s ease-in-out infinite}#ci-breathe-lungs .cl-say span+span{animation-name:ciSayOut}@keyframes ciSayIn{0%,35%{opacity:1}45%,95%{opacity:0}100%{opacity:1}}@keyframes ciSayOut{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#ci-breathe-lungs img,#ci-breathe-lungs .cl-say span{animation:none}}</style><div class="cl-row"><img src="/images/home-row/library/lungs-leaves.webp" alt=""><img src="/images/home-row/library/lungs-dots.webp" alt=""></div><div class="cl-say"><span>BREATHE IN</span><span>BREATHE OUT</span></div>';}
+    lg.style.display='';if(box.previousElementSibling!==lg)box.before(lg);}}}catch(_){}
+ /* Scott 2 Jan 2027: the trough artworks (with their I AM line, exactly as made) rotate at the bottom of the Citadel — a new one every 8 seconds. */
+ try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus');
+  if(box){let tr=box.querySelector(':scope > [data-card-troughs]');
+   if(current!=='home'){if(tr)tr.style.display='none';}
+   else{const T=["jumpers", "luers", "dots", "dragon-flys", "robots", "everest", "death-valley", "tree-birds", "rocket", "address-book", "sky-line-sun-rise", "digital-highway", "city-skyline", "2-cats", "dog-star", "fish-microphone", "mountain-climber", "superman", "head-shoulders", "sky-scrappers", "planets", "flowers", "diver", "love-posters", "green-fish", "hard-easy", "town", "elephant", "dragon-fly", "fishes", "buildings", "ufo", "blue-car", "purple-mountains", "city-scape", "sushi-roll", "fish", "affirmation-trough-master-copy-1-copy-1"];
+    if(!tr){tr=rd.createElement('div');tr.dataset.cardTroughs='';tr.style.cssText='margin:0 0 18px;padding:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#222';
+     const sz=(rd.defaultView.innerWidth||800)<700?'640':'1280';let i=Math.floor(Math.random()*T.length);
+     const mk=n=>{const im=rd.createElement('img');im.alt='';im.decoding='async';im.loading='lazy';im.src='/images/troughs-web/'+n+'-'+sz+'.webp';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease';return im;};
+     let cur=mk(T[i]);cur.style.opacity='1';tr.append(cur);
+     tr.__tick=setInterval(()=>{if(!tr.isConnected||tr.style.display==='none'){return;}const r=tr.getBoundingClientRect();if(r.bottom<-200)return;i=(i+1)%T.length;const nx=mk(T[i]);nx.loading='eager';nx.onload=()=>{requestAnimationFrame(()=>{nx.style.opacity='1';setTimeout(()=>{if(cur&&cur!==nx)cur.remove();cur=nx;},1300);});};tr.append(nx);},8000);}
+    tr.style.display='';if(box.lastElementChild!==tr)box.append(tr);}}}catch(_){}
  /* Scott 1 Jan 2027: WEEKLY REVIEW card on the Citadel (MY OPTIONS → WEEKLY REVIEW). This week's goal to-dos done, per goal; RECAP opens that goal's WEEKLY RECAP. */
  try{const rd=document.getElementById('ci-review-frame')?.contentDocument,box=rd&&rd.getElementById('ci-my-focus'),todo=box&&box.querySelector('[data-card-todo]');
   let wr=box&&box.querySelector('[data-card-weekly]');let off=null;try{off=localStorage.getItem('ci_opt_weeklyreview');}catch(_){}
@@ -1345,6 +1374,8 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
     let data=window.__ciVBData||local;if(window.__ciVBData&&local){const byT=new Map(local.map(x=>[x.title,x.img]));data=window.__ciVBData.map(x=>x.img?x:{...x,img:byT.get(x.title)||''});}
     if(!vb){vb=rd.createElement('div');vb.dataset.cardVision='';vb.style.cssText='margin:0 0 18px;padding:18px 20px 26px;background:#fff;border:0;border-radius:12px;box-sizing:border-box;color:#171717';box.prepend(vb);}
     vb.style.display='';if(box.firstElementChild!==vb)box.prepend(vb);
+    /* Scott 2 Jan 2027: the framed cork board is 40% taller than its photos need; photos sit centred on it. */
+    try{const bd=vb.querySelector('[data-vb-board]');if(bd&&bd.offsetWidth){const k=bd.offsetWidth+'|'+bd.childElementCount+'|'+(vb.__vbKey||'');if(bd.__tallK!==k){bd.style.minHeight='';bd.style.alignContent='center';bd.style.alignItems='center';const h=bd.offsetHeight;bd.style.minHeight=Math.round(h*1.4)+'px';bd.__tallK=k;}}}catch(_){}
     /* Scott 1 Jan 2027: one quote from the Admin QUOTE LIBRARY (100 quotes) under the vision board — a new one each day. */
     try{if(!window.__ciQLAt||Date.now()-window.__ciQLAt>600000){window.__ciQLAt=Date.now();if(window.ciSupaFetch)window.ciSupaFetch('/rest/v1/content_blocks?select=body&slug=eq.quote-library').then(rows=>{try{const a=JSON.parse((rows&&rows[0]&&rows[0].body)||'[]');if(Array.isArray(a))window.__ciQL=a.filter(q=>q&&q.quote);}catch(_){}}).catch(()=>{});}
      const ql=window.__ciQL||[];let qd=vb.nextElementSibling&&vb.nextElementSibling.hasAttribute('data-vb-quote')?vb.nextElementSibling:null;
@@ -1376,7 +1407,7 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
      const items=(data||[]).map((g,n)=>{const big=n<2,w=big?'46%':'31%',r=rot[n%rot.length],ml=n%3?'-3%':'0';
       const inner=g.img?'<img src="'+esc(g.img)+'" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:#eee">':'<div style="display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:2px dashed #c9ccd1;border-radius:2px;color:#777;font:700 12px/1.3 Arial,sans-serif;text-align:center;padding:8px;box-sizing:border-box">+ ADD AN IMAGE</div>';
       return '<button type="button" data-vb-goal="'+g.i+'" data-vb-title="'+esc(g.title)+'" title="'+esc(g.title)+'" style="position:relative;flex:0 0 '+w+';margin:0 0 -10px '+ml+';padding:8px 8px 10px;background:#fff;border:0;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.22);transform:rotate('+r+'deg);cursor:pointer;z-index:'+(20-n)+';transition:transform .2s,box-shadow .2s">'+inner+'<span data-vb-cap hidden style="position:absolute;left:8px;right:8px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font:600 12px/1.3 Arial,sans-serif;padding:6px 8px;border-radius:2px;text-align:left">'+esc(g.title)+'<br><span style="opacity:.75;font-weight:400">Tap again to open</span></span></button>';}).join('');
-     vb.innerHTML=window.ciTiles('MY VISION BOARD')+(items?'<div data-vb-board style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 0;padding:14px 4px 10px">'+items+'</div>':'<p style="margin:14px 0 0;font:15px/1.5 Arial,sans-serif;color:#555">Add an image to each goal and it shows up here.</p>');
+     vb.innerHTML=window.ciTiles('MY VISION BOARD')+(items?'<div data-vb-board style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 0;padding:clamp(8px,2.5vw,22px) clamp(4px,1.5vw,14px) clamp(8px,2.3vw,20px);margin-top:10px;background:#c4965f url(/images/cork-board.webp?v=2) 0 0/512px 512px repeat;border:clamp(38px,11vw,104px) solid #6b4420;border-image:url(/images/wood-frame.webp?v=5) 124 stretch;box-shadow:inset 0 0 14px rgba(60,30,8,.5),0 8px 18px rgba(0,0,0,.3);box-sizing:border-box">'+items+'</div>':'<p style="margin:14px 0 0;font:15px/1.5 Arial,sans-serif;color:#555">Add an image to each goal and it shows up here.</p>');
      vb.onclick=e=>{const b=e.target.closest('[data-vb-goal]');if(!b)return;const cap=b.querySelector('[data-vb-cap]');
       if(cap.hidden){vb.querySelectorAll('[data-vb-cap]').forEach(c=>c.hidden=true);vb.querySelectorAll('[data-vb-goal]').forEach(x=>{x.style.zIndex=x.__z||x.style.zIndex;});b.__z=b.__z||b.style.zIndex;b.style.zIndex=99;cap.hidden=false;return;}
       const titles=(data||[]).map(x=>x.title);if(typeof window.ciGoalAction==='function')window.ciGoalAction('open',b.dataset.vbTitle,titles);else if(window.__ciOpenFeature)window.__ciOpenFeature('goals');};}}}}catch(_){}
