@@ -82,12 +82,15 @@
       <span style="flex:1;font:400 15px/1.4 Arial,sans-serif;color:${t.done ? '#999' : '#171717'};${t.done ? 'text-decoration:line-through' : ''};overflow-wrap:anywhere">${esc(t.text)}</span>
       ${t.done ? '' : `<span data-lt-drag="${t.id}" role="button" aria-label="Drag to reorder: ${esc(t.text)}" title="Drag to reorder" style="touch-action:none;cursor:grab;padding:4px 6px;color:#999;display:flex"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></span>`}<button type="button" data-lt-del="${t.id}" aria-label="Delete: ${esc(t.text)}" style="border:0;background:none;padding:2px 4px;cursor:pointer;color:#999;font:700 16px/1 Arial,sans-serif">✕</button></li>`;
     /* Scott 2 Jan 2027: the add box stays hidden until + ADD is tapped. */
-    return `<form data-lt-form style="display:flex;gap:8px;margin:12px 0 6px;justify-content:flex-end">
+    /* Scott 2 Jan 2027: list first; ARCHIVE COMPLETED (left) and + ADD (right) share the bottom row. */
+    return `${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
+      <ul style="list-style:none;margin:10px 0 0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
+      <div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px">
+      ${done.length ? `<button type="button" data-lt-clear style="margin:0;flex:0 0 auto;border:0;background:#4a4a4a;padding:8px 14px;border-radius:999px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;text-decoration:none">ARCHIVE COMPLETED (${done.length})</button>` : ''}
+        <form data-lt-form style="display:flex;gap:8px;margin:0;flex:1 1 auto;justify-content:flex-end;min-width:0">
         <input data-lt-input type="text" ${addOpen ? '' : 'hidden'} maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="${addOpen ? '' : 'display:none;'}flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:${addOpen ? '0 14px' : '10px 14px'};font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
-      ${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
-      <ul style="list-style:none;margin:0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
-      ${done.length ? `<button type="button" data-lt-clear style="margin:12px 0 0;border:0;background:#4a4a4a;padding:8px 14px;border-radius:999px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;text-decoration:none">ARCHIVE COMPLETED (${done.length})</button>` : ''}`;
+      </div>`;
   }
   let addOpen = false;
   function paint() {
