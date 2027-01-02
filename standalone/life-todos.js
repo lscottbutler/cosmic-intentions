@@ -86,7 +86,7 @@
     return `${list.length ? '' : '<div style="margin:8px 0 0;font:400 14px/1.4 Arial,sans-serif;color:#777">Nothing on your list yet.</div>'}
       <ul style="list-style:none;margin:10px 0 0;padding:0">${open.map(row).join('')}${done.map(row).join('')}</ul>
       <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0 4px">
-      ${done.length ? `<button type="button" data-lt-clear style="margin:0;flex:0 0 auto;border:0;background:#4a4a4a;padding:8px 14px;border-radius:999px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;font:800 11px/1 Arial,sans-serif;letter-spacing:.08em;text-decoration:none">ARCHIVE COMPLETED (${done.length})</button>` : ''}
+      ${done.length ? `<button type="button" data-lt-clear style="margin:0;flex:0 0 auto;border:0;background:#4a4a4a;padding:10px 14px;border-radius:8px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;text-decoration:none">ARCHIVE COMPLETED (${done.length})</button>` : ''}
         <form data-lt-form style="display:flex;gap:8px;margin:0;flex:${addOpen ? '1 1 auto' : '0 0 auto'};justify-content:flex-end;min-width:0">
         <input data-lt-input type="text" ${addOpen ? '' : 'hidden'} maxlength="500" placeholder="Add a to-do…" aria-label="New to-do" style="${addOpen ? '' : 'display:none;'}flex:1;min-width:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;font:400 15px/1.3 Arial,sans-serif">
         <button type="submit" style="background:#000;color:#fff;border:0;border-radius:8px;padding:${addOpen ? '0 14px' : '10px 14px'};font:700 12px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap">+ ADD</button></form>
