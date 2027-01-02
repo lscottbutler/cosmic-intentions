@@ -917,6 +917,14 @@ const headerCalendar=document.createElement('div');headerCalendar.id='header-cal
   const d=w?.document;if(!d)return;
   // Scott 21 Nov 2026: + ADD A GOAL at the far right of the MY GOALS heading.
   const head=d.getElementById('pbIntentionList')?.parentElement?.previousElementSibling;
+  /* Scott 2 Jan 2027: the black My Goals bar is exactly as wide as the grey box of goals under it. */
+  try{if(head&&head.tagName==='BUTTON'){const hb=head.getBoundingClientRect().bottom;let box=head.__ciBox&&head.__ciBox.isConnected?head.__ciBox:null;
+   if(!box){const scope=head.parentElement&&head.parentElement.parentElement||d.body;box=[...scope.querySelectorAll('div')].find(el=>{if(el.offsetWidth<200)return false;const t=el.getBoundingClientRect().top;if(t<hb-1||t>hb+120)return false;return d.defaultView.getComputedStyle(el).backgroundColor==='rgb(236, 236, 236)';})||null;if(box)head.__ciBox=box;}
+   if(box){const hr=head.getBoundingClientRect(),br=box.getBoundingClientRect(),cs=d.defaultView.getComputedStyle(head);
+    const ml=Math.round(br.left-hr.left+parseFloat(cs.marginLeft||0));
+    if(Math.abs(br.left-hr.left)>1||Math.abs(hr.right-br.right)>1){head.style.setProperty('margin-left',ml+'px','important');head.style.setProperty('margin-right','0px','important');head.style.setProperty('width',Math.round(br.width)+'px','important');head.style.setProperty('max-width','none','important');head.style.setProperty('box-sizing','border-box','important');}
+    /* narrow bar (phones): smaller buttons so they don't cover "My Goals" */
+    const g=head.querySelector('[data-goals-bar-btns]');if(g){const narrow=head.getBoundingClientRect().width<440;g.style.right=narrow?'8px':'14px';g.style.gap=narrow?'5px':'8px';g.querySelectorAll('[role=button]').forEach(x=>{x.style.padding=narrow?'6px 7px':'8px 12px';x.style.fontSize=narrow?'9.5px':'11px';x.style.letterSpacing=narrow?'.04em':'.08em';});}}}}catch(_){}
   if(head&&head.tagName==='BUTTON'&&!head.querySelector('[data-add-goal-plus]')){
    head.style.position='relative';
    const plus=d.createElement('span');plus.setAttribute('data-add-goal-plus','');plus.setAttribute('role','button');plus.setAttribute('aria-label','Add a goal');plus.title='Add a goal';plus.textContent='+';
