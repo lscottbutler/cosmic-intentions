@@ -5077,3 +5077,8 @@ html.master-inline-goals body #page-myroadmap input[id^="wrapGoalInput"]:focus{b
 }
 html #page-myroadmap .wgoal > details > summary, html.master-inline-goals #page-myroadmap .wgoal > details > summary { flex-wrap: nowrap !important; }
 @media (max-width: 520px) { .rm-goal-titlecol { flex: 1 1 0 !important; } }
+/* Scott 2 Jan 2027: smaller goal text that fills the 70% column; pills stacked in the right column */
+#page-myroadmap .rm-goal-titlecol > span:last-child, #page-myroadmap .rm-goal-titlecol > span:last-child * { font-size: 15px !important; line-height: 1.45 !important; }
+#page-myroadmap .rm-goal-actions { flex-direction: column !important; align-items: flex-end !important; gap: 6px !important; }
+#page-myroadmap .rm-goal-actions > .rm-note-pick { width: 104px; text-align: center; justify-content: center; }
+#page-myroadmap .rm-goal-titlecol { align-self: flex-start !important; }
