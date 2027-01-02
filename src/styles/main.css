@@ -5102,3 +5102,6 @@ html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadma
   #page-myroadmap .wtabs { gap: 5px !important; right: 8px !important; }
   html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3, #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 200px !important; }
 }
+/* Scott 2 Jan 2027: goal header chevron sits at the top of the button column (above MY PLAN); no black outline round the header */
+#page-myroadmap .rm-goal-actions > .rm-caret2 { order: -2 !important; margin: 0 0 2px !important; }
+#page-myroadmap .wgoal > details > summary, #page-myroadmap .wgoal > details > summary:focus, #page-myroadmap .wgoal > details > summary:focus-visible { outline: none !important; border: 0 !important; box-shadow: none !important; }
