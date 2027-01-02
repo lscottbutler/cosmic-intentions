@@ -5084,10 +5084,12 @@ html #page-myroadmap .wgoal > details > summary, html.master-inline-goals #page-
 #page-myroadmap .rm-goal-titlecol { align-self: flex-start !important; }
 #page-myroadmap .rm-goal-actions > .rm-plan-btn { order: -1; } /* Scott 2 Jan 2027: 1-PAGE PLAN, + TO DO, + NOTE top-down */
 
-/* Scott 2 Jan 2027: TO DO header — MY ACTIONS and ROADMAP stacked on the far right; the black + (show both) circle removed */
+/* Scott 2 Jan 2027: TO DO header — MY ACTIONS and ROADMAP side by side on the right, black, each with a switch (green = showing, red = not); the black + (show both) circle removed */
 #page-myroadmap .wtabs .wtab-combine { display: none !important; }
-#page-myroadmap .wtabs { flex-direction: column !important; align-items: flex-end !important; justify-content: center !important; gap: 6px !important; margin-left: auto !important; }
-#page-myroadmap .wtabs .wtab { border-radius: 8px !important; width: 150px !important; text-align: center !important; }
-#page-myroadmap .roadmap-goal-todo > h3 { min-height: 80px !important; padding-right: 180px !important; }
-#page-myroadmap .roadmap-goal-todo > .wtabs { height: 80px !important; top: 0 !important; }
-@media (max-width: 760px) { html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3 { min-height: 80px !important; padding-right: 180px !important; } html.master-inline-goals #page-myroadmap .roadmap-goal-todo > .wtabs { position: absolute !important; height: 80px !important; margin: 0 !important; } }
+#page-myroadmap .wtabs { flex-direction: row !important; align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important; }
+#page-myroadmap .wtabs .wtab { background: #111 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; text-decoration: none !important; border-radius: 8px !important; display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 8px 10px !important; white-space: nowrap !important; }
+#page-myroadmap .wtabs .wtab * { text-decoration: none !important; }
+#page-myroadmap .wtabs .wtab::after { content: ""; flex: 0 0 30px; width: 30px; height: 17px; border-radius: 9px; background: radial-gradient(circle at 8.5px 50%, #fff 6px, transparent 6.5px), #d53636; }
+#page-myroadmap .wtabs .wtab.wtab-active::after { background: radial-gradient(circle at 21.5px 50%, #fff 6px, transparent 6.5px), #2e9c45; }
+#page-myroadmap .roadmap-goal-todo > h3 { padding-right: 330px !important; }
+@media (max-width: 760px) { html.master-inline-goals #page-myroadmap .roadmap-goal-todo > h3 { padding-right: 16px !important; } html.master-inline-goals #page-myroadmap .roadmap-goal-todo > .wtabs { position: static !important; margin: 8px 0 12px !important; justify-content: flex-end !important; } }
