@@ -1249,6 +1249,20 @@ html[class*="master-inline-"] #page-setup #thoughtGoalSection:not(.is-open){disp
   if(!rd?.body)return;
   const PAGES=['super-viz','visualization','meditation','new-gratitude','gratitude'];/* Scott 14 Dec 2026: not on Habits */
   let el=rd.getElementById('ci-stats-card');
+  /* Scott 2 Jan 2027: on Visualize the DAILY RUNTHROUGH card is replaced by sections — 1st: MY GOALS (numbered, coloured circles; tap = visualize that goal). */
+  {let vg=rd.getElementById('ci-viz-sections');
+   if(current!=='super-viz'&&current!=='visualization'){vg?.remove();}
+   else{el?.remove();el=null;const shell=rd.querySelector('.shell');if(!shell)return;
+    if(!vg){vg=rd.createElement('section');vg.id='ci-viz-sections';vg.style.cssText='margin:16px 16px 18px;box-sizing:border-box;color:#171717;font:400 15px/1.5 Arial,sans-serif';shell.prepend(vg);
+     vg.addEventListener('click',e=>{const g=e.target.closest('[data-vg-goal]');if(!g)return;const d=window.__ciGTData||[];goalAction('viz',g.dataset.vgGoal,d.map(x=>x.title));});}
+    if(!window.__ciGTData&&!window.__ciGTBusy&&typeof window.ciSupaFetch==='function'){window.__ciGTBusy=1;window.ciSupaFetch('/rest/v1/intentions?select=id,title,roadmap_ai,position,target_date&order=position.asc').then(d=>{if(Array.isArray(d))window.__ciGTData=d;}).catch(()=>{}).finally(()=>{window.__ciGTBusy=0;});}
+    const GC=[['#E84040','#fff'],['#E86030','#fff'],['#E88020','#fff'],['#E8A828','#1C2230'],['#E8C830','#1C2230'],['#A8C830','#1C2230'],['#48B860','#fff'],['#38A888','#fff'],['#2898A8','#fff'],['#7888A8','#fff'],['#3878A8','#fff']];
+    const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const data=window.__ciGTData;
+    const rows=!data?'<div style="color:#777">Loading…</div>':!data.length?'<div style="color:#777">No goals yet.</div>':data.map((g,i)=>{const c=GC[i%GC.length];return '<button type="button" data-vg-goal="'+esc(g.title)+'" title="Visualize this goal" style="display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;padding:12px 0;margin:0;text-align:left;cursor:pointer;color:#171717;font:700 17px/1.4 Arial,sans-serif"><span style="flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';-webkit-text-fill-color:'+c[1]+';display:inline-flex;align-items:center;justify-content:center;font:800 17px/1 Arial,sans-serif">'+(i+1)+'</span><span>'+esc(g.title)+'</span></button>';}).join('');
+    const h='<div style="background:#ececec;border-radius:12px;padding:18px 20px;margin:0 0 18px">'+window.ciTiles('MY GOALS')+'<div style="margin-top:10px">'+rows+'</div></div>';
+    if(vg.__h!==h){vg.innerHTML=h;vg.__h=h;}
+    return;}}
   if(!PAGES.includes(current)){el?.remove();return;}
   const shell=rd.querySelector('.shell');if(!shell)return;
   if(!el){el=rd.createElement('section');el.id='ci-stats-card';el.style.cssText='margin:16px 16px 18px;padding:18px 20px;background:#fff;border:2px solid #303030;border-radius:12px;color:#171717;font:400 15px/1.5 Arial,sans-serif;box-sizing:border-box';
